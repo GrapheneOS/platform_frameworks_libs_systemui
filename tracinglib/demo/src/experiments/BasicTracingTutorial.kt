@@ -16,7 +16,7 @@
 package com.example.tracing.demo.experiments
 
 import com.android.app.tracing.TraceUtils.traceAsync
-import com.android.app.tracing.coroutines.createCoroutineTracingContext
+import com.android.app.tracing.coroutines.TraceContextElement
 import com.android.app.tracing.coroutines.launchTraced
 import com.example.tracing.demo.FixedThread1
 import javax.inject.Inject
@@ -117,7 +117,10 @@ constructor(@param:FixedThread1 private var handlerDispatcher: CoroutineDispatch
     /** 4: Coroutine with `TraceContextElement` installed */
     private fun step4CoroutineWithTraceContextElement(job: Job) {
         // Next, we'll install a `TraceContextElement` to the top-level coroutine:
-        val scope = CoroutineScope(job + handlerDispatcher + createCoroutineTracingContext())
+        val scope =
+            CoroutineScope(
+                job + handlerDispatcher + TraceContextElement(walkStackForDefaultNames = false)
+            )
         scope.launch { forceSuspend("A", 1) }
 
         /*
@@ -125,24 +128,28 @@ constructor(@param:FixedThread1 private var handlerDispatcher: CoroutineDispatch
         Trace showing a coroutine launched on a handler dispatcher with a
         `TraceContextElement` installed
 
-        A new trace section named `coroutine execution` appears. Underneath it, an
-        additional slice contains metadata, which in this case looks like:
-        `;d=1;c=988384889;p=1577051477`
+        By default, SystemUI uses the Perfetto SDK for coroutine tracing, emitting
+        events to the `cc` category. A new trace section will appear with the name
+        of the coroutine. In the above example, no name was given to `launch`, and
+        the tracing context was not created with options to automatically infer a name,
+        so the name will be blank.
 
-        The string before the first semicolon (`;`) is the name of the resumed
-        coroutine. In the above example, no name was given to `launch`, and the tracing
-        context was not created with options to automatically infer a name, so the name
-        is blank.
+        Additionally, you can view the `args` of the `TrackEvent` to find more metadata.
 
-        The other fields are as follows:
+        The fields emitted in `args` include:
 
-        *   `d=` is the depth, or how many parent coroutines there are until we reach
+        *   `depth` indicates how many parent coroutines there are until we reach
             the top-level coroutine.
-        *   `c=` is the ID of the current coroutine.
-        *   `p=` is the ID of the parent coroutine.
+        *   `current_coroutine_id` (on the `TCE#init` slice) is the ID of the current coroutine.
+        *   `parent_coroutine_id` (on the `TCE#init` slice) is the ID of the parent coroutine.
 
-        Thus, in the above example slice, if we want to find slices belonging to the
-        parent coroutine, we would search the trace for `;c=1577051477;`.
+        Thus, if we want to find slices belonging to the parent coroutine, we can query
+        Perfetto like this:
+        `SELECT *, EXTRACT_ARG(arg_set_id, 'debug.parent_coroutine_id') AS parent_coroutine_id FROM slice WHERE category = 'cc' AND parent_coroutine_id = 1577051477`
+
+        Note that the behavior differs slightly when tracing with standard `atrace` (e.g.
+        in robolectric tests). When using `atrace`, the trace name is prefixed with
+        `coroutine execution` and metadata arguments are not emitted as track event arguments.
 
         Note: The parent coroutine will only be included in the Perfetto trace if it
         happens to run sometime during when the trace was captured. Parent coroutines
@@ -164,9 +171,7 @@ constructor(@param:FixedThread1 private var handlerDispatcher: CoroutineDispatch
         // Next, we'll enable `walkStackForDefaultNames`:
         val scope =
             CoroutineScope(
-                job +
-                    handlerDispatcher +
-                    createCoroutineTracingContext(walkStackForDefaultNames = true)
+                job + handlerDispatcher + TraceContextElement(walkStackForDefaultNames = true)
             )
         scope.launch { forceSuspend("A", 1) }
 
@@ -174,10 +179,10 @@ constructor(@param:FixedThread1 private var handlerDispatcher: CoroutineDispatch
         Expected trace output (image alt text):
         Trace showing a coroutine launched on a handler dispatcher with
         `walkStackForDefaultNames` enabled. The trace shows that `launch` has the name
-        `BasicTracingTutorial.step5EnableStackWalker;d=1;c=1560424941;p=1105235868`
+        `BasicTracingTutorial.step5EnableStackWalker`
 
         Now, we can see our coroutine has a name:
-        `BasicTracingTutorial.step5EnableStackWalker;d=1;c=1560424941;p=1105235868`.
+        `BasicTracingTutorial.step5EnableStackWalker`.
 
         We can also see a slice named `walkStackForClassName` that occurs before the
         `launch`. This is where the coroutine trace context infers the name of the
@@ -196,12 +201,7 @@ constructor(@param:FixedThread1 private var handlerDispatcher: CoroutineDispatch
     private fun step6UseLaunchedTraced(job: Job) {
         // Walking the stack is an expensive operation, so next we'll replace our call to
         // `launch` with `launchTraced`:
-        val scope =
-            CoroutineScope(
-                job +
-                    handlerDispatcher +
-                    createCoroutineTracingContext(walkStackForDefaultNames = true)
-            )
+        val scope = CoroutineScope(job + handlerDispatcher + TraceContextElement())
         scope.launchTraced { forceSuspend("A", 1) }
         /*
         Expected trace output (image alt text):
@@ -209,7 +209,7 @@ constructor(@param:FixedThread1 private var handlerDispatcher: CoroutineDispatch
         `launch`
 
         Now we see the trace section is named:
-        `BasicTracingTutorial$step6$1;d=1;c=1529321599;p=1334272881`. This is almost the
+        `BasicTracingTutorial$step6$1`. This is almost the
         same as the name in the previous step, except this name is derived using the
         classname of the supplied lambda, `block::class.simpleName`, which is much
         faster. We also see that `walkStackForClassName` was not called.
@@ -220,19 +220,14 @@ constructor(@param:FixedThread1 private var handlerDispatcher: CoroutineDispatch
     private fun step7ExplicitLaunchName(job: Job) {
         // Finally, we'll pass an explicit name to `launchTraced` instead of using the
         // inline name:
-        val scope =
-            CoroutineScope(
-                job +
-                    handlerDispatcher +
-                    createCoroutineTracingContext(walkStackForDefaultNames = true)
-            )
+        val scope = CoroutineScope(job + handlerDispatcher + TraceContextElement())
         scope.launchTraced("my-launch") { forceSuspend("A", 1) }
 
         /*
         Expected trace output (image alt text):
         Trace showing a coroutine launched on a handler dispatcher with an explicit name
 
-        Now we see the trace name is: `my-launch;d=1;c=1148426666;p=1556983557`.
+        Now we see the trace name is: `my-launch`.
          */
     }
 
@@ -241,14 +236,7 @@ constructor(@param:FixedThread1 private var handlerDispatcher: CoroutineDispatch
         // The config parameter `countContinuations` can be used to count how many times a
         // coroutine has run, in total, since its creation:
         val scope =
-            CoroutineScope(
-                job +
-                    handlerDispatcher +
-                    createCoroutineTracingContext(
-                        walkStackForDefaultNames = true,
-                        countContinuations = true,
-                    )
-            )
+            CoroutineScope(job + handlerDispatcher + TraceContextElement(countContinuations = true))
         scope.launchTraced("my-launch") {
             forceSuspend("A", 1)
             forceSuspend("B", 1)
@@ -259,7 +247,8 @@ constructor(@param:FixedThread1 private var handlerDispatcher: CoroutineDispatch
         Trace showing a coroutine resuming after a delay, in which the continuation
         counter has incremented to 3
 
-        In the above trace, the coroutine suspends 3 times. The counter is `0` for the
+        In the above trace, the coroutine suspends 3 times. By looking at the `continuation_count`
+        argument on the `my-launch` trace slices, we can see the counter is `0` for the
         first resumption, and the last resumption is `3`.
          */
     }

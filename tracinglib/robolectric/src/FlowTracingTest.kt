@@ -19,7 +19,7 @@
 package com.android.test.tracing.coroutines
 
 import com.android.app.tracing.coroutines.CoroutineTraceName
-import com.android.app.tracing.coroutines.createCoroutineTracingContext
+import com.android.app.tracing.coroutines.TraceContextElement
 import com.android.app.tracing.coroutines.flow.collectLatestTraced
 import com.android.app.tracing.coroutines.flow.collectTraced
 import com.android.app.tracing.coroutines.flow.filterTraced
@@ -138,7 +138,7 @@ class FlowTracingTest : TestBase() {
     fun collectFlow_shareIn() {
         val otherScope =
             CoroutineScope(
-                createCoroutineTracingContext("other-scope", testMode = true) +
+                TraceContextElement.createTestContext("other-scope") +
                     bgThread1 +
                     scope.coroutineContext.job
             )
@@ -727,7 +727,7 @@ class FlowTracingTest : TestBase() {
     fun collectFlow_stateIn() {
         val otherScope =
             CoroutineScope(
-                createCoroutineTracingContext("other-scope", testMode = true) +
+                TraceContextElement.createTestContext("other-scope") +
                     bgThread1 +
                     scope.coroutineContext.job
             )

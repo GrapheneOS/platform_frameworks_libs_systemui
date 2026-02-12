@@ -18,7 +18,6 @@ package com.android.test.tracing.coroutines
 
 import com.android.app.tracing.coroutines.CoroutineTraceName
 import com.android.app.tracing.coroutines.TraceContextElement
-import com.android.app.tracing.coroutines.createCoroutineTracingContext
 import com.android.app.tracing.coroutines.launchTraced
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.launch
@@ -33,7 +32,7 @@ class CoroutineTraceNameTest : TestBase() {
     fun nameMergedWithTraceContext() = runTest {
         expectD()
         val otherTraceContext =
-            createCoroutineTracingContext("other", testMode = true) as TraceContextElement
+            TraceContextElement.createTestContext("other") as TraceContextElement
         // "main" is never used, it is overwritten by "other". But "other" is also never used
         // because it is a root `TraceContextElement`, and only child coroutines will have traced
         // named, which are typically determined by merging the `TraceContextElement` with a

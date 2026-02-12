@@ -18,7 +18,6 @@ package com.android.test.tracing.coroutines
 
 import com.android.app.tracing.coroutines.TraceContextElement
 import com.android.app.tracing.coroutines.TraceData
-import com.android.app.tracing.coroutines.createCoroutineTracingContext
 import com.android.app.tracing.coroutines.traceCoroutine
 import com.android.app.tracing.coroutines.traceThreadLocal
 import com.android.test.tracing.coroutines.util.FakeTraceState
@@ -44,7 +43,7 @@ class FlagEnabledTest : TestBase() {
             // Because nothing was traced yet on this thread, data should be null:
             assertNull(traceThreadLocal.get()?.data)
 
-            val originalTraceContext = createCoroutineTracingContext(testMode = true)
+            val originalTraceContext = TraceContextElement.createTestContext()
             withContext(originalTraceContext) {
                 assertNotSame(
                     "withContext() should copy the passed TraceContextElement",

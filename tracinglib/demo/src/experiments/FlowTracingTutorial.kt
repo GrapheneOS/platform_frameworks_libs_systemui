@@ -17,7 +17,7 @@ package com.example.tracing.demo.experiments
 
 import android.os.Trace
 import com.android.app.tracing.TraceUtils.traceAsync
-import com.android.app.tracing.coroutines.createCoroutineTracingContext
+import com.android.app.tracing.coroutines.TraceContextElement
 import com.android.app.tracing.coroutines.flow.asStateFlowTraced
 import com.android.app.tracing.coroutines.flow.filterTraced
 import com.android.app.tracing.coroutines.flow.flowName
@@ -74,11 +74,7 @@ constructor(
     }
 
     private fun createTracingContext(name: String): CoroutineContext {
-        return createCoroutineTracingContext(
-            name = name,
-            walkStackForDefaultNames = true,
-            countContinuations = true,
-        )
+        return TraceContextElement(name = name, countContinuations = true)
     }
 
     /** 1.1: */

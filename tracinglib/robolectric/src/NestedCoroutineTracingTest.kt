@@ -18,7 +18,7 @@
 
 package com.android.test.tracing.coroutines
 
-import com.android.app.tracing.coroutines.createCoroutineTracingContext
+import com.android.app.tracing.coroutines.TraceContextElement
 import com.android.app.tracing.coroutines.launchTraced
 import com.android.app.tracing.coroutines.traceCoroutine
 import kotlin.coroutines.CoroutineContext
@@ -32,7 +32,7 @@ import org.junit.Test
 class NestedCoroutineTracingTest : TestBase() {
 
     override val extraContext: CoroutineContext by lazy {
-        createCoroutineTracingContext("main", usePerfettoSdk = false)
+        TraceContextElement.createTestContext("main", concatParentNames = false)
     }
 
     @Test

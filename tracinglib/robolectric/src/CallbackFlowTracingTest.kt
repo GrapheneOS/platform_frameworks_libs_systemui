@@ -16,7 +16,7 @@
 
 package com.android.test.tracing.coroutines
 
-import com.android.app.tracing.coroutines.createCoroutineTracingContext
+import com.android.app.tracing.coroutines.TraceContextElement
 import com.android.app.tracing.coroutines.flow.stateInTraced
 import com.android.app.tracing.coroutines.launchTraced
 import java.util.concurrent.Executor
@@ -131,9 +131,7 @@ class CallbackFlowTracingTest : TestBase() {
 
     private val bgScope: CoroutineScope by lazy {
         CoroutineScope(
-            createCoroutineTracingContext("bg", testMode = true) +
-                bgThread1 +
-                scope.coroutineContext.job
+            TraceContextElement.createTestContext("bg") + bgThread1 + scope.coroutineContext.job
         )
     }
 
