@@ -27,11 +27,14 @@ data class ActionViewModel(
     val actionType: ActionType,
     val oneTapEnabled: Boolean = false,
     val oneTapDelayMs: Long = 0L,
+    val clientSessionId: String? = null,
+    val cardIds: List<String>? = null,
 )
 
 enum class ActionType {
     MA,
     MR,
+    RICH_CARD,
     Unknown,
 }
 
