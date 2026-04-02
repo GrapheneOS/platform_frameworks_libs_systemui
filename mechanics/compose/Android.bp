@@ -32,5 +32,8 @@ android_library {
         "//frameworks/libs/systemui/mechanics:mechanics",
         "androidx.compose.runtime_runtime",
     ],
+    libs: [
+        "SceneTransitionLayoutDelicateApiLib",
+    ],
     kotlincflags: ["-Xjvm-default=all"],
 }

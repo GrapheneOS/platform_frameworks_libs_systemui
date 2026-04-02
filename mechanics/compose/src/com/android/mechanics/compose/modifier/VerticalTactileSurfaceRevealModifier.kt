@@ -18,9 +18,9 @@ package com.android.mechanics.compose.modifier
 
 import androidx.annotation.VisibleForTesting
 import androidx.compose.foundation.shape.GenericShape
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -32,9 +32,11 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.layout.ApproachLayoutModifierNode
 import androidx.compose.ui.layout.ApproachMeasureScope
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.DelegatingNode
 import androidx.compose.ui.node.ModifierNodeElement
@@ -42,19 +44,17 @@ import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.util.fastCoerceAtLeast
 import androidx.compose.ui.util.fastCoerceAtMost
+import androidx.compose.ui.util.fastCoerceIn
+import androidx.compose.ui.util.fastIsFinite
 import com.android.mechanics.ManagedMotionValue
 import com.android.mechanics.debug.DebugMotionValueNode
 import com.android.mechanics.effects.VerticalTactileSurfaceRevealEffect
 import com.android.mechanics.spec.Mapping
 import com.android.mechanics.spec.MotionSpec
-import com.android.mechanics.spec.builder.ComposeMotionBuilderContext
-import com.android.mechanics.spec.builder.fixedSpatialValueSpec
-import com.android.mechanics.spec.builder.motionBuilderContext
+import com.android.mechanics.spec.builder.MotionBuilderContext
 import com.android.mechanics.spec.builder.spatialMotionSpec
-import kotlin.math.roundToInt
 
 /**
  * This component remains hidden until its target height meets a minimum threshold. At that point,
@@ -63,12 +63,14 @@ import kotlin.math.roundToInt
 fun Modifier.verticalTactileSurfaceReveal(
     deltaY: Float = 0f,
     effectSpec: VerticalTactileSurfaceRevealEffect = VerticalTactileSurfaceRevealDefaults.spec,
+    overrideSpec: MotionBuilderContext.(lookAheadHeight: Float) -> MotionSpec? = { null },
     label: String? = null,
 ): Modifier =
     this then
         VerticalTactileSurfaceRevealElement(
             deltaY = deltaY,
             effectSpec = effectSpec,
+            overrideSpec = overrideSpec,
             label = label,
             animatedValuesForTests = null,
         )
@@ -81,6 +83,7 @@ internal object VerticalTactileSurfaceRevealDefaults {
 internal fun Modifier.verticalTactileSurfaceReveal(
     deltaY: Float = 0f,
     effectSpec: VerticalTactileSurfaceRevealEffect = VerticalTactileSurfaceRevealDefaults.spec,
+    overrideSpec: MotionBuilderContext.(lookAheadHeight: Float) -> MotionSpec? = { null },
     label: String? = null,
     animatedValuesForTests: AnimatedValuesForTests,
 ): Modifier =
@@ -88,6 +91,7 @@ internal fun Modifier.verticalTactileSurfaceReveal(
         VerticalTactileSurfaceRevealElement(
             deltaY = deltaY,
             effectSpec = effectSpec,
+            overrideSpec = overrideSpec,
             label = label,
             animatedValuesForTests = animatedValuesForTests,
         )
@@ -102,6 +106,7 @@ internal data class AnimatedValuesForTests(
 private data class VerticalTactileSurfaceRevealElement(
     val deltaY: Float,
     val effectSpec: VerticalTactileSurfaceRevealEffect,
+    val overrideSpec: MotionBuilderContext.(lookAheadHeight: Float) -> MotionSpec?,
     val label: String?,
     val animatedValuesForTests: AnimatedValuesForTests?,
 ) : ModifierNodeElement<VerticalTactileSurfaceRevealNode>() {
@@ -109,13 +114,15 @@ private data class VerticalTactileSurfaceRevealElement(
         VerticalTactileSurfaceRevealNode(
             deltaY = deltaY,
             effectSpec = effectSpec,
+            overrideSpec = overrideSpec,
             label = label,
             animatedValuesForTests = animatedValuesForTests,
         )
 
     override fun update(node: VerticalTactileSurfaceRevealNode) {
         check(node.deltaY == deltaY) { "Cannot update deltaY from ${node.deltaY} to $deltaY" }
-        node.update(effectSpec = effectSpec)
+        node.overrideSpec = overrideSpec
+        node.effectSpec = effectSpec
     }
 
     override fun InspectorInfo.inspectableProperties() {
@@ -128,7 +135,8 @@ private data class VerticalTactileSurfaceRevealElement(
 
 private class VerticalTactileSurfaceRevealNode(
     val deltaY: Float,
-    private var effectSpec: VerticalTactileSurfaceRevealEffect,
+    effectSpec: VerticalTactileSurfaceRevealEffect,
+    overrideSpec: MotionBuilderContext.(lookAheadHeight: Float) -> MotionSpec?,
     private val label: String?,
     private val animatedValuesForTests: AnimatedValuesForTests?,
 ) : DelegatingNode(), ApproachLayoutModifierNode, CompositionLocalConsumerModifierNode {
@@ -141,6 +149,10 @@ private class VerticalTactileSurfaceRevealNode(
     // Created lazily upon first lookahead and disposed in `onDetach`.
     private var revealHeight: ManagedMotionValue? = null
 
+    var effectSpec by mutableStateOf(effectSpec)
+    var overrideSpec: MotionBuilderContext.(lookAheadHeight: Float) -> MotionSpec? by
+        mutableStateOf(overrideSpec)
+
     /**
      * The [MotionDriver] that controls the parent's motion, used to determine the reveal
      * animation's progress.
@@ -149,15 +161,8 @@ private class VerticalTactileSurfaceRevealNode(
      */
     private lateinit var motionDriver: MotionDriver
 
-    private lateinit var motionBuilderContext: ComposeMotionBuilderContext
-
     override fun onAttach() {
         motionDriver = findMotionDriver()
-        motionBuilderContext = motionBuilderContext()
-    }
-
-    fun update(effectSpec: VerticalTactileSurfaceRevealEffect) {
-        this.effectSpec = effectSpec
     }
 
     override fun onDetach() {
@@ -165,24 +170,14 @@ private class VerticalTactileSurfaceRevealNode(
         revealHeight = null
     }
 
-    private fun spec(): MotionSpec {
-        return when (motionDriver.verticalState) {
-            MotionDriver.State.MinValue -> {
-                motionBuilderContext.fixedSpatialValueSpec(0f)
-            }
-
-            MotionDriver.State.Transition -> {
-                // Cache the state read to avoid the performance cost of accessing it twice.
+    private fun MotionBuilderContext.spec(): MotionSpec {
+        val lookAheadHeight = lookAheadHeight
+        require(lookAheadHeight.fastIsFinite()) { "Initialized after lookahead measurement" }
+        return overrideSpec(lookAheadHeight)
+            ?: spatialMotionSpec(Mapping.Zero) {
                 val start = layoutOffsetY
-                motionBuilderContext.spatialMotionSpec(Mapping.Zero) {
-                    between(start = start, end = start + lookAheadHeight, effect = effectSpec)
-                }
+                between(start = start, end = start + lookAheadHeight, effect = effectSpec)
             }
-
-            MotionDriver.State.MaxValue -> {
-                motionBuilderContext.fixedSpatialValueSpec(lookAheadHeight)
-            }
-        }
     }
 
     override fun MeasureScope.measure(
@@ -201,29 +196,29 @@ private class VerticalTactileSurfaceRevealNode(
         constraints: Constraints,
     ): MeasureResult {
         val placeable = measurable.measure(constraints)
-        val targetHeight = placeable.height.toFloat()
-        lookAheadHeight = targetHeight
+        lookAheadHeight = placeable.height.toFloat()
         return layout(placeable.width, placeable.height) {
-            layoutOffsetY = with(motionDriver) { driverOffset() }.y + deltaY
-
+            layoutOffsetY = with(motionDriver) { lookAheadDriverOffset() }.y + deltaY
             if (revealHeight == null) {
-                val maxHeightDriven =
-                    motionDriver.maxHeightDriven(
-                        spec = derivedStateOf(::spec)::value,
+                val managedMotionValue =
+                    motionDriver.managedMotionValue(
+                        spec = { spec() },
                         label = "TactileSurfaceReveal(${label.orEmpty()})",
                     )
-                revealHeight = maxHeightDriven
-                delegate(DebugMotionValueNode(maxHeightDriven))
+                revealHeight = managedMotionValue
+                delegate(DebugMotionValueNode(managedMotionValue))
             }
-
             placeable.place(IntOffset.Zero)
         }
     }
 
-    override fun isMeasurementApproachInProgress(lookaheadSize: IntSize): Boolean {
-        val revealHeight = revealHeight
-        return revealHeight != null &&
-            (motionDriver.verticalState == MotionDriver.State.Transition || !revealHeight.isStable)
+    override fun isMeasurementApproachInProgress(lookaheadSize: IntSize) = false
+
+    override fun Placeable.PlacementScope.isPlacementApproachInProgress(
+        lookaheadCoordinates: LayoutCoordinates
+    ): Boolean {
+        val revealHeight = validRevealHeightOrNull() ?: return false
+        return revealHeight != lookAheadHeight
     }
 
     override fun ApproachMeasureScope.approachMeasure(
@@ -233,15 +228,17 @@ private class VerticalTactileSurfaceRevealNode(
         return measurable.measure(constraints).run {
             layout(width, height) {
                 placeWithLayer(IntOffset.Zero) {
-                    val height1 = checkNotNull(revealHeight).output.roundToInt()
-                    val heightRevealed = constraints.constrainHeight(height1).toFloat()
-
-                    if (heightRevealed != lookAheadHeight) {
-                        approachGraphicsLayer(heightRevealed)
+                    val revealHeightOutput = validRevealHeightOrNull() ?: lookAheadHeight
+                    if (revealHeightOutput != lookAheadHeight) {
+                        approachGraphicsLayer(revealHeightOutput)
                     }
                 }
             }
         }
+    }
+
+    private fun validRevealHeightOrNull(): Float? {
+        return revealHeight?.output?.takeIf { it.fastIsFinite() }?.fastCoerceIn(0f, lookAheadHeight)
     }
 
     private fun GraphicsLayerScope.approachGraphicsLayer(heightRevealed: Float) {
@@ -252,6 +249,7 @@ private class VerticalTactileSurfaceRevealNode(
         val heightLeft = heightRevealed - maxHeight
         translationY = heightLeft / 2f
         shape = GenericShape { placeableSize, _ ->
+            val effectSpec = effectSpec
             val phase2HeightStart = maxHeight * effectSpec.phase2HeightPercentStart
 
             val phase1MarginXMax =

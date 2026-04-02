@@ -34,6 +34,8 @@ import com.android.mechanics.testing.goldenTest
 import com.android.mechanics.testing.nullableDataPoints
 import com.android.mechanics.testing.whenActive
 import com.google.common.truth.Truth.assertThat
+import kotlin.test.assertFailsWith
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -108,6 +110,22 @@ class MotionValueCollectionTest : MotionBuilderContext by FakeMotionSpecBuilderC
             spec = specBuilder(Mapping.Zero) { fixedValue(breakpoint = -1f, value = 1f) }
             awaitStable()
         }
+
+    @Test
+    fun keepRunning_initialInputNaN_throwsException() = runBlocking {
+        val collection =
+            MotionValueCollection(
+                input = { Float.NaN },
+                gestureContext =
+                    object : GestureContext {
+                        override val direction = InputDirection.Max
+                        override val dragOffset = 0f
+                    },
+            )
+
+        val exception = assertFailsWith<IllegalArgumentException> { collection.keepRunning() }
+        assertThat(exception.message).contains("keepRunning started without a valid input")
+    }
 
     private fun goldenTest(
         spec: MotionSpec,
