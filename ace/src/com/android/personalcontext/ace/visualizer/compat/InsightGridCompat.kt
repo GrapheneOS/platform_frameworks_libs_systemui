@@ -17,26 +17,24 @@
 
 package com.android.personalcontext.ace.visualizer.compat
 
-import android.service.personalcontext.insight.BundleInsight
 import android.service.personalcontext.insight.ContextInsight
-import android.service.personalcontext.insight.InsightCollection
 import com.android.personalcontext.ace.common.InsightGridItem
 
 /** Note: Before accessing any of the vals, first check [isInsightGrid]. */
 interface InsightGridCompat {
 
     /** Whether the [ContextInsight] is an insight grid. */
-    fun ContextInsight.isInsightGrid(): Boolean =
-        ((this as? InsightCollection)?.insights?.firstOrNull() as? BundleInsight)
-            ?.insightTypeName == "InsightGrid" && runCatching { items }.isSuccess
+    fun ContextInsight.isInsightGrid(): Boolean = false
+
+    /** The total span capacity for phone devices. */
+    val totalSpanCapacityPhone: Int
+        get() = throw UnsupportedOperationException()
+
+    /** The total span capacity for watch devices. */
+    val totalSpanCapacityWatch: Int
+        get() = throw UnsupportedOperationException()
 
     /** Returns the items of this insight grid. */
     val ContextInsight.items: List<InsightGridItem>
-        get() {
-            val insights = (this as InsightCollection).insights.drop(1)
-            val spans =
-                (insights.first() as BundleInsight).dataBundle.getIntArray("spans")!!.toList()
-
-            return insights.zip(spans).map { (insight, span) -> InsightGridItem(insight, span) }
-        }
+        get() = throw UnsupportedOperationException()
 }

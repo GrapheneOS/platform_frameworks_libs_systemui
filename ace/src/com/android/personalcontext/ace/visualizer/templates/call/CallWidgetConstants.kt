@@ -17,7 +17,7 @@ package com.android.personalcontext.ace.visualizer.templates.call
 
 import androidx.compose.ui.unit.dp
 
-internal object CallWidgetConstants {
+object CallWidgetConstants {
     val IconButtonSizeLarge = 32.dp
     val IconButtonSizeMedium = 24.dp
     val IconSizeNormal = 20.dp
@@ -27,4 +27,10 @@ internal object CallWidgetConstants {
     val RoundedCornerSizeMedium = 16.dp
     val RoundedCornerSizeExtraSmall = 4.dp
     val SummaryIconAndTextSpacing = 4.dp
+
+    /**
+     * The default maximum number of general cards to display per source. This constant is expected
+     * to only be used if there are no detailed cards.
+     */
+    const val DEFAULT_MAX_GENERAL_CARDS_TO_DISPLAY = 3
 }

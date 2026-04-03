@@ -20,14 +20,78 @@ package com.android.personalcontext.ace.client.prototype.clientaction
 import android.os.Bundle
 import android.os.Parcelable
 import android.service.personalcontext.hint.PublishedContextHint
-import android.service.personalcontext.insight.ContextInsight
 import android.service.personalcontext.insight.InsightDisplayDetails
-import com.android.personalcontext.ace.client.prototype.PrototypeInsight
+import com.android.personalcontext.ace.client.prototype.PrototypeContextInsight
 import com.android.personalcontext.ace.client.prototype.PrototypeInsightId.ClientActionInsightId
+import kotlin.jvm.java
 import kotlinx.parcelize.Parcelize
+
+/**
+ * An insight for the client action.
+ *
+ * @property clientActionParams The parameters specific to the action type.
+ * @property insightDisplayDetails Display details for the client action.
+ * @property originHints The origin hints of the insight.
+ */
+data class ClientActionInsight(
+    val clientActionParams: ClientActionParams,
+    val insightDisplayDetails: InsightDisplayDetails,
+    override val originHints: Set<PublishedContextHint>,
+) : PrototypeContextInsight(ClientActionInsightId, this) {
+
+    override fun exportDataToBundle(bundle: Bundle) {
+        // Wrap internal params in a nested bundle.
+        // The OSS framework will successfully unmarshall the parent bundle to read
+        // InsightDisplayDetails.
+        // The nested bundle remains an untouched byte array until explicitly accessed.
+        val paramsBundle =
+            Bundle().apply { putParcelable(CLIENT_ACTION_PARAMS_KEY, clientActionParams) }
+        bundle.putBundle(CLIENT_ACTION_PARAMS_KEY, paramsBundle)
+        bundle.putParcelable(INSIGHT_DISPLAY_DETAILS_KEY, insightDisplayDetails)
+    }
+
+    companion object : PrototypeContextInsightCreator() {
+        const val CLIENT_ACTION_PARAMS_KEY = "CLIENT_ACTION_PARAMS_KEY"
+        const val INSIGHT_DISPLAY_DETAILS_KEY = "INSIGHT_DISPLAY_DETAILS_KEY"
+
+        override fun create(
+            bundle: Bundle,
+            originHints: Set<PublishedContextHint>,
+        ): PrototypeContextInsight {
+            val paramsBundle = requireNotNull(bundle.getBundle(CLIENT_ACTION_PARAMS_KEY))
+            paramsBundle.classLoader = ClientActionParams::class.java.classLoader
+
+            // Safely attempt to unmarshall the internal class.
+            // If the OSS Bazel target lacks the class, fallback instead of crashing the process.
+            val params =
+                runCatching {
+                        paramsBundle.getParcelable(
+                            CLIENT_ACTION_PARAMS_KEY,
+                            ClientActionParams::class.java,
+                        )
+                    }
+                    .getOrNull() ?: UnknownClientActionParams()
+
+            return ClientActionInsight(
+                clientActionParams = params,
+                insightDisplayDetails =
+                    requireNotNull(
+                        bundle.getParcelable(
+                            INSIGHT_DISPLAY_DETAILS_KEY,
+                            InsightDisplayDetails::class.java,
+                        )
+                    ),
+                originHints = originHints,
+            )
+        }
+    }
+}
 
 /** Base interface for parameters specific to different types of client actions. */
 sealed interface ClientActionParams : Parcelable
+
+/** Default client action params for unknown client action. */
+@Parcelize class UnknownClientActionParams : ClientActionParams
 
 /**
  * Parameters for the SHARE_PHOTO client action.
@@ -54,51 +118,12 @@ data class ShowCardsParams(
     val liveDataQueryBundle: Map<String, Bundle?>,
 ) : ClientActionParams
 
+/** A FULL_SCREEN request client action. */
+@Parcelize class FullScreenRequestParams : ClientActionParams
+
 /**
- * An insight for the client action.
+ * Parameters for the text paste client action.
  *
- * @property clientActionParams The parameters specific to the action type.
- * @property insightDisplayDetails Display details for the client action.
- * @property originHints The origin hints of the insight.
+ * @property text The text to be pasted.
  */
-data class ClientActionInsight(
-    val clientActionParams: ClientActionParams,
-    val insightDisplayDetails: InsightDisplayDetails,
-    override val originHints: Set<PublishedContextHint>,
-) : PrototypeInsight(ClientActionInsightId, this) {
-
-    override fun exportDataToBundle(bundle: Bundle) {
-        bundle.putParcelable(CLIENT_ACTION_PARAMS_KEY, clientActionParams)
-        bundle.putParcelable(INSIGHT_DISPLAY_DETAILS_KEY, insightDisplayDetails)
-    }
-
-    companion object : Creator {
-        const val CLIENT_ACTION_PARAMS_KEY = "CLIENT_ACTION_PARAMS_KEY"
-        const val INSIGHT_DISPLAY_DETAILS_KEY = "INSIGHT_DISPLAY_DETAILS_KEY"
-
-        override fun create(
-            bundle: Bundle,
-            insights: List<ContextInsight?>,
-            originHints: Set<PublishedContextHint>,
-        ): PrototypeInsight {
-            bundle.classLoader = ClientActionParams::class.java.classLoader
-            return ClientActionInsight(
-                clientActionParams =
-                    requireNotNull(
-                        bundle.getParcelable(
-                            CLIENT_ACTION_PARAMS_KEY,
-                            ClientActionParams::class.java,
-                        )
-                    ),
-                insightDisplayDetails =
-                    requireNotNull(
-                        bundle.getParcelable(
-                            INSIGHT_DISPLAY_DETAILS_KEY,
-                            InsightDisplayDetails::class.java,
-                        )
-                    ),
-                originHints = originHints,
-            )
-        }
-    }
-}
+@Parcelize data class TextPasteParams(val text: String) : ClientActionParams

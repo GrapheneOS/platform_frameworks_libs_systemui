@@ -19,12 +19,13 @@ import android.content.Context
 import android.util.Log
 import android.view.View
 import androidx.compose.ui.platform.ComposeView
+import com.android.personalcontext.ace.common.MetaTags.ACE_EMBEDDED_TAG
 import javax.inject.Inject
 
 class ComposeViewFactoryImpl @Inject constructor() : ComposeViewFactory {
 
     override fun createComposeView(context: Context, init: ComposeView.() -> Unit): View {
-        Log.i(TAG, "[AceEmbeddedLifecycle] Visualizer: createComposeView()")
+        Log.i(TAG, "Visualizer: createComposeView() [$ACE_EMBEDDED_TAG]")
 
         return ComposeView(context).apply { init() }
     }

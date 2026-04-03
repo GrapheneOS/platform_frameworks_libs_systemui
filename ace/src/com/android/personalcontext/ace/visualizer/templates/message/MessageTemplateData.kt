@@ -164,6 +164,13 @@ data class ClientActionChip(
                 is ShowCardsParams -> {
                     Log.d(TAG, "[MessagesEmbedded] receive show cards client action")
                 }
+                else -> {
+                    Log.w(
+                        TAG,
+                        "[MessagesEmbedded] clientActionInsight contains unexpected params: ${params.javaClass.simpleName}",
+                    )
+                    return null
+                }
             }
             return ClientActionChip(
                 title = insightDisplayDetails.title.toString(),

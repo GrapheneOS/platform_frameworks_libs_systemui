@@ -31,7 +31,7 @@ import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedOverlap
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedZOrderOverrideValue
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedZOrderOverrideValue.ForceBehind
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedZOrderOverrideValue.ForceOnTop
-import com.android.personalcontext.ace.client.clientsdk.state.NullableRect
+import com.android.personalcontext.ace.client.clientsdk.utils.NullableRect
 
 /**
  * Manages the Z-order compositing state of an [AceEmbeddedSurfaceView].

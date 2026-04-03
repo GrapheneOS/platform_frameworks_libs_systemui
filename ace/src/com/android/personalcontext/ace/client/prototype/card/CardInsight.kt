@@ -16,9 +16,8 @@
 package com.android.personalcontext.ace.client.prototype.card
 
 import android.os.Bundle
-import android.service.personalcontext.hint.PublishedContextHint
 import android.service.personalcontext.insight.ContextInsight
-import com.android.personalcontext.ace.client.prototype.PrototypeInsight
+import com.android.personalcontext.ace.client.prototype.PrototypeInsightCollection
 import com.android.personalcontext.ace.client.prototype.PrototypeInsightId.CardInsightId
 
 data class CardInsight(
@@ -32,8 +31,7 @@ data class CardInsight(
      * output.
      */
     val cardType: String? = null,
-    override val originHints: Set<PublishedContextHint>,
-) : PrototypeInsight(CardInsightId, this) {
+) : PrototypeInsightCollection(CardInsightId, this) {
 
     override fun exportDataToBundle(bundle: Bundle) {
         bundle.putString(KEY_CARD_TYPE, cardType)
@@ -42,21 +40,16 @@ data class CardInsight(
     override fun exportInsightsToList(): List<ContextInsight?> =
         listOf(title, header, body, footer, actions)
 
-    companion object : Creator {
+    companion object : PrototypeInsightCollectionCreator() {
         private const val KEY_CARD_TYPE = "cardType"
 
-        override fun create(
-            bundle: Bundle,
-            insights: List<ContextInsight?>,
-            originHints: Set<PublishedContextHint>,
-        ): PrototypeInsight =
+        override fun create(bundle: Bundle, insights: List<ContextInsight?>) =
             CardInsight(
                 title = insights[0],
                 header = insights[1],
                 body = insights[2]!!,
                 footer = insights[3],
                 actions = insights[4],
-                originHints = originHints,
                 cardType = bundle.getString(KEY_CARD_TYPE),
             )
     }

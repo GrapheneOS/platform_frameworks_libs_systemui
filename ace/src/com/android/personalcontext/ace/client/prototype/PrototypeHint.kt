@@ -68,7 +68,7 @@ abstract class PrototypeHint(val id: PrototypeHintId, val creator: Creator) {
 enum class PrototypeHintId(@field:IntRange(from = 1) val uid: Int, val typeName: String) {
     ExampleEmbeddedHintId(1, "ExampleEmbeddedHint"),
     WeatherHintId(2, "WeatherHint"),
-    DialerClickEventHintId(4, "DialerClickEventHint"),
+    AACardHintId(3, "AACardHint"),
     CrossDeviceIntentHintId(5, "CrossDeviceIntentHint"),
     RichCardHintId(6, "RichCardHint"),
     RichCardLiveDataHintId(7, "RichCardLiveDataHint"),

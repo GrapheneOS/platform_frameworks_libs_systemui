@@ -21,8 +21,7 @@ import androidx.compose.runtime.compositionLocalOf
 import com.android.personalcontext.ace.common.wrappers.IInsightSurfaceClientInfo
 import com.android.personalcontext.ace.common.wrappers.IPublishedContextInsight
 import com.android.personalcontext.ace.common.wrappers.IRenderToken
-import com.android.personalcontext.ace.visualizer.compat.InsightEventReporterCompat
-import com.android.personalcontext.ace.visualizer.templates.utils.trafficshaperqueue.TrafficShaperQueue
+import com.android.personalcontext.ace.visualizer.compat.InsightEventReporter
 
 /** Responsible for constructing the remote template UI for a particular template type. */
 interface VisualizerTemplate {
@@ -64,13 +63,8 @@ val LocalPublishedContextInsight: ProvidableCompositionLocal<IPublishedContextIn
         error("No PublishedContextInsight provided")
     }
 
-/** Provides a [InsightEventReporterCompat] that can be used by the template. */
-val LocalInsightEventReporter: ProvidableCompositionLocal<InsightEventReporterCompat> =
+/** Provides a [InsightEventReporter] that can be used by the template. */
+val LocalInsightEventReporter: ProvidableCompositionLocal<InsightEventReporter> =
     compositionLocalOf {
-        error("No InsightEventReporterCompat provided")
+        error("No InsightEventReporter provided")
     }
-
-/** Provides a [TrafficShaperQueue] that can be used by the template. */
-val LocalTrafficShaperQueue: ProvidableCompositionLocal<TrafficShaperQueue> = compositionLocalOf {
-    error("No TrafficShaperQueue provided")
-}

@@ -31,6 +31,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.ui.Modifier
@@ -38,6 +39,7 @@ import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.android.personalcontext.ace.common.MetaTags.ACE_EMBEDDED_TAG
 import com.android.personalcontext.ace.common.PrettyPrintUtils.toPrettyPrint
 import com.android.personalcontext.ace.common.wrappers.IInsightSurfaceClientInfo
 import com.android.personalcontext.ace.common.wrappers.IPublishedContextInsight
@@ -45,7 +47,7 @@ import com.android.personalcontext.ace.common.wrappers.IRenderToken
 import com.android.personalcontext.ace.visualizer.compat.ClientSignalCompat
 import com.android.personalcontext.ace.visualizer.compat.EmbeddedScrollCompat
 import com.android.personalcontext.ace.visualizer.compat.EmptyRenderCompat
-import com.android.personalcontext.ace.visualizer.compat.InsightEventReporterCompat
+import com.android.personalcontext.ace.visualizer.compat.InsightEventReporterFactoryCompat
 import com.android.personalcontext.ace.visualizer.compat.PrototypeTransformCompat
 import com.android.personalcontext.ace.visualizer.compose.ComposeViewFactory
 import com.android.personalcontext.ace.visualizer.embeddedscroll.embeddedScroll
@@ -56,13 +58,9 @@ import com.android.personalcontext.ace.visualizer.templates.LocalInsightEventRep
 import com.android.personalcontext.ace.visualizer.templates.LocalInsightSurfaceClientInfo
 import com.android.personalcontext.ace.visualizer.templates.LocalPublishedContextInsight
 import com.android.personalcontext.ace.visualizer.templates.LocalRenderToken
-import com.android.personalcontext.ace.visualizer.templates.LocalTrafficShaperQueue
 import com.android.personalcontext.ace.visualizer.templates.VisualizerTemplate
-import com.android.personalcontext.ace.visualizer.templates.utils.trafficshaperqueue.TrafficShaperQueueFactory
-import com.android.personalcontext.ace.visualizer.templates.utils.trafficshaperqueue.rememberTrafficShaperQueue
 import java.util.UUID
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Implementation of [VisualizerServiceConnector].
@@ -81,9 +79,8 @@ constructor(
     private val composeViewFactory: ComposeViewFactory,
     private val embeddedScrollCompat: EmbeddedScrollCompat,
     private val emptyRenderCompat: EmptyRenderCompat,
-    private val insightEventReporterCompat: InsightEventReporterCompat,
+    private val insightEventReporterFactoryCompat: InsightEventReporterFactoryCompat,
     private val prototypeTransformationCompat: PrototypeTransformCompat,
-    private val trafficShaperQueueFactory: TrafficShaperQueueFactory,
     private val clientSignalCompat: ClientSignalCompat,
 ) : VisualizerServiceConnector {
 
@@ -94,7 +91,7 @@ constructor(
     private val savedComposeStates = mutableMapOf<UUID, Map<String, List<Any?>>>()
 
     override fun onClientConnected(info: InsightSurfaceClientInfo) {
-        Log.i(TAG, "[AceEmbeddedLifecycle] Visualizer: onClientConnected(${info.id})")
+        Log.i(TAG, "Visualizer: onClientConnected(${info.id}) [$ACE_EMBEDDED_TAG]")
 
         sessions.computeIfAbsent(info.id) {
             val view =
@@ -111,7 +108,7 @@ constructor(
         renderToken: IRenderToken?,
         info: IInsightSurfaceClientInfo,
     ): View? {
-        Log.i(TAG, "[AceEmbeddedLifecycle] Visualizer: onCreateEmbeddedView(${info.id})")
+        Log.i(TAG, "Visualizer: onCreateEmbeddedView(${info.id}) [$ACE_EMBEDDED_TAG]")
 
         val clientInfoState = mutableStateOf(info)
         clientInfoStates[info.id] = clientInfoState
@@ -137,7 +134,7 @@ constructor(
         context: Context,
     ): VisualizerResult {
         if (renderToken == null) {
-            Log.e(TAG, "[AceEmbeddedLifecycle] Visualizer: RenderToken must never be null.")
+            Log.e(TAG, "Visualizer: RenderToken must never be null [$ACE_EMBEDDED_TAG]")
             return VisualizerResult.NoView
         }
 
@@ -151,12 +148,12 @@ constructor(
                 children = { prototypeTransformationCompat.transformChildren(it) },
             )
 
-        Log.i(TAG, "[AceEmbeddedLifecycle] Visualizer: Received ($hintTypes) -> ($insightTypes)")
+        Log.i(TAG, "Visualizer: Received ($hintTypes) -> ($insightTypes) [$ACE_EMBEDDED_TAG]")
 
         if (emptyRenderCompat.isEmpty(insight)) {
             Log.w(
                 TAG,
-                "[AceEmbeddedLifecycle] Visualizer: Received empty insight, returning null view.",
+                "Visualizer: Received empty insight, returning null view [$ACE_EMBEDDED_TAG]",
             )
             return VisualizerResult.NoView
         }
@@ -182,19 +179,19 @@ constructor(
                 result.onFailure { e ->
                     Log.e(
                         TAG,
-                        "[AceEmbeddedLifecycle] Visualizer: → ${template.javaClass.simpleName} ERROR: ${e.stackTraceToString()}",
+                        "Visualizer: → ${template.javaClass.simpleName} ERROR: ${e.stackTraceToString()} [$ACE_EMBEDDED_TAG]",
                     )
                 }
                 result.onSuccess { content ->
                     if (content == null) {
                         Log.v(
                             TAG,
-                            "[AceEmbeddedLifecycle] Visualizer: → ${template.javaClass.simpleName} SKIPPED.",
+                            "Visualizer: → ${template.javaClass.simpleName} SKIPPED [$ACE_EMBEDDED_TAG]",
                         )
                     } else {
                         Log.i(
                             TAG,
-                            "[AceEmbeddedLifecycle] Visualizer: → ${template.javaClass.simpleName} HANDLED.",
+                            "Visualizer: → ${template.javaClass.simpleName} HANDLED [$ACE_EMBEDDED_TAG]",
                         )
                     }
                 }
@@ -205,7 +202,7 @@ constructor(
         if (contents.isEmpty()) {
             Log.e(
                 TAG,
-                "[AceEmbeddedLifecycle] Visualizer: No templates found to render insight types ($insightTypes), returning null view.",
+                "Visualizer: No templates found to render insight types ($insightTypes), returning null view [$ACE_EMBEDDED_TAG]",
             )
             return VisualizerResult.NoView
         }
@@ -213,7 +210,7 @@ constructor(
         if (contents.size > 1) {
             Log.w(
                 TAG,
-                "[AceEmbeddedLifecycle] Visualizer: Multiple templates want to render insight types ($insightTypes), making an arbitrary choice.",
+                "Visualizer: Multiple templates want to render insight types ($insightTypes), making an arbitrary choice [$ACE_EMBEDDED_TAG]",
             )
         }
 
@@ -242,19 +239,18 @@ constructor(
                             label = "BlurAnimation",
                         )
 
-                    val trafficShaperQueue =
-                        rememberTrafficShaperQueue(
-                            trafficShaperQueueFactory,
-                            TRAFFIC_SHAPER_QUEUE_INTERVAL_MS.milliseconds,
-                        )
+                    val sessionScope = sessions[currentInfo.id]?.sessionScope
+                    val insightEventReporter =
+                        remember(sessionScope) {
+                            insightEventReporterFactoryCompat.create(sessionScope)
+                        }
 
                     CompositionLocalProvider(
                         LocalSaveableStateRegistry provides saveableStateRegistry,
                         LocalInsightSurfaceClientInfo provides currentInfo,
                         LocalRenderToken provides renderToken,
                         LocalPublishedContextInsight provides publishedInsight,
-                        LocalInsightEventReporter provides insightEventReporterCompat,
-                        LocalTrafficShaperQueue provides trafficShaperQueue,
+                        LocalInsightEventReporter provides insightEventReporter,
                     ) {
                         EmbeddedTheme {
                             Box(
@@ -292,7 +288,7 @@ constructor(
     ): Boolean {
         Log.i(
             TAG,
-            "[AceEmbeddedLifecycle] Visualizer: onClientUpdated(${newClientInfo.id}): ${diff(oldClientInfo,newClientInfo)}",
+            "Visualizer: onClientUpdated(${newClientInfo.id}): ${diff(oldClientInfo,newClientInfo)} [$ACE_EMBEDDED_TAG]",
         )
         // TODO: b/480157529 - No longer need this once the id becomes invariant across updates.
         val state = clientInfoStates[newClientInfo.id]
@@ -304,7 +300,7 @@ constructor(
     }
 
     override fun onClientDisconnected(info: IInsightSurfaceClientInfo) {
-        Log.i(TAG, "[AceEmbeddedLifecycle] Visualizer: onClientDisconnected(${info.id})")
+        Log.i(TAG, "Visualizer: onClientDisconnected(${info.id}) [$ACE_EMBEDDED_TAG]")
 
         sessions.remove(info.id)?.destroy()
         embeddedViews.remove(info.id)
@@ -363,7 +359,6 @@ constructor(
 
     companion object {
         private const val TAG = "VisualizerService"
-        private const val TRAFFIC_SHAPER_QUEUE_INTERVAL_MS = 50L
     }
 }
 

@@ -17,24 +17,20 @@ package com.android.personalcontext.ace.client.prototype.serversideclose
 
 import android.os.Bundle
 import android.service.personalcontext.hint.PublishedContextHint
-import android.service.personalcontext.insight.ContextInsight
-import com.android.personalcontext.ace.client.prototype.PrototypeInsight
+import com.android.personalcontext.ace.client.prototype.PrototypeContextInsight
 import com.android.personalcontext.ace.client.prototype.PrototypeInsightId
 
 /** An insight indicating a server-side close signal of the ACE embedded session. */
 @SuppressWarnings("FlaggedApi", "NewApi")
-class ServerSideCloseInsight() :
-    PrototypeInsight(PrototypeInsightId.ServerSideCloseInsightId, this) {
+class ServerSideCloseInsight(override val originHints: Set<PublishedContextHint> = emptySet()) :
+    PrototypeContextInsight(PrototypeInsightId.ServerSideCloseInsightId, this) {
 
     override fun exportDataToBundle(bundle: Bundle) {
         // No data to export.
     }
 
-    companion object : Creator {
-        override fun create(
-            bundle: Bundle,
-            insights: List<ContextInsight?>,
-            originHints: Set<PublishedContextHint>,
-        ): PrototypeInsight = ServerSideCloseInsight()
+    companion object : PrototypeContextInsightCreator() {
+        override fun create(bundle: Bundle, originHints: Set<PublishedContextHint>) =
+            ServerSideCloseInsight(originHints = originHints)
     }
 }

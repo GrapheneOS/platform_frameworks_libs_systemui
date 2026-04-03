@@ -17,27 +17,22 @@ package com.android.personalcontext.ace.client.prototype.example
 
 import android.os.Bundle
 import android.service.personalcontext.hint.PublishedContextHint
-import android.service.personalcontext.insight.ContextInsight
-import com.android.personalcontext.ace.client.prototype.PrototypeInsight
+import com.android.personalcontext.ace.client.prototype.PrototypeContextInsight
 import com.android.personalcontext.ace.client.prototype.PrototypeInsightId.ExampleEmbeddedInsightId
 
 /** An insight for the example embedded use case. */
 data class ExampleEmbeddedInsight(
     val contactName: String,
     override val originHints: Set<PublishedContextHint>,
-) : PrototypeInsight(ExampleEmbeddedInsightId, this) {
+) : PrototypeContextInsight(ExampleEmbeddedInsightId, this) {
 
     override fun exportDataToBundle(bundle: Bundle) {
         bundle.putString("contactName", contactName)
     }
 
-    companion object : Creator {
+    companion object : PrototypeContextInsightCreator() {
 
-        override fun create(
-            bundle: Bundle,
-            insights: List<ContextInsight?>,
-            originHints: Set<PublishedContextHint>,
-        ): PrototypeInsight =
+        override fun create(bundle: Bundle, originHints: Set<PublishedContextHint>) =
             ExampleEmbeddedInsight(
                 contactName = bundle.getString("contactName")!!,
                 originHints = originHints,

@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.android.personalcontext.ace.client.clientsdk.state
+package com.android.personalcontext.ace.client.clientsdk.utils
 
 /** Like [androidx.compose.ui.geometry.Rect], but allows for nullable values. */
 data class NullableRect(

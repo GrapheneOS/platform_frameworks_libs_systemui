@@ -13,34 +13,31 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+@file:Suppress("FlaggedApi", "NewApi")
+
 package com.android.personalcontext.ace.client.prototype.weather
 
 import android.os.Bundle
 import android.service.personalcontext.hint.PublishedContextHint
-import android.service.personalcontext.insight.BundleInsight
 import android.service.personalcontext.insight.ContextInsight
-import com.android.personalcontext.ace.client.prototype.PrototypeInsight
+import com.android.personalcontext.ace.client.prototype.PrototypeContextInsight
 import com.android.personalcontext.ace.client.prototype.PrototypeInsightId.WeatherInsightId
+import com.android.personalcontext.ace.common.builders.bundleInsight
 import java.time.Instant
 
 /** An insight for the Weather. */
-@SuppressWarnings("FlaggedApi", "NewApi")
 data class WeatherInsight(
     val chipContents: List<ChipContent>,
     override val originHints: Set<PublishedContextHint>,
-) : PrototypeInsight(WeatherInsightId, this) {
+) : PrototypeContextInsight(WeatherInsightId, this) {
 
     override fun exportDataToBundle(bundle: Bundle) {
         ChipContent.toBundle(bundle, chipContents)
     }
 
-    companion object : Creator {
+    companion object : PrototypeContextInsightCreator() {
 
-        override fun create(
-            bundle: Bundle,
-            insights: List<ContextInsight?>,
-            originHints: Set<PublishedContextHint>,
-        ): PrototypeInsight =
+        override fun create(bundle: Bundle, originHints: Set<PublishedContextHint>) =
             WeatherInsight(chipContents = ChipContent.fromBundle(bundle), originHints = originHints)
     }
 
@@ -72,10 +69,11 @@ data class WeatherInsight(
         val eventTitle: String? = null, // Title shows in the detailed description page.
     ) {
 
-        fun toContextInsight(): ContextInsight {
+        // TODO: b/498026468 - egress original insight upon click in weather app
+        fun toContextInsight(originHints: Set<PublishedContextHint> = emptySet()): ContextInsight {
             val bundle = Bundle()
             toBundle(bundle, listOf(this))
-            return BundleInsight.Builder().setDataBundle(bundle).build()
+            return bundleInsight(originHints) { dataBundle = bundle }
         }
 
         companion object {

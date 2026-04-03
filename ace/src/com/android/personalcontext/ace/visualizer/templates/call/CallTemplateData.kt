@@ -19,23 +19,24 @@ package com.android.personalcontext.ace.visualizer.templates.call
 
 import android.app.RemoteAction
 import android.graphics.drawable.Icon
+import android.service.personalcontext.insight.ActionableInsight
 import android.service.personalcontext.insight.ContextInsight
 import android.service.personalcontext.insight.DisplayInsight
+import com.android.personalcontext.ace.common.InsightGridItem
 
 /**
  * Data class for the Call Visualizer Widget.
  *
- * @property generalCardsEmails A list of general cards for emails.
- * @property generalCardsMessages A list of general cards for messages.
  * @property detailedCards A list of detailed cards.
+ * @property generalCards A 2-D list of general cards from various sources. Each inner list
+ *   represents a different source.
  * @property ctaDisplayMoreResults The CTA to display more results.
  * @property aiDisclaimer The AI disclaimer.
  */
 data class CallVisualizerWidget(
-    val generalCardsEmails: List<CallVisualizerGeneralCard>,
-    val generalCardsMessages: List<CallVisualizerGeneralCard>,
     val detailedCards: List<CallVisualizerDetailedCard>,
-    val ctaDisplayMoreResults: DisplayInsight?,
+    val generalCards: List<List<CallVisualizerGeneralCard>>,
+    val ctaDisplayMoreResults: CtaDisplayMoreResults?,
     val aiDisclaimer: DisplayInsight?,
 )
 
@@ -66,87 +67,21 @@ data class CallVisualizerGeneralCard(
  * Data class for the Call Visualizer Detailed Card.
  *
  * @property title The title of the card.
- * @property rows The rows of the card.
- * @property dataSource The data source of the card.
+ * @property items The dynamic data in the card. Each item represents **one** piece of AI-processed
+ *   data
+ * @property feedback The feedback for the card.
+ * @property deeplink The source of the data in the card
  * @property listUuid A random UUID so Jetpack Compose can keep track of the cards in a list.
  *   Created by and used by the frontend only. Not to be used for any other purposes.
- * @property feedback The feedback for the card.
  */
 data class CallVisualizerDetailedCard(
-    val title: String,
-    val rows: List<CallVisualizerRow> = emptyList(),
-    val dataSource: RemoteAction? = null,
-    val listUuid: String,
+    val title: DisplayInsight,
+    val items: List<InsightGridItem>,
     val feedback: DisplayInsight? = null,
+    val deeplink: ActionableInsight? = null,
+    val originalInsight: ContextInsight,
+    val listUuid: String,
 )
-
-/**
- * The layout type of the row in the Call Visualizer Detailed Card.
- *
- * @property UNKNOWN The unknown layout type.
- * @property FULL_LENGTH The full length layout type.
- * @property HALF_HALF_SPLIT The half half split layout type.
- * @property SEVEN_THREE_SPLIT The seven three split layout type.
- */
-enum class CallVisualizerRowLayoutType {
-    UNKNOWN,
-    FULL_LENGTH,
-    HALF_HALF_SPLIT,
-    SEVEN_THREE_SPLIT,
-}
-
-/**
- * A sealed class representing a row in the Call Visualizer Detailed Card.
- *
- * @property FullLength A data class representing a full length row. The value is a
- *   [CallVisualizerFullLengthRow].
- * @property HalfHalfSplit A data class representing a half half split row. The value is a
- *   [CallVisualizerTwoItemRow].
- */
-sealed class CallVisualizerRow {
-    data class FullLength(val value: CallVisualizerFullLengthRow) : CallVisualizerRow()
-
-    data class HalfHalfSplit(val value: CallVisualizerTwoItemRow) : CallVisualizerRow()
-}
-
-/** Data class for a full length row in the Call Visualizer Detailed Card. */
-data class CallVisualizerFullLengthRow(val item: CallVisualizerRowItem)
-
-/** Data class for a two item row in the Call Visualizer Detailed Card. */
-data class CallVisualizerTwoItemRow(
-    val itemOne: CallVisualizerRowItem,
-    val itemTwo: CallVisualizerRowItem,
-)
-
-/**
- * Data class for a row item in the Call Visualizer Detailed Card.
- *
- * @property label The label of the row item.
- * @property content The content of the row item.
- * @property contentSummary The summary of the content of the row item.
- * @property contentDescription The content description of the row item.
- */
-data class CallVisualizerRowItem(
-    val label: CallVisualizerRowItemText,
-    val content: CallVisualizerRowItemText,
-    val contentSummary: CallVisualizerRowItemText? = null,
-    val contentDescription: String,
-)
-
-/**
- * Data class for the text in a row item in the Call Visualizer Detailed Card.
- *
- * @property text The text of the row item.
- * @property textSize The text size of the row item.
- */
-data class CallVisualizerRowItemText(val text: String, val textSize: TextSize) {
-    enum class TextSize {
-        UNKNOWN,
-        SMALL,
-        MEDIUM,
-        LARGE,
-    }
-}
 
 /**
  * Data class for the generic content descriptions in the Call Visualizer Widget.
@@ -177,4 +112,19 @@ data class CallVisualizerGenericContentDescriptions(
     val cardCollapsedAccessibilityStateDescription: String,
     val cardCollapsedAccessibilityClickLabel: String,
     val cardExpandedAccessibilityClickLabel: String,
+)
+
+/**
+ * Data class for the Call Visualizer CTA display more results.
+ *
+ * @property title The title of the CTA.
+ * @property contentDescription The content description of the CTA.
+ * @property icon The icon of the CTA.
+ * @property insight The insight of the CTA.
+ */
+data class CtaDisplayMoreResults(
+    val title: String,
+    val contentDescription: String?,
+    val icon: Icon?,
+    val originalInsight: ContextInsight,
 )

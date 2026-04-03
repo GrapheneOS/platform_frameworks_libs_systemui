@@ -23,7 +23,6 @@ import android.service.personalcontext.insight.ContextInsight
 import android.service.personalcontext.insight.DisplayInsight
 import android.service.personalcontext.insight.InsightDisplayDetails
 import android.service.personalcontext.insight.interaction.InsightEvent
-import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,7 +45,6 @@ import androidx.compose.ui.unit.dp
 import com.android.personalcontext.ace.visualizer.templates.LocalInsightEventReporter
 import com.android.personalcontext.ace.visualizer.templates.LocalPublishedContextInsight
 import com.android.personalcontext.ace.visualizer.templates.LocalRenderToken
-import com.android.personalcontext.ace.visualizer.templates.LocalTrafficShaperQueue
 import com.android.personalcontext.ace.visualizer.templates.call.CallWidgetConstants.IconSizeLarge
 
 private const val TAG = "CallFeedback"
@@ -88,7 +86,6 @@ fun CardFeedback(feedbackInsight: ContextInsight, shouldReportEvent: Boolean = f
 @Composable
 fun FeedbackButtons(feedbackInsight: ContextInsight, shouldReportEvent: Boolean = false) {
     val context = LocalContext.current
-    val trafficShaperQueue = LocalTrafficShaperQueue.current
     val insightEventReporter = LocalInsightEventReporter.current
     val publishedInsight = LocalPublishedContextInsight.current
     val renderToken = LocalRenderToken.current
@@ -98,19 +95,13 @@ fun FeedbackButtons(feedbackInsight: ContextInsight, shouldReportEvent: Boolean 
     }
 
     fun reportEvent(event: Int) {
-        trafficShaperQueue.enqueue(
-            action = {
-                with(insightEventReporter) {
-                    personalContextManager?.reportChildInsightEvent(
-                        publishedInsight,
-                        feedbackInsight,
-                        event,
-                        renderToken,
-                    )
-                }
-            }
-        ) { e: Exception ->
-            Log.e(TAG, "[CallEmbedded] #FeedbackButtons Failed to report InsightEvent: $event", e)
+        with(insightEventReporter) {
+            personalContextManager?.reportChildInsightEvent(
+                publishedInsight,
+                feedbackInsight,
+                event,
+                renderToken,
+            )
         }
     }
 

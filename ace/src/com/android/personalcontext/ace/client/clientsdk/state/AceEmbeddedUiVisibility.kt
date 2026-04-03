@@ -16,7 +16,6 @@
 package com.android.personalcontext.ace.client.clientsdk.state
 
 import android.view.SurfaceControlViewHost.SurfacePackage
-import androidx.compose.runtime.Stable
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedUiVisibility.Error
 import com.android.personalcontext.ace.client.clientsdk.state.Phase.Terminal
 import com.android.personalcontext.ace.client.clientsdk.state.Phase.Transient
@@ -29,7 +28,6 @@ import com.android.personalcontext.ace.client.clientsdk.state.Phase.Transient
  *
  * [phase] may be used by the UI to display a loading composable, like a progress bar.
  */
-@Stable
 sealed class AceEmbeddedUiVisibility {
 
     internal abstract val ordinal: Int

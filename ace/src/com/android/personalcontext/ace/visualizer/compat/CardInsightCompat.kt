@@ -17,40 +17,31 @@
 
 package com.android.personalcontext.ace.visualizer.compat
 
-import android.service.personalcontext.insight.BundleInsight
 import android.service.personalcontext.insight.ContextInsight
-import android.service.personalcontext.insight.InsightCollection
 
 /** Note: Before accessing any of the vals, first check [isCardInsight]. */
 interface CardInsightCompat {
 
     /** Whether the [ContextInsight] is a card insight. */
-    fun ContextInsight.isCardInsight(): Boolean =
-        ((this as? InsightCollection)?.insights?.firstOrNull() as? BundleInsight)
-            ?.insightTypeName == "CardInsight" &&
-            runCatching { title }.isSuccess &&
-            runCatching { header }.isSuccess &&
-            runCatching { body }.isSuccess &&
-            runCatching { footer }.isSuccess &&
-            runCatching { actions }.isSuccess
+    fun ContextInsight.isCardInsight(): Boolean = false
 
     /** Returns the title of this card insight. */
     val ContextInsight.title: ContextInsight?
-        get() = (this as InsightCollection).insights.getOrNull(1)
+        get() = throw UnsupportedOperationException()
 
     /** Returns the header of this card insight. */
     val ContextInsight.header: ContextInsight?
-        get() = (this as InsightCollection).insights.getOrNull(2)
+        get() = throw UnsupportedOperationException()
 
     /** Returns the body of this card insight. */
     val ContextInsight.body: ContextInsight
-        get() = (this as InsightCollection).insights[3]
+        get() = throw UnsupportedOperationException()
 
     /** Returns the footer of this card insight. */
     val ContextInsight.footer: ContextInsight?
-        get() = (this as InsightCollection).insights.getOrNull(4)
+        get() = throw UnsupportedOperationException()
 
     /** Returns the actions of this card insight. */
     val ContextInsight.actions: ContextInsight?
-        get() = (this as InsightCollection).insights.getOrNull(5)
+        get() = throw UnsupportedOperationException()
 }

@@ -13,6 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+@file:Suppress("FlaggedApi", "NewApi")
+
 package com.android.personalcontext.ace.client.prototype
 
 import android.os.Bundle
@@ -20,37 +22,44 @@ import android.service.personalcontext.Token
 import android.service.personalcontext.hint.PublishedContextHint
 import android.service.personalcontext.insight.ContextInsight
 import androidx.annotation.IntRange
+import com.android.personalcontext.ace.client.prototype.PrototypeInsight.Creator
+import com.android.personalcontext.ace.client.prototype.PrototypeInsightCollection.PrototypeInsightCollectionCreator
 
 /**
- * [PrototypeInsight] is an abstract class that allows defining custom [ContextInsight] types for
- * prototyping purposes, without needing to modify the Android framework.
+ * The [PrototypeInsight] pattern enables the creation of custom [ContextInsight] types for
+ * prototyping without modifying the Android framework.
  *
- * These custom insight types are wrapped into a [ContextInsight], preserving both its parcelable
- * data and its children insights.
+ * These custom types are wrapped within a standard [ContextInsight] for transport via ACE, while
+ * ensuring that both their parcelable data and child insights are safely preserved. This approach
+ * allows new insight types to be built and tested before they are officially integrated into the
+ * Android platform as native [ContextInsight] subclasses.
  *
- * This allows new insight types to be created and used before they are formally integrated into the
- * Android platform as new [ContextInsight] subclasses.
+ * To implement this pattern, every prototype insight must inherit from one of two primary subtypes
+ * based on its structural needs:
+ * * [PrototypeContextInsight]: Designed for standalone, non-collection insights. It manages its own
+ *   [originHints] and does not support nested child insights.
+ * * [PrototypeInsightCollection]: Designed to act like an [InsightCollection]. It supports nested
+ *   insight hierarchies and automatically derives its [originHints] from its children.
+ *
+ * @property id The unique identifier representing the specific prototype insight type.
+ * @property creator The factory responsible for recreating this insight from serialized data.
  */
-abstract class PrototypeInsight(val id: PrototypeInsightId, val creator: Creator) {
+sealed class PrototypeInsight(val id: PrototypeInsightId, val creator: Creator) {
 
-    /** @see [android.service.personalcontext.insight.ContextInsight.getOriginHints] */
-    open val originHints: Set<PublishedContextHint> = emptySet()
+    /** @see [ContextInsight.getOriginHints] */
+    abstract val originHints: Set<PublishedContextHint>
 
-    /** @see [android.service.personalcontext.insight.ContextInsight.getTokens] */
+    /** @see [ContextInsight.getTokens] */
     open val tokens: List<Token> = emptyList()
 
     /**
      * Exports the primitive data for this insight into the given [Bundle].
      *
      * [originHints] and [tokens] will be persisted for you automatically.
+     *
+     * @param bundle The destination [Bundle] to store primitive insight data.
      */
     abstract fun exportDataToBundle(bundle: Bundle)
-
-    /**
-     * Exports the child [android.service.personalcontext.insight.ContextInsight]s for this insight
-     * into a list.
-     */
-    open fun exportInsightsToList(): List<ContextInsight?> = emptyList()
 
     /** Final toString implementation to prevent subclass implementations that might leak PII. */
     final override fun toString(): String {
@@ -62,7 +71,7 @@ abstract class PrototypeInsight(val id: PrototypeInsightId, val creator: Creator
      *
      * Implementations of this interface act as factories that reconstruct concrete
      * [PrototypeInsight] subclasses using data previously exported via [exportDataToBundle] and
-     * [exportInsightsToList].
+     * [PrototypeInsightCollection.exportInsightsToList].
      *
      * This mechanism allows the framework to instantiate specific prototype insights without having
      * compile-time knowledge of their concrete classes.
@@ -75,7 +84,7 @@ abstract class PrototypeInsight(val id: PrototypeInsightId, val creator: Creator
          * @param bundle The [Bundle] containing the primitive data for this insight, as populated
          *   by [PrototypeInsight.exportDataToBundle].
          * @param insights The list of child [ContextInsight]s, as populated by
-         *   [PrototypeInsight.exportInsightsToList].
+         *   [PrototypeInsightCollection.exportInsightsToList].
          * @param originHints The set of origin hints associated with this insight. These are
          *   automatically preserved by the base class and passed back here for reconstruction.
          * @return A fully initialized instance of the specific [PrototypeInsight] subclass.
@@ -89,10 +98,97 @@ abstract class PrototypeInsight(val id: PrototypeInsightId, val creator: Creator
 }
 
 /**
+ * A [PrototypeInsight] that represents a standalone, non-collection insight. It manages its own
+ * [originHints] and does not support nested child insights.
+ *
+ * @param id The unique identifier for this insight.
+ * @param creator The creator used to reconstruct this specific context insight.
+ */
+abstract class PrototypeContextInsight(
+    id: PrototypeInsightId,
+    creator: PrototypeContextInsightCreator,
+) : PrototypeInsight(id, creator) {
+
+    /** A specialized [Creator] for [PrototypeContextInsight]. */
+    abstract class PrototypeContextInsightCreator : Creator {
+
+        final override fun create(
+            bundle: Bundle,
+            insights: List<ContextInsight?>,
+            originHints: Set<PublishedContextHint>,
+        ): PrototypeInsight {
+            return create(bundle, originHints)
+        }
+
+        /**
+         * Creates a new instance of a concrete [PrototypeContextInsight] subclass.
+         *
+         * @param bundle The [Bundle] containing the primitive data for this insight.
+         * @param originHints The set of origin hints associated with this insight.
+         * @return A fully initialized instance of the specific [PrototypeContextInsight] subclass.
+         */
+        abstract fun create(
+            bundle: Bundle,
+            originHints: Set<PublishedContextHint>,
+        ): PrototypeContextInsight
+    }
+}
+
+/**
+ * A [PrototypeInsight] that acts like an [InsightCollection]. It supports nested insight
+ * hierarchies and automatically derives its [originHints] from its children.
+ *
+ * @param id The unique identifier for this insight collection.
+ * @param creator The creator used to reconstruct this insight collection.
+ */
+abstract class PrototypeInsightCollection(
+    id: PrototypeInsightId,
+    creator: PrototypeInsightCollectionCreator,
+) : PrototypeInsight(id, creator) {
+
+    /** Insight collections origin hints are derived from its child elements. */
+    final override val originHints: Set<PublishedContextHint>
+        get() = exportInsightsToList().flatMap { it?.originHints ?: emptySet() }.toSet()
+
+    /**
+     * Exports the child [ContextInsight]s for this collection into a list.
+     *
+     * @return A list of child insights contained within this collection.
+     */
+    abstract fun exportInsightsToList(): List<ContextInsight?>
+
+    /** A specialized [Creator] for [PrototypeInsightCollection]. */
+    abstract class PrototypeInsightCollectionCreator : Creator {
+
+        final override fun create(
+            bundle: Bundle,
+            insights: List<ContextInsight?>,
+            originHints: Set<PublishedContextHint>,
+        ): PrototypeInsight {
+            return create(bundle, insights)
+        }
+
+        /**
+         * Creates a new instance of a concrete [PrototypeInsightCollection] subclass.
+         *
+         * @param bundle The [Bundle] containing the primitive data for this collection.
+         * @param insights The list of child [ContextInsight]s belonging to this collection.
+         * @return A fully initialized instance of the specific [PrototypeInsightCollection]
+         *   subclass.
+         */
+        abstract fun create(
+            bundle: Bundle,
+            insights: List<ContextInsight?>,
+        ): PrototypeInsightCollection
+    }
+}
+
+/**
  * A unique identifier for each type of [PrototypeInsight].
  *
- * @property uid A unique positive value for each entry that should not change after creation.
- * @property typeName The class name of the prototype, may be used by OSI for comparison.
+ * @property uid A unique positive value for each entry, which should not change after creation to
+ *   ensure backwards-compatibility.
+ * @property typeName The class name of the prototype, may be used by OSI for identification.
  */
 // Next ID: 12
 enum class PrototypeInsightId(@field:IntRange(from = 1) val uid: Int, val typeName: String) {

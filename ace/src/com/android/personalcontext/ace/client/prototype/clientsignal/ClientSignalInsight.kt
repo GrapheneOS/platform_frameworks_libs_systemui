@@ -17,8 +17,7 @@ package com.android.personalcontext.ace.client.prototype.clientsignal
 
 import android.os.Bundle
 import android.service.personalcontext.hint.PublishedContextHint
-import android.service.personalcontext.insight.ContextInsight
-import com.android.personalcontext.ace.client.prototype.PrototypeInsight
+import com.android.personalcontext.ace.client.prototype.PrototypeContextInsight
 import com.android.personalcontext.ace.client.prototype.PrototypeInsightId.ClientSignalInsightId
 
 /**
@@ -26,28 +25,23 @@ import com.android.personalcontext.ace.client.prototype.PrototypeInsightId.Clien
  *
  * @property type The type of client signal.
  * @property data The data of the client signal.
- * @property originHints The origin hints of the insight.
  */
 data class ClientSignalInsight(
     val type: ClientSignalType,
     val data: Boolean,
-    override val originHints: Set<PublishedContextHint>,
-) : PrototypeInsight(ClientSignalInsightId, this) {
+    override val originHints: Set<PublishedContextHint> = emptySet(),
+) : PrototypeContextInsight(ClientSignalInsightId, this) {
 
     override fun exportDataToBundle(bundle: Bundle) {
         bundle.putInt(TYPE_KEY, type.ordinal)
         bundle.putBoolean(DATA_KEY, data)
     }
 
-    companion object : Creator {
+    companion object : PrototypeContextInsightCreator() {
         const val TYPE_KEY = "TYPE_KEY"
         const val DATA_KEY = "DATA_KEY"
 
-        override fun create(
-            bundle: Bundle,
-            insights: List<ContextInsight?>,
-            originHints: Set<PublishedContextHint>,
-        ): PrototypeInsight =
+        override fun create(bundle: Bundle, originHints: Set<PublishedContextHint>) =
             ClientSignalInsight(
                 type = ClientSignalType.entries[bundle.getInt(TYPE_KEY)],
                 data = bundle.getBoolean(DATA_KEY),
