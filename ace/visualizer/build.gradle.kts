@@ -21,6 +21,7 @@ android {
 }
 
 dependencies {
+    api(project(":frameworks:libs:systemui:ace:client"))
     api(project(":frameworks:libs:systemui:ace:common"))
     api(libs.androidx.annotation)
     api(libs.androidx.core.ktx)
