@@ -17,25 +17,21 @@ package com.android.personalcontext.ace.client.prototype.empty
 
 import android.os.Bundle
 import android.service.personalcontext.hint.PublishedContextHint
-import android.service.personalcontext.insight.ContextInsight
-import com.android.personalcontext.ace.client.prototype.PrototypeInsight
+import com.android.personalcontext.ace.client.prototype.PrototypeContextInsight
 import com.android.personalcontext.ace.client.prototype.PrototypeInsightId.EmptyRenderInsightId
 
 /** An empty insight for hints with [PublishedContextHint.getRenderTokens]. */
 data class EmptyRenderInsight(override val originHints: Set<PublishedContextHint>) :
-    PrototypeInsight(EmptyRenderInsightId, this) {
+    PrototypeContextInsight(EmptyRenderInsightId, this) {
 
     override fun exportDataToBundle(bundle: Bundle) {
         // No-op.
     }
 
-    companion object : Creator {
+    companion object : PrototypeContextInsightCreator() {
 
-        override fun create(
-            bundle: Bundle,
-            insights: List<ContextInsight?>,
-            originHints: Set<PublishedContextHint>,
-        ): PrototypeInsight = EmptyRenderInsight(originHints)
+        override fun create(bundle: Bundle, originHints: Set<PublishedContextHint>) =
+            EmptyRenderInsight(originHints)
     }
 }
 

@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -54,14 +55,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.android.personalcontext.ace.common.FindHintUtils.findContextHint
@@ -73,6 +78,7 @@ import com.android.personalcontext.ace.visualizer.templates.LocalPublishedContex
 import com.android.personalcontext.ace.visualizer.templates.LocalRenderToken
 import com.android.personalcontext.ace.visualizer.templates.VisualizerTemplate
 import com.android.personalcontext.ace.visualizer.templates.message.MessageTemplateData.Companion.toMessageTemplateData
+import com.android.personalcontext.ace.visualizer.templates.utils.EmbeddedTheme
 import com.android.personalcontext.ace.visualizer.templates.utils.IconOrImage
 import com.android.personalcontext.ace.visualizer.templates.utils.RemoteActionUtils.execute
 import com.android.personalcontext.ace.visualizer.templates.utils.TintableIcon
@@ -204,7 +210,9 @@ class MessageVisualizerTemplate @Inject internal constructor(val flexFontCompat:
         insight: ContextInsight,
         chipContents: @Composable () -> Unit,
     ) {
-        val shape = RoundedCornerShape(MessageConstants.CornerRadius)
+        val shape =
+            EmbeddedTheme.InlineSuggestion.shapes.suggestion
+                ?: RoundedCornerShape(MessageConstants.CornerRadius)
         val interactionSource = remember { MutableInteractionSource() }
         val context = LocalContext.current
         val insightEventReporter = LocalInsightEventReporter.current
@@ -225,13 +233,21 @@ class MessageVisualizerTemplate @Inject internal constructor(val flexFontCompat:
             }
         }
         LaunchedEffect(Unit) { reportEvent(InsightEvent.EVENT_SHOW) }
+        val density = LocalDensity.current
+        val cornerRadius = remember(shape, density) { shape.toCornerRadius(density) }
+
         // TODO: b/469698749 - outer glow & inner glow
         Box(
             modifier =
                 Modifier.clip(shape)
                     .widthIn(min = 30.dp, max = 320.dp)
                     .heightIn(min = 40.dp)
-                    .background(color = Color.Transparent, shape = shape)
+                    .background(
+                        color =
+                            EmbeddedTheme.InlineSuggestion.colorScheme.suggestionBackground
+                                ?: Color.Transparent,
+                        shape = shape,
+                    )
                     .combinedClickable(
                         onClick = {
                             chipOnClick()
@@ -246,6 +262,10 @@ class MessageVisualizerTemplate @Inject internal constructor(val flexFontCompat:
                     )
                     .animatedActionBorder(
                         strokeWidth = MessageConstants.BorderStrokeWidth,
+                        cornerRadius = cornerRadius,
+                        solidColor =
+                            EmbeddedTheme.InlineSuggestion.colorScheme.stroke
+                                ?: MaterialTheme.colorScheme.outlineVariant,
                         innerGlowStrokeWidth = MessageConstants.InnerBorderStrokeWidth,
                     )
                     .semantics { role = Role.Button },
@@ -277,7 +297,9 @@ class MessageVisualizerTemplate @Inject internal constructor(val flexFontCompat:
                 IconOrImage(
                     icon = icon,
                     modifier = Modifier.size(18.dp).align(Alignment.CenterVertically),
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint =
+                        EmbeddedTheme.InlineSuggestion.colorScheme.icon
+                            ?: MaterialTheme.colorScheme.primary,
                 )
             }
 
@@ -299,7 +321,9 @@ class MessageVisualizerTemplate @Inject internal constructor(val flexFontCompat:
                                 weight = 550,
                                 round = 0f,
                             ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color =
+                            EmbeddedTheme.InlineSuggestion.colorScheme.text
+                                ?: MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -319,7 +343,9 @@ class MessageVisualizerTemplate @Inject internal constructor(val flexFontCompat:
                     weight = 500,
                     round = 0f,
                 ),
-            color = MaterialTheme.colorScheme.onSurface,
+            color =
+                EmbeddedTheme.InlineSuggestion.colorScheme.text
+                    ?: MaterialTheme.colorScheme.onSurface,
             overflow = TextOverflow.Ellipsis,
             maxLines = maxLines,
         )
@@ -340,6 +366,12 @@ class MessageVisualizerTemplate @Inject internal constructor(val flexFontCompat:
         } else {
             return this
         }
+    }
+
+    /** Extracts a [CornerRadius] from a [CornerBasedShape] with the same radius for all corners. */
+    private fun CornerBasedShape.toCornerRadius(density: Density): CornerRadius {
+        val radiusPx = this.topStart.toPx(Size(10000f, 10000f), density)
+        return CornerRadius(radiusPx)
     }
 
     private data class MessageColorScheme(

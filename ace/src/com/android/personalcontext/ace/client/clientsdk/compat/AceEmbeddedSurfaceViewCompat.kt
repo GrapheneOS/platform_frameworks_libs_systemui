@@ -59,7 +59,7 @@ import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedUiVisib
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedUiVisibility.Retryable
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedUiVisibility.Shown
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedZOrderOverrideValue
-import com.android.personalcontext.ace.client.clientsdk.state.NullableRect
+import com.android.personalcontext.ace.client.clientsdk.utils.NullableRect
 import com.android.personalcontext.ace.client.prototype.PrototypeInsightUtils.toPrototypeInsight
 import com.android.personalcontext.ace.client.prototype.embeddedscroll.EmbeddedScrollInsight
 import kotlin.coroutines.EmptyCoroutineContext

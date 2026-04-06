@@ -32,7 +32,6 @@ import dagger.multibindings.IntoSet
 /** Dagger module for platform dependencies. */
 @Module
 interface PersonalContextModuleVisualizer {
-
     companion object {
 
         @Provides

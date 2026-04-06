@@ -23,12 +23,14 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import kotlinx.coroutines.CoroutineScope
 
 /**
  * A {@link VisualizerSession} maintains the lifecycle state needed to support sending {@link
@@ -38,6 +40,12 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 class VisualizerSession(val view: View) {
 
     private val lifecycle: ViewLifecycle = ViewLifecycle().apply { attachToView(view) }
+
+    /**
+     * A CoroutineScope whose lifecycle is tied to this session. When this session is destroyed,
+     * this scope will be cancelled.
+     */
+    val sessionScope: CoroutineScope = lifecycle.lifecycleScope
 
     fun destroy() {
         lifecycle.destroy()

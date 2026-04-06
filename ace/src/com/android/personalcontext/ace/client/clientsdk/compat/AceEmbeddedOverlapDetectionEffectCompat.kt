@@ -15,18 +15,15 @@
  */
 package com.android.personalcontext.ace.client.clientsdk.compat
 
-import android.graphics.Rect
+import android.graphics.RectF
 import android.util.Log
 import android.view.ViewTreeObserver
-import androidx.compose.ui.graphics.toComposeRect
 import androidx.core.graphics.toRectF
 import androidx.core.view.doOnAttach
 import com.android.personalcontext.ace.client.clientsdk.compat.AceEmbeddedSurfaceViewCompat.Companion.TAG
 import com.android.personalcontext.ace.client.clientsdk.compat.observable.DistinctObservableDelegates
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedOverlapBehavior
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedUiVisibility.Shown
-import com.android.personalcontext.ace.client.clientsdk.ui.exceeds
-import com.android.personalcontext.ace.client.clientsdk.ui.insetBy
 import com.android.personalcontext.ace.client.clientsdk.utils.windowBounds
 
 /**
@@ -59,7 +56,7 @@ internal class AceEmbeddedOverlapDetectionEffectCompat(
 
     private val windowBounds by lazy { view.context.windowBounds().toRectF() }
     private val locationInWindow = IntArray(2)
-    private val childBounds = Rect()
+    private val childBounds = RectF()
 
     /**
      * Invoke [AceEmbeddedOverlapDetectionEffectCompat] when external properties change to
@@ -80,14 +77,14 @@ internal class AceEmbeddedOverlapDetectionEffectCompat(
 
                 view.getLocationInWindow(locationInWindow)
                 childBounds.set(
-                    locationInWindow[0],
-                    locationInWindow[1],
+                    locationInWindow[0].toFloat(),
+                    locationInWindow[1].toFloat(),
                     childBounds.left + view.width,
                     childBounds.top + view.height,
                 )
-                val safeBounds = windowBounds.toComposeRect().insetBy(view.overlapInsets)
+                val safeBounds = windowBounds.insetBy(view.overlapInsets)
 
-                isOverlapping = childBounds.toComposeRect().exceeds(safeBounds)
+                isOverlapping = childBounds.exceeds(safeBounds)
 
                 Log.d(
                     TAG,

@@ -17,9 +17,8 @@ package com.android.personalcontext.ace.client.prototype.embeddedscroll
 
 import android.os.Bundle
 import android.service.personalcontext.hint.PublishedContextHint
-import android.service.personalcontext.insight.ContextInsight
 import androidx.core.view.ViewCompat.ScrollAxis
-import com.android.personalcontext.ace.client.prototype.PrototypeInsight
+import com.android.personalcontext.ace.client.prototype.PrototypeContextInsight
 import com.android.personalcontext.ace.client.prototype.PrototypeInsightId.EmbeddedScrollInsightId
 import com.android.personalcontext.ace.common.EmbeddedScrollEvent
 import com.android.personalcontext.ace.common.EmbeddedScrollEventType
@@ -38,7 +37,8 @@ data class EmbeddedScrollInsight(
     @property:ScrollAxis val axes: Int = 0,
     val x: Float = 0f,
     val y: Float = 0f,
-) : PrototypeInsight(EmbeddedScrollInsightId, this) {
+    override val originHints: Set<PublishedContextHint> = emptySet(),
+) : PrototypeContextInsight(EmbeddedScrollInsightId, this) {
 
     override fun exportDataToBundle(bundle: Bundle) {
         bundle.putString("type", type.name)
@@ -47,18 +47,15 @@ data class EmbeddedScrollInsight(
         bundle.putFloat("y", y)
     }
 
-    companion object : Creator {
+    companion object : PrototypeContextInsightCreator() {
 
-        override fun create(
-            bundle: Bundle,
-            insights: List<ContextInsight?>,
-            originHints: Set<PublishedContextHint>,
-        ): PrototypeInsight =
+        override fun create(bundle: Bundle, originHints: Set<PublishedContextHint>) =
             EmbeddedScrollInsight(
                 type = enumValueOf(bundle.getString("type")!!),
                 axes = bundle.getInt("axes"),
                 x = bundle.getFloat("x"),
                 y = bundle.getFloat("y"),
+                originHints = originHints,
             )
 
         /** Convert a [EmbeddedScrollEvent] to [EmbeddedScrollInsight]. */

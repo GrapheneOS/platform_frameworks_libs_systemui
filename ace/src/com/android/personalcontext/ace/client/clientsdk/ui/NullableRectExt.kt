@@ -16,8 +16,8 @@
 package com.android.personalcontext.ace.client.clientsdk.ui
 
 import androidx.compose.ui.geometry.Rect
-import com.android.personalcontext.ace.client.clientsdk.state.NullableRect
-import com.android.personalcontext.ace.client.clientsdk.state.insetBy
+import com.android.personalcontext.ace.client.clientsdk.utils.NullableRect
+import com.android.personalcontext.ace.client.clientsdk.utils.insetBy
 
 /** Converts the [Rect] to a [NullableRect]. */
 fun Rect.toNullableRect(): NullableRect = NullableRect(left, top, right, bottom)

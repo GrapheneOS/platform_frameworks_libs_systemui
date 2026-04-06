@@ -23,7 +23,6 @@ import android.service.personalcontext.hint.ContextHint
 import android.service.personalcontext.insight.ContextInsight
 import android.util.Log
 import androidx.annotation.StyleRes
-import androidx.compose.runtime.Stable
 import androidx.core.view.ViewCompat.ScrollAxis
 import com.android.personalcontext.ace.client.clientlib.AceEmbeddedInputs
 import com.android.personalcontext.ace.client.clientlib.AceEmbeddedMeasureSpec
@@ -31,12 +30,14 @@ import com.android.personalcontext.ace.client.clientlib.AceEmbeddedProvider
 import com.android.personalcontext.ace.client.clientlib.AceEmbeddedUiSize
 import com.android.personalcontext.ace.client.clientlib.ServerSideCloseException
 import com.android.personalcontext.ace.client.clientlib.SessionErrorException
+import com.android.personalcontext.ace.client.clientlib.SessionNotAvailableException
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedUiVisibility.Error
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedUiVisibility.Hidden
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedUiVisibility.Pending
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedUiVisibility.Retryable
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedUiVisibility.Shown
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedUiVisibility.Suspended
+import com.android.personalcontext.ace.common.MetaTags.ACE_EMBEDDED_TAG
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
@@ -61,7 +62,6 @@ import kotlinx.coroutines.launch
  * The embedded ACE session state of a [AceEmbeddedSurfaceView], allows for observing and
  * controlling the embedded ACE session.
  */
-@Stable
 interface AceEmbeddedSessionState {
 
     /** Ui state of the embedded ACE session. */
@@ -172,7 +172,7 @@ class AceEmbeddedSessionStateImpl(
             return
         }
 
-        Log.i(TAG, "[AceEmbeddedLifecycle] Client-sdk running connect()")
+        Log.i(TAG, "Client-sdk running connect() [$ACE_EMBEDDED_TAG]")
         _uiStateFlow.update { state -> state.copy(visibility = Pending.PendingInputs) }
 
         job =
@@ -182,14 +182,14 @@ class AceEmbeddedSessionStateImpl(
 
                     _uiStateFlow.update { state -> state.copy(visibility = Pending.Connecting) }
 
-                    Log.d(TAG, "[AceEmbeddedLifecycle] Client-sdk connecting: $inputs")
+                    Log.d(TAG, "Client-sdk connecting: $inputs [$ACE_EMBEDDED_TAG]")
                     provider.connect(
                         context = context,
                         inputs = inputs,
                         onSizeChange = { _uiStateFlow.update { state -> state.copy(size = it) } },
                         onInsight = _insightFlow::tryEmit,
                     ) { surfacePackage ->
-                        Log.d(TAG, "[AceEmbeddedLifecycle] Client-sdk connect() is connected.")
+                        Log.d(TAG, "Client-sdk connect() is connected [$ACE_EMBEDDED_TAG]")
                         _uiStateFlow.update { state ->
                             state.copy(visibility = Shown.Connected(surfacePackage))
                         }
@@ -205,17 +205,14 @@ class AceEmbeddedSessionStateImpl(
                             .distinctUntilChanged()
                             .drop(1)
                             .collectLatest { update ->
-                                Log.d(TAG, "[AceEmbeddedLifecycle] Client-sdk updating: $update")
+                                Log.d(TAG, "Client-sdk updating: $update [$ACE_EMBEDDED_TAG]")
 
                                 _uiStateFlow.update { state ->
                                     state.copy(visibility = Shown.Updating(surfacePackage))
                                 }
                                 update(inputs = update)
 
-                                Log.d(
-                                    TAG,
-                                    "[AceEmbeddedLifecycle] Client-sdk update() is complete.",
-                                )
+                                Log.d(TAG, "Client-sdk update() is complete [$ACE_EMBEDDED_TAG]")
                                 _uiStateFlow.update { state ->
                                     state.copy(visibility = Shown.Connected(surfacePackage))
                                 }
@@ -232,11 +229,24 @@ class AceEmbeddedSessionStateImpl(
                             val session = cancellationCause.session
                             Log.i(
                                 TAG,
-                                "[AceEmbeddedLifecycle] Client-sdk connect() received server-side close: $session.",
+                                "Client-sdk connect() received server-side close: $session [$ACE_EMBEDDED_TAG]",
                             )
 
                             _uiStateFlow.update { state ->
                                 state.copy(visibility = Hidden.ServerClosed)
+                            }
+                        }
+
+                        // Not available error.
+                        cancellationCause is SessionNotAvailableException -> {
+                            val serverError = cancellationCause.cause
+                            Log.w(
+                                TAG,
+                                "Client-sdk connect() received not available error: $serverError [$ACE_EMBEDDED_TAG]",
+                            )
+
+                            _uiStateFlow.update { state ->
+                                state.copy(visibility = Error.NotAvailable)
                             }
                         }
 
@@ -245,7 +255,7 @@ class AceEmbeddedSessionStateImpl(
                             val serverError = cancellationCause.cause
                             Log.w(
                                 TAG,
-                                "[AceEmbeddedLifecycle] Client-sdk connect() received server-side error: $serverError.",
+                                "Client-sdk connect() received server-side error: $serverError [$ACE_EMBEDDED_TAG]",
                             )
 
                             _uiStateFlow.update { state ->
@@ -257,7 +267,7 @@ class AceEmbeddedSessionStateImpl(
                         e is CancellationException -> {
                             Log.i(
                                 TAG,
-                                "[AceEmbeddedLifecycle] Client-sdk connect() received client-side cancel: $cancellationCause.",
+                                "Client-sdk connect() received client-side cancel: $cancellationCause [$ACE_EMBEDDED_TAG]",
                             )
 
                             _uiStateFlow.update { state ->
@@ -269,7 +279,7 @@ class AceEmbeddedSessionStateImpl(
                         else -> {
                             Log.e(
                                 TAG,
-                                "[AceEmbeddedLifecycle] Client-sdk connect() received client-side error: $e.",
+                                "Client-sdk connect() received client-side error: $e [$ACE_EMBEDDED_TAG]",
                             )
 
                             _uiStateFlow.update { state ->
@@ -301,7 +311,7 @@ class AceEmbeddedSessionStateImpl(
         shouldBlur: Boolean,
         @StyleRes themeResourceId: Int,
     ) {
-        Log.i(TAG, "[AceEmbeddedLifecycle] Client-sdk running update()")
+        Log.i(TAG, "Client-sdk running update() [$ACE_EMBEDDED_TAG]")
 
         val unused =
             inputsFlow.tryEmit(
@@ -319,13 +329,13 @@ class AceEmbeddedSessionStateImpl(
     }
 
     override fun cancel(onCancelled: () -> Unit) {
-        Log.i(TAG, "[AceEmbeddedLifecycle] Client-sdk running reset()")
+        Log.i(TAG, "Client-sdk running reset() [$ACE_EMBEDDED_TAG]")
         job.cancelAndNotify(onCancelled)
         job = null
     }
 
     override fun close() {
-        Log.i(TAG, "[AceEmbeddedLifecycle] Client-sdk running close()")
+        Log.i(TAG, "Client-sdk running close() [$ACE_EMBEDDED_TAG]")
         cancel { _uiStateFlow.update { state -> state.copy(visibility = Hidden.ClientClosed) } }
     }
 

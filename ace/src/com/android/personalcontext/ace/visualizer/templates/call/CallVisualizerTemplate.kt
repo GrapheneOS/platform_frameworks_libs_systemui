@@ -27,10 +27,13 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
 import com.android.personalcontext.ace.common.FindHintUtils.findContextHint
 import com.android.personalcontext.ace.common.wrappers.IPublishedContextInsight
 import com.android.personalcontext.ace.visualizer.compat.CardInsightCompat
+import com.android.personalcontext.ace.visualizer.compat.ClientActionInsightCompat
+import com.android.personalcontext.ace.visualizer.compat.InsightGridCompat
 import com.android.personalcontext.ace.visualizer.templates.VisualizerTemplate
 import com.android.personalcontext.ace.visualizer.templates.call.CallInsightConverter.toCallVisualizerWidget
 import javax.inject.Inject
@@ -38,7 +41,11 @@ import javax.inject.Inject
 /** A [VisualizerTemplate] that renders the Magic Cue Call UI. */
 class CallVisualizerTemplate
 @Inject
-internal constructor(private val cardInsightCompat: CardInsightCompat) : VisualizerTemplate {
+internal constructor(
+    private val cardInsightCompat: CardInsightCompat,
+    private val insightGridCompat: InsightGridCompat,
+    private val clientActionInsightCompat: ClientActionInsightCompat,
+) : VisualizerTemplate {
 
     override fun handleInsight(
         publishedInsight: IPublishedContextInsight
@@ -50,9 +57,14 @@ internal constructor(private val cardInsightCompat: CardInsightCompat) : Visuali
             return null
         }
         Log.i(TAG, "[CallEmbedded] CallHint found, converting to widget")
-        val widget: CallVisualizerWidget = insight.toCallVisualizerWidget(cardInsightCompat)
+        val widget: CallVisualizerWidget =
+            insight.toCallVisualizerWidget(
+                cardInsightCompat,
+                insightGridCompat,
+                clientActionInsightCompat,
+            )
         Log.i(TAG, "[CallEmbedded] Returning CallTemplate")
-        return { CallTemplate(widget) }
+        return { CallTemplate(widget, insightGridCompat) }
     }
 
     companion object {
@@ -61,8 +73,10 @@ internal constructor(private val cardInsightCompat: CardInsightCompat) : Visuali
 }
 
 @Composable
-private fun CallTemplate(widget: CallVisualizerWidget) {
-    CallTheme { CallWidgetContainer(widget) }
+private fun CallTemplate(widget: CallVisualizerWidget, insightGridCompat: InsightGridCompat) {
+    CompositionLocalProvider(LocalInsightGridCompat provides insightGridCompat) {
+        CallTheme { CallWidgetContainer(widget) }
+    }
 }
 
 @Composable

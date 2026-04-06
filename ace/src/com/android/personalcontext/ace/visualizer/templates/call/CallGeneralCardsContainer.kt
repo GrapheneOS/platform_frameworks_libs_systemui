@@ -22,7 +22,6 @@ import android.graphics.drawable.Icon
 import android.service.personalcontext.PersonalContextManager
 import android.service.personalcontext.insight.interaction.InsightEvent
 import android.util.Log
-import androidx.annotation.VisibleForTesting
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -39,6 +38,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -50,9 +51,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,7 +75,6 @@ import com.android.personalcontext.ace.visualizer.R
 import com.android.personalcontext.ace.visualizer.templates.LocalInsightEventReporter
 import com.android.personalcontext.ace.visualizer.templates.LocalPublishedContextInsight
 import com.android.personalcontext.ace.visualizer.templates.LocalRenderToken
-import com.android.personalcontext.ace.visualizer.templates.LocalTrafficShaperQueue
 import com.android.personalcontext.ace.visualizer.templates.call.CallWidgetConstants.IconSizeLarge
 import com.android.personalcontext.ace.visualizer.templates.call.CallWidgetConstants.IconSizeMedium
 import com.android.personalcontext.ace.visualizer.templates.call.CallWidgetConstants.RoundedCornerSizeExtraSmall
@@ -86,35 +86,40 @@ import com.android.personalcontext.ace.visualizer.templates.utils.asTintableIcon
 
 private const val TAG = "CallGeneralCardsContainer"
 
-/** The container for a the simple cards in the Magic Cue Call widget. */
-@Composable
-internal fun CallGeneralCardsContainer(cards: List<CallVisualizerGeneralCard>) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.fillMaxWidth()) {
-        for ((i, card) in cards.withIndex()) {
-            val isFirstCard = i == 0
-            val isLastCard = i == cards.size - 1
+/** Layout for a list of general cards. */
+internal fun LazyListScope.CallGeneralCardsContainer(
+    cards: List<List<CallVisualizerGeneralCard>>,
+    numGeneralCardsPerSource: Int,
+) {
+    // Step 1. Get the general cards that should be displayed
+    val generalCardsToDisplay = getGeneralCardsToDisplay(cards, numGeneralCardsPerSource)
 
-            key(card.listUuid) {
-                CallGeneralCardContainer(
-                    card = card,
-                    isFirstCard = isFirstCard,
-                    isLastCard = isLastCard,
-                )
-            }
+    // Step 2. Flatten the 2-D list into a 1-D list
+    val generalCardsFlattened = generalCardsToDisplay.flatten()
+
+    itemsIndexed(generalCardsFlattened, key = { _, card -> card.listUuid }) { i, generalCard ->
+        val isFirstCard = i == 0
+        val isLastCard = i == generalCardsFlattened.size - 1
+
+        if (!isFirstCard) {
+            Spacer(modifier = Modifier.height(2.dp))
         }
+        CallGeneralCardContainer(
+            card = generalCard,
+            isFirstCard = isFirstCard,
+            isLastCard = isLastCard,
+        )
     }
 }
 
 /** Layout for a single general card. */
-@VisibleForTesting
 @Composable
-internal fun CallGeneralCardContainer(
+private fun CallGeneralCardContainer(
     card: CallVisualizerGeneralCard,
     isFirstCard: Boolean,
     isLastCard: Boolean,
 ) {
     // Metrics logging START
-    val trafficShaperQueue = LocalTrafficShaperQueue.current
     val context = LocalContext.current
     val insightEventReporter = LocalInsightEventReporter.current
     val publishedInsight = LocalPublishedContextInsight.current
@@ -125,31 +130,27 @@ internal fun CallGeneralCardContainer(
     }
 
     fun reportEvent(event: Int) {
-        trafficShaperQueue.enqueue(
-            action = {
-                with(insightEventReporter) {
-                    personalContextManager?.reportChildInsightEvent(
-                        publishedInsight,
-                        card.originalInsight,
-                        event,
-                        renderToken,
-                    )
-                }
-            }
-        ) { e: Exception ->
-            Log.e(
-                TAG,
-                "[CallEmbedded] #CallGeneralCardContainer Failed to report InsightEvent: $event",
-                e,
+        with(insightEventReporter) {
+            personalContextManager?.reportChildInsightEvent(
+                publishedInsight,
+                card.originalInsight,
+                event,
+                renderToken,
             )
         }
     }
 
-    LaunchedEffect(Unit) { reportEvent(InsightEvent.EVENT_SHOW) }
+    var hasReportedImpression by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!hasReportedImpression) {
+            reportEvent(InsightEvent.EVENT_SHOW)
+            hasReportedImpression = true
+        }
+    }
 
     // Metrics logging END
 
-    var isExpanded by remember { mutableStateOf(false) }
+    var isExpanded by rememberSaveable { mutableStateOf(false) }
 
     Card(
         colors =
@@ -169,7 +170,10 @@ internal fun CallGeneralCardContainer(
             modifier =
                 Modifier.fillMaxWidth()
                     .semantics(mergeDescendants = true) { this.role = Role.Button }
-                    .clickable { isExpanded = !isExpanded }
+                    .clickable {
+                        isExpanded = !isExpanded
+                        Log.i(TAG, "[CallEmbedded] Expand state updated. isExpanded: $isExpanded")
+                    }
                     .padding(16.dp)
         ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
@@ -249,6 +253,7 @@ internal fun CallGeneralCardContainer(
 
                         Button(
                             onClick = {
+                                Log.i(TAG, "[CallEmbedded] Clicked on data source button")
                                 // TODO: b/491345447 - Report click event once callback is able to
                                 // distinguish
                                 // between different elements within a single insight
@@ -388,4 +393,30 @@ private fun ExpandIcon(isExpanded: Boolean) {
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+}
+
+/**
+ * For each source, returns the first [DEFAULT_MAX_GENERAL_CARDS_TO_DISPLAY] cards if
+ * [isDisplayingMoreResults] is false.
+ *
+ * @param generalCardsAll The list of general cards to display.
+ * @param numGeneralCardsPerSource The number of general cards to display per source. Can only be
+ *   Int.MAX_VALUE or [DEFAULT_MAX_GENERAL_CARDS_TO_DISPLAY] or 0. Must be >= 0.
+ * @return The same 2-D list, but filtered to the first [numGeneralCardsPerSource] cards per source.
+ * @throws IllegalArgumentException if [numGeneralCardsPerSource] is < 0.
+ */
+private fun getGeneralCardsToDisplay(
+    generalCardsAll: List<List<CallVisualizerGeneralCard>>,
+    numGeneralCardsPerSource: Int,
+): List<List<CallVisualizerGeneralCard>> {
+    require(numGeneralCardsPerSource >= 0) {
+        "[CallEmbedded] numGeneralCardsPerSource must be >= 0"
+    }
+
+    val filteredGeneralCards =
+        generalCardsAll.map { generalCardsSingleSource ->
+            generalCardsSingleSource.take(numGeneralCardsPerSource)
+        }
+
+    return filteredGeneralCards
 }

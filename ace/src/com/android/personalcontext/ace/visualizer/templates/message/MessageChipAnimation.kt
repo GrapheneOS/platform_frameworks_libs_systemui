@@ -57,6 +57,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun Modifier.animatedActionBorder(
     strokeWidth: Dp,
+    cornerRadius: CornerRadius,
+    solidColor: Color,
     innerGlowStrokeWidth: Dp? = null,
     innerGlowBlurRadius: Dp = MessageConstants.InnerBorderBlurRadius,
 ): Modifier {
@@ -68,7 +70,6 @@ fun Modifier.animatedActionBorder(
     val glowWidthPx = with(density) { innerGlowStrokeWidth?.toPx() ?: 0f }
     val blurRadiusPx = with(density) { innerGlowBlurRadius.toPx() }
 
-    val solidColor = MaterialTheme.colorScheme.outlineVariant
     val strokeAnimStartColor: Color = boostChroma(MaterialTheme.colorScheme.tertiaryContainer)
     val strokeAnimMiddleColor: Color = boostChroma(MaterialTheme.colorScheme.primaryFixedDim)
     val strokeAnimEndColor: Color = boostChroma(MaterialTheme.colorScheme.primary)
@@ -126,7 +127,6 @@ fun Modifier.animatedActionBorder(
                 tileMode = TileMode.Clamp,
             )
 
-        val cornerRadius = CornerRadius(MessageConstants.CornerRadius.toPx())
         val solidOutlineFadeIn = fadeProgress.value
         val gradientOutlineFadeOut = (1f - solidOutlineFadeIn)
 

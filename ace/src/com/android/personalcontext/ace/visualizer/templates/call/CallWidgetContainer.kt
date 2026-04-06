@@ -18,22 +18,22 @@
 package com.android.personalcontext.ace.visualizer.templates.call
 
 import android.annotation.SuppressLint
+import android.graphics.drawable.Icon
 import android.service.personalcontext.PersonalContextManager
 import android.service.personalcontext.insight.DisplayInsight
 import android.service.personalcontext.insight.interaction.InsightEvent
 import android.util.Log
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -48,17 +48,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
 import com.android.personalcontext.ace.visualizer.R
 import com.android.personalcontext.ace.visualizer.templates.LocalInsightEventReporter
 import com.android.personalcontext.ace.visualizer.templates.LocalInsightSurfaceClientInfo
 import com.android.personalcontext.ace.visualizer.templates.LocalPublishedContextInsight
 import com.android.personalcontext.ace.visualizer.templates.LocalRenderToken
-import com.android.personalcontext.ace.visualizer.templates.LocalTrafficShaperQueue
+import com.android.personalcontext.ace.visualizer.templates.call.CallWidgetConstants.DEFAULT_MAX_GENERAL_CARDS_TO_DISPLAY
+import com.android.personalcontext.ace.visualizer.templates.call.CallWidgetConstants.IconSizeMedium
+import com.android.personalcontext.ace.visualizer.templates.utils.IconOrImage
+import com.android.personalcontext.ace.visualizer.templates.utils.TintableIcon
+import com.android.personalcontext.ace.visualizer.templates.utils.asTintableIcon
 
 private const val TAG = "CallWidgetContainer"
 
@@ -66,57 +72,63 @@ private const val TAG = "CallWidgetContainer"
 @SuppressLint("FlaggedApi", "NewApi")
 @Composable
 internal fun CallWidgetContainer(widget: CallVisualizerWidget) {
-    val scrollState = rememberScrollState()
     val info = LocalInsightSurfaceClientInfo.current
-    var isDisplayingMoreResults by remember { mutableStateOf(false) }
+    var isDisplayingMoreResults by remember { mutableStateOf(widget.ctaDisplayMoreResults == null) }
 
     val detailedCards = widget.detailedCards
-    val generalCardsEmails = widget.generalCardsEmails
-    val generalCardsMessages = widget.generalCardsMessages
+    val generalCards = widget.generalCards
 
-    val isDisplayMoreResultsEnabled =
-        remember(detailedCards, generalCardsEmails, generalCardsMessages) {
-            getIsDisplayingMoreResultsEnabled(
-                detailedCards,
-                generalCardsEmails,
-                generalCardsMessages,
-            )
-        }
+    val numGeneralCardsPerSource =
+        getNumGeneralCardsPerSource(detailedCards, isDisplayingMoreResults)
 
-    val generalCardsToDisplay =
-        remember(detailedCards, generalCardsEmails, generalCardsMessages, isDisplayingMoreResults) {
-            getGeneralCardsToDisplay(
-                detailedCards,
-                generalCardsEmails,
-                generalCardsMessages,
-                isDisplayingMoreResults || widget.ctaDisplayMoreResults == null,
-            )
-        }
+    LazyColumn {
+        // Custom spacing must be used instead of Arrangement.spacedBy because GeneralCards need to
+        // have
+        // less spacing between each card
 
-    Column(
-        modifier = Modifier.verticalScroll(scrollState),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        for (detailedCard in detailedCards) {
+        itemsIndexed(detailedCards, key = { _, card -> card.listUuid }) { index, detailedCard ->
+            val isFirstCard = index == 0
+            if (!isFirstCard) {
+                Spacer(modifier = Modifier.height(8.dp))
+            }
             CallDetailedCardContainer(card = detailedCard)
         }
 
-        CallGeneralCardsContainer(cards = generalCardsToDisplay)
-
-        widget.aiDisclaimer?.let { aiDisclaimer -> WidgetAiDisclaimer(aiDisclaimer) }
-
         if (
-            widget.ctaDisplayMoreResults != null &&
-                !isDisplayingMoreResults &&
-                isDisplayMoreResultsEnabled
+            isDisplayingMoreResults &&
+                detailedCards.isNotEmpty() &&
+                generalCards.any { it.isNotEmpty() }
         ) {
-            WidgetShowAllResultsButton(
-                widget.ctaDisplayMoreResults,
-                onClick = {
-                    isDisplayingMoreResults = !isDisplayingMoreResults
-                    info.onReceiveInsight(widget.ctaDisplayMoreResults)
-                },
-            )
+            // Add spacing between Detailed Cards and General Cards. This can only happen if both
+            // lists
+            // have cards and user has clicked on "Show more results" button.
+            item { Spacer(modifier = Modifier.height(8.dp)) }
+        }
+
+        CallGeneralCardsContainer(
+            cards = generalCards,
+            numGeneralCardsPerSource = numGeneralCardsPerSource,
+        )
+
+        widget.aiDisclaimer?.let { aiDisclaimer ->
+            item {
+                Spacer(modifier = Modifier.height(8.dp))
+                WidgetAiDisclaimer(aiDisclaimer)
+            }
+        }
+
+        if (widget.ctaDisplayMoreResults != null && !isDisplayingMoreResults) {
+            item {
+                Spacer(modifier = Modifier.height(8.dp))
+                WidgetShowAllResultsButton(
+                    widget.ctaDisplayMoreResults,
+                    onClick = {
+                        Log.i(TAG, "[CallEmbedded] WidgetShowAllResultsButton clicked")
+                        isDisplayingMoreResults = true
+                        info.onReceiveInsight(widget.ctaDisplayMoreResults.originalInsight)
+                    },
+                )
+            }
         }
     }
 }
@@ -140,9 +152,11 @@ private fun WidgetAiDisclaimer(aiDisclaimer: DisplayInsight) {
 }
 
 @Composable
-private fun WidgetShowAllResultsButton(ctaInsight: DisplayInsight, onClick: () -> Unit) {
+private fun WidgetShowAllResultsButton(
+    ctaDisplayMoreResults: CtaDisplayMoreResults,
+    onClick: () -> Unit,
+) {
     val context = LocalContext.current
-    val trafficShaperQueue = LocalTrafficShaperQueue.current
     val insightEventReporter = LocalInsightEventReporter.current
     val publishedInsight = LocalPublishedContextInsight.current
     val renderToken = LocalRenderToken.current
@@ -152,22 +166,12 @@ private fun WidgetShowAllResultsButton(ctaInsight: DisplayInsight, onClick: () -
     }
 
     fun reportEvent(event: Int) {
-        trafficShaperQueue.enqueue(
-            action = {
-                with(insightEventReporter) {
-                    personalContextManager?.reportChildInsightEvent(
-                        publishedInsight,
-                        ctaInsight,
-                        event,
-                        renderToken,
-                    )
-                }
-            }
-        ) { e: Exception ->
-            Log.e(
-                TAG,
-                "[CallEmbedded] #WidgetShowAllResultsButton Failed to report InsightEvent: $event",
-                e,
+        with(insightEventReporter) {
+            personalContextManager?.reportChildInsightEvent(
+                publishedInsight,
+                ctaDisplayMoreResults.originalInsight,
+                event,
+                renderToken,
             )
         }
     }
@@ -175,7 +179,10 @@ private fun WidgetShowAllResultsButton(ctaInsight: DisplayInsight, onClick: () -
     LaunchedEffect(Unit) { reportEvent(InsightEvent.EVENT_SHOW) }
 
     Button(
-        modifier = Modifier.fillMaxWidth(),
+        modifier =
+            Modifier.fillMaxWidth().thenIfNotNull(ctaDisplayMoreResults.contentDescription) {
+                Modifier.clearAndSetSemantics { contentDescription = it }
+            },
         onClick = {
             reportEvent(InsightEvent.EVENT_USER_TAP)
             onClick()
@@ -199,88 +206,50 @@ private fun WidgetShowAllResultsButton(ctaInsight: DisplayInsight, onClick: () -
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Image(
-                painterResource(R.drawable.expand_collapse_results),
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant),
-            )
-            Text(
-                text = ctaInsight.details.title.toString(),
-                style = MaterialTheme.typography.labelLarge,
-            )
+            ctaDisplayMoreResults.icon?.let { icon -> ShowAllResultsIcon(icon) }
+            Text(text = ctaDisplayMoreResults.title, style = MaterialTheme.typography.labelLarge)
         }
     }
 }
 
-private object CallWidgetContainerConstants {
-    val DEFAULT_MAX_GENERAL_CARDS_TO_DISPLAY = 3
+/** Icon for the "Show all results" button. */
+@Composable
+private fun ShowAllResultsIcon(icon: Icon) {
+    val context = LocalContext.current
+    val tintableIcon: TintableIcon? =
+        remember(icon) { icon.loadDrawable(context)?.toBitmap()?.asTintableIcon(true) }
+
+    if (tintableIcon != null) {
+        IconOrImage(modifier = Modifier.size(IconSizeMedium), icon = tintableIcon)
+    }
 }
 
-/** Determines whether the "More Results" button should be displayed. */
-private fun getIsDisplayingMoreResultsEnabled(
-    detailedCardsList: List<CallVisualizerDetailedCard>,
-    generalCardsEmails: List<CallVisualizerGeneralCard>,
-    generalCardsMessages: List<CallVisualizerGeneralCard>,
-): Boolean {
-    val generalCardsMerged = generalCardsEmails + generalCardsMessages
-
-    val isDisplayMoreResultsEnabled =
-        if (detailedCardsList.isNotEmpty()) {
-            // If there is a detailed card and there are also general cards, display the "more
-            // results"
-            // button.
-            generalCardsMerged.isNotEmpty()
-        } else {
-            // If there is no detailed card but there are more than
-            // DEFAULT_MAX_GENERAL_CARDS_TO_DISPLAY
-            // general cards of a single type, display the "more results" button.
-            Math.max(generalCardsEmails.size, generalCardsMessages.size) >
-                CallWidgetContainerConstants.DEFAULT_MAX_GENERAL_CARDS_TO_DISPLAY
-        }
-    return isDisplayMoreResultsEnabled
+/** Returns the number of general cards to display per source. */
+private fun getNumGeneralCardsPerSource(
+    detailedCards: List<CallVisualizerDetailedCard>,
+    isDisplayingMoreResults: Boolean,
+): Int {
+    return if (isDisplayingMoreResults) {
+        // Always display all general cards if user has clicked the "Show more results" button
+        Int.MAX_VALUE
+    } else if (detailedCards.isEmpty()) {
+        // If there are no detailed cards, initially display the default number of general cards per
+        // source
+        DEFAULT_MAX_GENERAL_CARDS_TO_DISPLAY
+    } else {
+        // If there are detailed cards (and implied the user has not clicked the "Show more results"
+        // button), do not display any general cards by default
+        0
+    }
 }
 
 /**
- * Determines which general cards to display.
- * 1. If there are no detailed cards, display up to
- *    [CallWidgetContainerConstants.DEFAULT_MAX_GENERAL_CARDS_TO_DISPLAY] general cards of each
- *    type.
- * 2. If there are detailed cards, do not display any general cards by default.
- * 3. If [isDisplayingMoreResults] is true, display all general cards.
+ * Applies [modify] to this modifier if [value] is not null. The non-null [value] is passed as the
+ * argument to the [modify] lambda.
  */
-private fun getGeneralCardsToDisplay(
-    detailedCardsList: List<CallVisualizerDetailedCard>,
-    generalCardsEmails: List<CallVisualizerGeneralCard>,
-    generalCardsMessages: List<CallVisualizerGeneralCard>,
-    isDisplayingMoreResults: Boolean,
-): List<CallVisualizerGeneralCard> {
-    val generalCardsMerged = generalCardsEmails + generalCardsMessages
-    val isOnlyDisplayingGeneralCards =
-        detailedCardsList.isEmpty() && generalCardsMerged.isNotEmpty()
-
-    val generalCardsEmailsNumToDisplay =
-        if (isDisplayingMoreResults) {
-            generalCardsEmails.size
-        } else {
-            CallWidgetContainerConstants.DEFAULT_MAX_GENERAL_CARDS_TO_DISPLAY
-        }
-    val generalCardsMessagesNumToDisplay =
-        if (isDisplayingMoreResults) {
-            generalCardsMessages.size
-        } else {
-            CallWidgetContainerConstants.DEFAULT_MAX_GENERAL_CARDS_TO_DISPLAY
-        }
-
-    val generalCardsToDisplay =
-        if (isOnlyDisplayingGeneralCards) {
-            generalCardsEmails.take(generalCardsEmailsNumToDisplay) +
-                generalCardsMessages.take(generalCardsMessagesNumToDisplay)
-        } else if (detailedCardsList.isNotEmpty() && isDisplayingMoreResults) {
-            generalCardsMerged
-        } else {
-            emptyList()
-        }
-
-    return generalCardsToDisplay
-}
+private fun <T> Modifier.thenIfNotNull(value: T?, modify: (T) -> Modifier): Modifier =
+    if (value != null) {
+        this.then(modify(value))
+    } else {
+        this
+    }

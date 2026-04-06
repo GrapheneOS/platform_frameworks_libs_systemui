@@ -13,15 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.android.personalcontext.ace.visualizer.templates.utils.trafficshaperqueue
+package com.android.personalcontext.ace.common
 
-import javax.inject.Inject
-import kotlin.time.Duration
-import kotlinx.coroutines.CoroutineScope
-
-/** Factory to create instances of [TrafficShaperQueue]. */
-class TrafficShaperQueueFactory @Inject constructor() {
-    fun createTrafficShaperQueue(scope: CoroutineScope, interval: Duration): TrafficShaperQueue {
-        return TrafficShaperQueueImpl(scope, interval)
-    }
+object MetaTags {
+    const val ACE_EMBEDDED_TAG = "AceEmbeddedLifecycle"
 }

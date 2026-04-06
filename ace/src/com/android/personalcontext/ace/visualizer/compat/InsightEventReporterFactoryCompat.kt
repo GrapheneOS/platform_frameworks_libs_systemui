@@ -21,8 +21,15 @@ import android.service.personalcontext.PersonalContextManager
 import android.service.personalcontext.insight.ContextInsight
 import com.android.personalcontext.ace.common.wrappers.IPublishedContextInsight
 import com.android.personalcontext.ace.common.wrappers.IRenderToken
+import kotlinx.coroutines.CoroutineScope
 
-interface InsightEventReporterCompat {
+interface InsightEventReporterFactoryCompat {
+
+    /** Creates an [InsightEventReporter] tied to the given [scope]. */
+    fun create(scope: CoroutineScope?): InsightEventReporter = object : InsightEventReporter {}
+}
+
+interface InsightEventReporter {
 
     /**
      * Reports an event that occurred on a [childInsight] from a Renderer back to the Understander

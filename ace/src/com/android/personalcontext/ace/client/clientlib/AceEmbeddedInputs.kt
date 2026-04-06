@@ -70,7 +70,11 @@ data class AceEmbeddedInputs(
     }
 }
 
-/** Builder function for the bare minmum */
+/**
+ * Builder function for the bare minimum inputs.
+ *
+ * This is designed to query for the presence of remote data, but will not actually render anything.
+ */
 fun AceEmbeddedBasicInputs(hints: Set<ContextHint>) =
     AceEmbeddedInputs(
         hints = hints,

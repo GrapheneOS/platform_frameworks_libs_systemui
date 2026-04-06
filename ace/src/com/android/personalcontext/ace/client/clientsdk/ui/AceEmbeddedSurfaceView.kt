@@ -50,6 +50,7 @@ import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedUiVisib
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedUiVisibility.Shown
 import com.android.personalcontext.ace.client.clientsdk.state.isTransient
 import com.android.personalcontext.ace.client.clientsdk.ui.androidexternalsurface.AndroidExternalSurface
+import com.android.personalcontext.ace.common.MetaTags.ACE_EMBEDDED_TAG
 
 /**
  * [AceEmbeddedSurfaceView] is the main interface for using embedded ACE to securely render remote
@@ -158,16 +159,16 @@ fun AceEmbeddedSurfaceView(
             shouldBlur,
             themeResourceId,
         ) {
-            Log.i(TAG, "[AceEmbeddedLifecycle] Client-sdk inputs updated.")
+            Log.i(TAG, "Client-sdk inputs updated [$ACE_EMBEDDED_TAG]")
             sessionState.connect(context)
         }
 
         DisposableEffect(Unit) {
-            Log.d(TAG, "[AceEmbeddedLifecycle] Client-sdk entered composition.")
+            Log.d(TAG, "Client-sdk entered composition [$ACE_EMBEDDED_TAG]")
             onCompositionLifecycle(AceEmbeddedCompositionLifecycle.Enter)
 
             onDispose {
-                Log.d(TAG, "[AceEmbeddedLifecycle] Client-sdk exited composition.")
+                Log.d(TAG, "Client-sdk exited composition [$ACE_EMBEDDED_TAG]")
                 onCompositionLifecycle(AceEmbeddedCompositionLifecycle.Exit)
                 sessionState.cancel()
             }
@@ -202,7 +203,7 @@ fun AceEmbeddedSurfaceView(
             exit = stateTransitionOut,
         ) {
             LaunchedEffect(visibility) {
-                Log.d(TAG, "[AceEmbeddedLifecycle] Client-sdk → visibility Hidden: $visibility")
+                Log.d(TAG, "Client-sdk → visibility Hidden: $visibility [$ACE_EMBEDDED_TAG]")
             }
             hiddenContent?.invoke()
         }
@@ -214,10 +215,7 @@ fun AceEmbeddedSurfaceView(
             exit = stateTransitionOut,
         ) {
             LaunchedEffect(visibility) {
-                Log.d(
-                    TAG,
-                    "[AceEmbeddedLifecycle] Client-sdk → visibility isTransient(): $visibility",
-                )
+                Log.d(TAG, "Client-sdk → visibility isTransient(): $visibility [$ACE_EMBEDDED_TAG]")
             }
             pendingContent?.invoke()
         }
@@ -229,7 +227,7 @@ fun AceEmbeddedSurfaceView(
             exit = stateTransitionOut,
         ) {
             LaunchedEffect(visibility) {
-                Log.d(TAG, "[AceEmbeddedLifecycle] Client-sdk → visibility Error: $visibility")
+                Log.d(TAG, "Client-sdk → visibility Error: $visibility [$ACE_EMBEDDED_TAG]")
             }
             errorContent?.invoke()
         }
@@ -240,7 +238,7 @@ fun AceEmbeddedSurfaceView(
             // work.
             Box(modifier = Modifier.zIndex(-1f)) {
                 LaunchedEffect(visibility) {
-                    Log.d(TAG, "[AceEmbeddedLifecycle] Client-sdk → visibility Shown: $visibility")
+                    Log.d(TAG, "Client-sdk → visibility Shown: $visibility [$ACE_EMBEDDED_TAG]")
                 }
 
                 AceEmbeddedScrollDispatchEffect(sessionState)
@@ -276,7 +274,7 @@ fun AceEmbeddedSurfaceView(
 
         if (visibility is Retryable) {
             LaunchedEffect(visibility) {
-                Log.d(TAG, "[AceEmbeddedLifecycle] Client-sdk → visibility Retryable: $visibility")
+                Log.d(TAG, "Client-sdk → visibility Retryable: $visibility [$ACE_EMBEDDED_TAG]")
             }
             LaunchedEffect(Unit) { sessionState.connect(context) }
         }

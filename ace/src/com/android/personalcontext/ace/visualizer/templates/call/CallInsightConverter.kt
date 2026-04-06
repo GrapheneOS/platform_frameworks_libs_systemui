@@ -25,6 +25,8 @@ import android.service.personalcontext.insight.InsightActionDetails
 import android.service.personalcontext.insight.InsightCollection
 import android.util.Log
 import com.android.personalcontext.ace.visualizer.compat.CardInsightCompat
+import com.android.personalcontext.ace.visualizer.compat.ClientActionInsightCompat
+import com.android.personalcontext.ace.visualizer.compat.InsightGridCompat
 import java.util.UUID
 
 internal object CallInsightConverter {
@@ -41,8 +43,10 @@ internal object CallInsightConverter {
      *    "Show more" button
      */
     fun ContextInsight.toCallVisualizerWidget(
-        // TODO Use dagger injection instead of prop drilling
-        cardInsightCompat: CardInsightCompat
+        // TODO: b/492033816 - Use dagger injection instead of prop drilling
+        cardInsightCompat: CardInsightCompat,
+        insightGridCompat: InsightGridCompat,
+        clientActionInsightCompat: ClientActionInsightCompat,
     ): CallVisualizerWidget =
         with(cardInsightCompat) {
             Log.i(
@@ -61,31 +65,21 @@ internal object CallInsightConverter {
                     ?: error(
                         "[CallEmbedded] #toCallVisualizerWidget Expected mainInsight.body to be an InsightCollection, actual: ${mainInsight.body.javaClass.simpleName}."
                     )
-            val dynamicData = dynamicDataInsightCollection.insights
-            if (dynamicData.size != 3) {
-                error(
-                    "[CallEmbedded] #toCallVisualizerWidget Expected body to have 3 inner insights, actual: ${dynamicData.size}"
-                )
-            }
-            val detailedCardsInsight = dynamicData.getOrNull(0) as? InsightCollection
-            val generalCardsEmailsInsight = dynamicData.getOrNull(1) as? InsightCollection
-            val generalCardsMessagesInsight = dynamicData.getOrNull(2) as? InsightCollection
+            val dynamicDataInsights: List<ContextInsight> = dynamicDataInsightCollection.insights
 
-            val detailedCards = detailedCardsInsight?.toDetailedCards() ?: emptyList()
-            val generalCardsEmails =
-                generalCardsEmailsInsight?.toCallVisualizerGeneralCards() ?: emptyList()
-            val generalCardsMessages =
-                generalCardsMessagesInsight?.toCallVisualizerGeneralCards() ?: emptyList()
+            val detailedCards: List<CallVisualizerDetailedCard> =
+                dynamicDataInsights.mapNotNull {
+                    it.toSingleDetailedCard(cardInsightCompat, insightGridCompat)
+                }
+
+            val generalCards: List<List<CallVisualizerGeneralCard>> =
+                dynamicDataInsights.mapNotNull { it.toCallVisualizerGeneralCards() }
 
             val aiDisclaimer: DisplayInsight? = mainInsight.footer?.toAiDisclaimer()
-            val ctaDisplayMoreResults: DisplayInsight? =
-                mainInsight.actions?.toCtaDisplayMoreResults()
+            val ctaDisplayMoreResults: CtaDisplayMoreResults? =
+                mainInsight.actions?.toCtaDisplayMoreResults(clientActionInsightCompat)
 
-            if (
-                detailedCards.isEmpty() &&
-                    generalCardsEmails.isEmpty() &&
-                    generalCardsMessages.isEmpty()
-            ) {
+            if (detailedCards.isEmpty() && generalCards.sumOf { it.size } == 0) {
                 error(
                     "[CallEmbedded] #toCallVisualizerWidget No actual cards were included in the InsightCollection."
                 )
@@ -93,22 +87,24 @@ internal object CallInsightConverter {
 
             Log.i(
                 TAG,
-                "[CallEmbedded] #toCallVisualizerWidget Returning CallVisualizerWidget with ${detailedCards.size} detailed cards, ${generalCardsEmails.size} general cards emails, ${generalCardsMessages.size} general cards messages",
+                "[CallEmbedded] #toCallVisualizerWidget Returning CallVisualizerWidget with ${detailedCards.size} detailed cards, ${generalCards.sumOf { it.size }} general cards",
             )
 
             return CallVisualizerWidget(
                 detailedCards = detailedCards,
-                generalCardsEmails = generalCardsEmails,
-                generalCardsMessages = generalCardsMessages,
+                generalCards = generalCards,
                 aiDisclaimer = aiDisclaimer,
                 ctaDisplayMoreResults = ctaDisplayMoreResults,
             )
         }
 
     /** Converts an [InsightCollection] to a list of [CallVisualizerDetailedCard]. */
-    private fun InsightCollection.toDetailedCards(): List<CallVisualizerDetailedCard> {
+    private fun InsightCollection.toDetailedCards(
+        cardInsightCompat: CardInsightCompat,
+        insightGridCompat: InsightGridCompat,
+    ): List<CallVisualizerDetailedCard> {
         return this.insights.mapNotNull { detailedCardInsight: ContextInsight ->
-            (detailedCardInsight as? InsightCollection)?.toSingleDetailedCard()
+            detailedCardInsight.toSingleDetailedCard(cardInsightCompat, insightGridCompat)
         }
     }
 
@@ -124,87 +120,83 @@ internal object CallInsightConverter {
      * If any of the insights are not in the expected order, or are not the expected type, null will
      * be returned.
      */
-    private fun InsightCollection.toSingleDetailedCard(): CallVisualizerDetailedCard? {
-        val detailedCollection = this as? InsightCollection ?: return null
-        val elements: List<ContextInsight> = detailedCollection.insights
-        if (elements.size != 4) return null
-
-        val headerInsight = elements.getOrNull(0) as? DisplayInsight ?: return null
-        val rowsInsight = elements.getOrNull(1) as? InsightCollection ?: return null
-        val actionInsight = elements.getOrNull(2) as? ActionableInsight
-        val feedbackInsight = elements.getOrNull(3) as? DisplayInsight
-
-        val title = headerInsight.details.title?.toString() ?: ""
-        val rows = rowsInsight.toCallVisualizerRows()
-        val dataSource = actionInsight?.actionDetails?.toRemoteAction()
-
-        return CallVisualizerDetailedCard(
-            title = title,
-            rows = rows,
-            dataSource = dataSource,
-            listUuid = UUID.randomUUID().toString(),
-            feedback = feedbackInsight,
-        )
-    }
-
-    /** Converts an [InsightCollection] to a list of [CallVisualizerRow]. */
-    private fun InsightCollection.toCallVisualizerRows(): List<CallVisualizerRow> {
-        return this.insights.mapNotNull { rowInsight -> rowInsight.toSingleRow() }
-    }
-
-    /** Converts a [ContextInsight] to a single [CallVisualizerRow]. */
-    private fun ContextInsight.toSingleRow(): CallVisualizerRow? {
-        return when (this) {
-            is DisplayInsight -> CallVisualizerRow.FullLength(this.toCallVisualizerFullLengthRow())
-            is InsightCollection -> { // Split Row
-                val items = this.insights
-                if (items.size == 2) {
-                    val itemOne = items.getOrNull(0) as? DisplayInsight ?: return@toSingleRow null
-                    val itemTwo = items.getOrNull(1) as? DisplayInsight ?: return@toSingleRow null
-
-                    CallVisualizerRow.HalfHalfSplit(
-                        CallVisualizerTwoItemRow(
-                            itemOne = itemOne.toCallVisualizerRowItem(),
-                            itemTwo = itemTwo.toCallVisualizerRowItem(),
-                        )
+    private fun ContextInsight.toSingleDetailedCard(
+        cardInsightCompat: CardInsightCompat,
+        insightGridCompat: InsightGridCompat,
+    ): CallVisualizerDetailedCard? {
+        with(cardInsightCompat) {
+            with(insightGridCompat) {
+                val detailedCardInsight = this@toSingleDetailedCard
+                if (!detailedCardInsight.isCardInsight()) {
+                    Log.e(
+                        TAG,
+                        "[CallEmbedded] #toSingleDetailedCard detailedCardInsight is not a CardInsight",
                     )
-                } else {
-                    null
+                    return null
                 }
+                if (!detailedCardInsight.body.isInsightGrid()) {
+                    Log.e(
+                        TAG,
+                        "[CallEmbedded] #toSingleDetailedCard detailedCardInsight.body is not an InsightGrid",
+                    )
+                    return null
+                }
+
+                val header = (detailedCardInsight.header as? DisplayInsight) ?: return null
+                val items = detailedCardInsight.body.items
+                val feedback = (detailedCardInsight.footer as? DisplayInsight)
+                val deeplink = (detailedCardInsight.actions as? ActionableInsight)
+
+                return CallVisualizerDetailedCard(
+                    title = header,
+                    items = items,
+                    feedback = feedback,
+                    deeplink = deeplink,
+                    originalInsight = detailedCardInsight,
+                    listUuid = UUID.randomUUID().toString(),
+                )
             }
-            else -> null
         }
     }
 
-    /** Converts a [DisplayInsight] to a [CallVisualizerFullLengthRow]. */
-    private fun DisplayInsight.toCallVisualizerFullLengthRow(): CallVisualizerFullLengthRow =
-        CallVisualizerFullLengthRow(item = this.toCallVisualizerRowItem())
+    /**
+     * Converts a [ContextInsight] to a list of [CallVisualizerGeneralCard]
+     *
+     * @return null if the [ContextInsight] is not a valid list of general cards. Returned list will
+     *   never be empty.
+     */
+    private fun ContextInsight.toCallVisualizerGeneralCards(): List<CallVisualizerGeneralCard>? {
+        val insightCollection = (this as? InsightCollection) ?: return null
 
-    /** Converts a [DisplayInsight] to a [CallVisualizerRowItem]. */
-    private fun DisplayInsight.toCallVisualizerRowItem(): CallVisualizerRowItem {
-        val displayDetails = this.details
-        return CallVisualizerRowItem(
-            label =
-                CallVisualizerRowItemText(
-                    text = displayDetails.title?.toString() ?: "",
-                    textSize = CallVisualizerRowItemText.TextSize.MEDIUM,
-                ),
-            content =
-                CallVisualizerRowItemText(
-                    text = displayDetails.contentDescription?.toString() ?: "",
-                    textSize = CallVisualizerRowItemText.TextSize.MEDIUM,
-                ),
-            contentDescription = displayDetails.contentDescription?.toString() ?: "",
-        )
-    }
-
-    /** Converts an [InsightCollection] to a list of [CallVisualizerGeneralCard]. */
-    private fun InsightCollection.toCallVisualizerGeneralCards(): List<CallVisualizerGeneralCard> {
-        return this.insights.mapNotNull { generalCardInsight: ContextInsight ->
-            (generalCardInsight as? ActionableInsight)?.toCallVisualizerGeneralCard()
-                ?: (generalCardInsight as? DisplayInsight)?.toCallVisualizerGeneralCard()
+        // Check if it's an InsightCollection of ActionableInsights or DisplayInsights. If not,
+        // return
+        // null
+        if (!insightCollection.isActionableOrDisplayInsightCollection()) {
+            return null
         }
+
+        // At this point, InsightCollection is confirmed to be a list of ActionableInsights or
+        // DisplayInsights. Map them to [CallVisualizerGeneralCard]
+
+        val generalCards =
+            insightCollection.insights.mapNotNull { generalCardInsight: ContextInsight ->
+                (generalCardInsight as? ActionableInsight)?.toCallVisualizerGeneralCard()
+                    ?: (generalCardInsight as? DisplayInsight)?.toCallVisualizerGeneralCard()
+            }
+
+        if (generalCards.isEmpty()) {
+            return null
+        }
+
+        return generalCards
     }
+
+    /**
+     * Returns true if the [InsightCollection] is an InsightCollection of ActionableInsights or
+     * DisplayInsights.
+     */
+    private fun InsightCollection.isActionableOrDisplayInsightCollection(): Boolean =
+        this.insights.all { it is ActionableInsight || it is DisplayInsight }
 
     /** Converts an [ActionableInsight] to a [CallVisualizerGeneralCard]. */
     private fun ActionableInsight.toCallVisualizerGeneralCard(): CallVisualizerGeneralCard {
@@ -254,11 +246,44 @@ internal object CallInsightConverter {
      * The [InsightCollection] is expected to have a single [DisplayInsight] representing the "Show
      * more" button
      */
-    private fun ContextInsight.toCtaDisplayMoreResults(): DisplayInsight? {
-        val insights = (this as? InsightCollection)?.insights ?: return null
+    private fun ContextInsight.toCtaDisplayMoreResults(
+        clientActionInsightCompat: ClientActionInsightCompat
+    ): CtaDisplayMoreResults? =
+        with(clientActionInsightCompat) {
+            val insight = this@toCtaDisplayMoreResults
+            if (!insight.isClientActionInsight()) {
+                Log.i(
+                    TAG,
+                    "[CallEmbedded] #toCtaDisplayMoreResults insight is not a ClientActionInsight",
+                )
+                return null
+            }
 
-        return insights.getOrNull(0) as? DisplayInsight
-    }
+            val insightDisplayDetails = insight.insightDisplayDetails
+            if (insightDisplayDetails == null) {
+                Log.i(TAG, "[CallEmbedded] #toCtaDisplayMoreResults insightDisplayDetails is null")
+                return null
+            }
+
+            // Required fields and disqualify if not present
+            val title = insightDisplayDetails.title?.toString()
+
+            if (title.isNullOrBlank()) {
+                Log.i(TAG, "[CallEmbedded] #toCtaDisplayMoreResults title is null or blank")
+                return null
+            }
+
+            // Optional fields
+            val contentDescription = insightDisplayDetails.contentDescription?.toString()
+            val icon = insightDisplayDetails.icon
+
+            return CtaDisplayMoreResults(
+                title = title,
+                contentDescription = contentDescription,
+                icon = icon,
+                originalInsight = insight,
+            )
+        }
 
     /** Converts a [ContextInsight] to an AI disclaimer string. */
     private fun ContextInsight.toAiDisclaimer(): DisplayInsight? {

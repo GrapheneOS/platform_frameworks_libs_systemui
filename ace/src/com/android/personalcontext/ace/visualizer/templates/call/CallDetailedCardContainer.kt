@@ -18,18 +18,21 @@
 package com.android.personalcontext.ace.visualizer.templates.call
 
 import android.app.RemoteAction
-import androidx.compose.foundation.layout.Arrangement
+import android.service.personalcontext.PersonalContextManager
+import android.service.personalcontext.insight.ActionableInsight
+import android.service.personalcontext.insight.ContextInsight
+import android.service.personalcontext.insight.DisplayInsight
+import android.service.personalcontext.insight.InsightDisplayDetails
+import android.service.personalcontext.insight.interaction.InsightEvent
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -40,20 +43,28 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.android.personalcontext.ace.visualizer.R
-import com.android.personalcontext.ace.visualizer.templates.call.CallVisualizerRowItemText.TextSize
+import com.android.personalcontext.ace.visualizer.templates.LocalInsightEventReporter
+import com.android.personalcontext.ace.visualizer.templates.LocalPublishedContextInsight
+import com.android.personalcontext.ace.visualizer.templates.LocalRenderToken
 import com.android.personalcontext.ace.visualizer.templates.call.CallWidgetConstants.IconSizeLarge
 import com.android.personalcontext.ace.visualizer.templates.call.CallWidgetConstants.RoundedCornerSizeLarge
 import com.android.personalcontext.ace.visualizer.templates.call.CallWidgetConstants.RoundedCornerSizeMedium
+import com.android.personalcontext.ace.visualizer.templates.ui.common.grid.JustifiedWrapLayout
 import com.android.personalcontext.ace.visualizer.templates.utils.RemoteActionUtils.execute
 
 private const val TAG = "CallDetailedCardContainer"
@@ -71,14 +82,13 @@ internal fun CallDetailedCardContainer(card: CallVisualizerDetailedCard) {
         Column(
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)
         ) {
-            CardHeader(cardTitle = card.title, dataSource = card.dataSource)
+            CardHeader(cardTitle = card.title, deeplink = card.deeplink)
             Spacer(modifier = Modifier.height(16.dp))
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                for (row in card.rows) {
-                    CardRow(row)
+
+            val totalSpanCapacity = LocalInsightGridCompat.current.totalSpanCapacityPhone
+            JustifiedWrapLayout(items = card.items, totalSpanCapacity = totalSpanCapacity) { item ->
+                if (item.insight is DisplayInsight) {
+                    CardItem((item.insight as DisplayInsight).details)
                 }
             }
             card.feedback?.let { CardFeedback(feedbackInsight = it, shouldReportEvent = true) }
@@ -86,45 +96,10 @@ internal fun CallDetailedCardContainer(card: CallVisualizerDetailedCard) {
     }
 }
 
-/**
- * Represents a single row in the card. Not to be confused with a single item, which is represented
- * by [CardRowItem].
- */
-@Composable
-private fun CardRow(row: CallVisualizerRow) {
-    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-        when (row) {
-            is CallVisualizerRow.FullLength -> {
-                Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    CardRowItem(row.value.item)
-                }
-            }
-            is CallVisualizerRow.HalfHalfSplit -> {
-                Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    CardRowItem(row.value.itemOne)
-                }
-                Spacer(modifier = Modifier.width(4.dp))
-                Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    CardRowItem(row.value.itemTwo)
-                }
-            }
-        }
-    }
-}
-
 /** Represents a single item in a row. This is the smallest unit of data in a row. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun CardRowItem(rowItem: CallVisualizerRowItem) {
-    @Composable
-    fun getTextSize(textSize: TextSize): TextStyle =
-        when (textSize) {
-            TextSize.SMALL -> MaterialTheme.typography.labelSmall
-            TextSize.MEDIUM -> MaterialTheme.typography.titleMedium
-            TextSize.LARGE -> MaterialTheme.typography.titleLargeEmphasized
-            else -> MaterialTheme.typography.labelMedium
-        }
-
+private fun CardItem(details: InsightDisplayDetails) {
     Surface(
         modifier = Modifier.fillMaxSize(),
         shape = RoundedCornerShape(RoundedCornerSizeMedium),
@@ -134,18 +109,22 @@ private fun CardRowItem(rowItem: CallVisualizerRowItem) {
             modifier =
                 Modifier.fillMaxSize()
                     .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
-                    .clearAndSetSemantics { this.contentDescription = rowItem.contentDescription }
+                    .thenIfNotNull(details.contentDescription?.toString()) {
+                        Modifier.clearAndSetSemantics { contentDescription = it }
+                    }
         ) {
             Text(
-                text = rowItem.label.text,
-                style = getTextSize(rowItem.label.textSize),
+                // TODO: b/496451318 - nullOrBlank() should be rejected as a card
+                text = details.title?.toString() ?: "",
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = rowItem.content.text,
-                style = getTextSize(rowItem.content.textSize),
+                // TODO: b/496451318 - nullOrBlank() should be rejected as a card
+                text = details.subtitle?.toString() ?: "",
+                style = MaterialTheme.typography.titleLargeEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -156,34 +135,116 @@ private fun CardRowItem(rowItem: CallVisualizerRowItem) {
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun CardHeader(cardTitle: String, dataSource: RemoteAction?) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            modifier = Modifier.weight(1f, fill = false),
-            text = cardTitle,
-            style = MaterialTheme.typography.titleLargeEmphasized,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Spacer(modifier = Modifier.width(0.dp))
-        dataSource?.let { SourceNavigationButton(it) }
+private fun CardHeader(cardTitle: DisplayInsight, deeplink: ActionableInsight?) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        // TODO: b/496451318 - nullOrBlank() should be rejected as a card
+        CardTitle(title = cardTitle.details.title?.toString() ?: "", titleInsight = cardTitle)
+        deeplink?.actionDetails?.remoteAction?.let { SourceNavigationButton(it, deeplink) }
     }
 }
 
 @Composable
-private fun SourceNavigationButton(dataSource: RemoteAction) {
+private fun RowScope.CardTitle(title: String, titleInsight: DisplayInsight) {
+    // Metrics logging START
     val context = LocalContext.current
-    val buttonContentDescription = dataSource.contentDescription.toString()
+    val insightEventReporter = LocalInsightEventReporter.current
+    val publishedInsight = LocalPublishedContextInsight.current
+    val renderToken = LocalRenderToken.current
 
-    IconButton(modifier = Modifier.size(IconSizeLarge), onClick = { dataSource.execute(context) }) {
+    val personalContextManager = remember {
+        context.getSystemService(PersonalContextManager::class.java)
+    }
+
+    fun reportEvent(insight: ContextInsight, event: Int) {
+        with(insightEventReporter) {
+            personalContextManager?.reportChildInsightEvent(
+                publishedInsight,
+                insight,
+                event,
+                renderToken,
+            )
+        }
+    }
+
+    var hasReportedImpression by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!hasReportedImpression) {
+            reportEvent(titleInsight, InsightEvent.EVENT_SHOW)
+            hasReportedImpression = true
+        }
+    }
+    // Metrics logging END
+
+    Text(
+        modifier = Modifier.weight(1f),
+        // TODO: b/496451318 - nullOrBlank() should be rejected as a card
+        text = title,
+        style = MaterialTheme.typography.titleLargeEmphasized,
+        color = MaterialTheme.colorScheme.onSurface,
+    )
+}
+
+@Composable
+private fun RowScope.SourceNavigationButton(
+    dataSource: RemoteAction,
+    deeplinkInsight: ActionableInsight,
+) {
+    // Metrics logging START
+    val context = LocalContext.current
+    val insightEventReporter = LocalInsightEventReporter.current
+    val publishedInsight = LocalPublishedContextInsight.current
+    val renderToken = LocalRenderToken.current
+
+    val personalContextManager = remember {
+        context.getSystemService(PersonalContextManager::class.java)
+    }
+
+    fun reportEvent(insight: ContextInsight, event: Int) {
+        with(insightEventReporter) {
+            personalContextManager?.reportChildInsightEvent(
+                publishedInsight,
+                insight,
+                event,
+                renderToken,
+            )
+        }
+    }
+
+    var hasReportedImpression by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!hasReportedImpression) {
+            reportEvent(deeplinkInsight, InsightEvent.EVENT_SHOW)
+            hasReportedImpression = true
+        }
+    }
+    // Metrics logging END
+
+    IconButton(
+        modifier = Modifier.size(IconSizeLarge),
+        onClick = {
+            reportEvent(deeplinkInsight, InsightEvent.EVENT_USER_TAP)
+            dataSource.execute(context)
+        },
+    ) {
         Icon(
             modifier = Modifier.size(IconSizeLarge),
+            // TODO: b/478370510 - Use whatever icon is in the insight data.
+            // gs_open_in_new_vd_theme_24
+            // can be used as default
             painter = painterResource(R.drawable.gs_open_in_new_vd_theme_24),
             tint = MaterialTheme.colorScheme.secondary,
-            contentDescription = buttonContentDescription,
+            contentDescription = dataSource.contentDescription.toString(),
         )
     }
 }
+
+/**
+ * Applies [modify] to this modifier if [value] is not null. The non-null [value] is passed as the
+ * argument to the [modify] lambda.
+ */
+private fun <T> Modifier.thenIfNotNull(value: T?, modify: (T) -> Modifier): Modifier =
+    if (value != null) {
+        this.then(modify(value))
+    } else {
+        this
+    }
