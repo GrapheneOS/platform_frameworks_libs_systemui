@@ -120,6 +120,13 @@ flag {
 }
 
 flag {
+    name: "notification_sound_enabled_preference"
+    namespace: "systemui"
+    description: "Guards the notification sound enabled preference."
+    bug: "460150646"
+}
+
+flag {
     name: "pan_and_zoom_in_extended_wallpaper_effects"
     namespace: "systemui"
     description: "Support pan & zoom for extended wallpaper effects"
