@@ -12,10 +12,7 @@ android_library {
 
     static_libs: [
         "androidx.annotation_annotation",
-        // NOTE: We explicitly don't link the full runtime dependency as
-        // it's neither required directly nor should it be for all
-        // downstream clients.
-        "androidx.compose.runtime_runtime-annotation",
+        "androidx.compose.runtime_runtime",
         "androidx.core_core-ktx",
         "androidx.core_core-animation",
     ],
