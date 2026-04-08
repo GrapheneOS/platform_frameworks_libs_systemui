@@ -34,40 +34,58 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public class DynamicColors {
+
+    private DynamicColors() {}
+
+    private static final List<Pair<String, DynamicColor>> ALL_NEUTRAL_PALETTE_CACHE;
+    private static final List<Pair<String, DynamicColor>> ALL_ACCENT_PALETTE_CACHE;
+    private static final List<Pair<String, DynamicColor>> ALL_ERROR_PALETTE_CACHE;
+    private static final List<Pair<String, DynamicColor>> ALL_DYNAMIC_COLORS_MAPPED_CACHE;
+    private static final List<Pair<String, DynamicColor>> FIXED_COLORS_MAPPED_CACHE;
+    private static final List<Pair<String, DynamicColor>> CUSTOM_COLORS_MAPPED_CACHE;
+
+    static {
+        ALL_NEUTRAL_PALETTE_CACHE = generatePaletteColors(Arrays.asList(
+                new Pair<>("neutral1", (s) -> s.neutralPalette),
+                new Pair<>("neutral2", (s) -> s.neutralVariantPalette)
+        ));
+        ALL_ACCENT_PALETTE_CACHE = generatePaletteColors(Arrays.asList(
+                new Pair<>("accent1", (s) -> s.primaryPalette),
+                new Pair<>("accent2", (s) -> s.secondaryPalette),
+                new Pair<>("accent3", (s) -> s.tertiaryPalette)
+        ));
+        ALL_ERROR_PALETTE_CACHE = generatePaletteColors(Arrays.asList(
+                new Pair<>("error", (s) -> s.errorPalette)
+        ));
+
+        MaterialDynamicColors mdc = new MaterialDynamicColors();
+        ALL_DYNAMIC_COLORS_MAPPED_CACHE = generateSysUINames(mdc.allDynamicColors().stream().filter(
+                dc -> !dc.get().name.contains("fixed")).toList());
+        FIXED_COLORS_MAPPED_CACHE = generateSysUINames(mdc.allDynamicColors().stream().filter(
+                dc -> dc.get().name.contains("fixed")).toList());
+
+        CUSTOM_COLORS_MAPPED_CACHE = generateSysUINames(CustomDynamicColors.allColors);
+    }
+
     /**
      * Gets all DynamicColor tokens for the neutral palettes.
      */
     public static List<Pair<String, DynamicColor>> getAllNeutralPalette() {
-        List<Pair<String, Function<DynamicScheme, TonalPalette>>> neutralPaletteMap = Arrays.asList(
-                new Pair<>("neutral1", (s) -> s.neutralPalette),
-                new Pair<>("neutral2", (s) -> s.neutralVariantPalette)
-        );
-        // Call the helper method with the specific neutral palettes
-        return generatePaletteColors(neutralPaletteMap);
+        return ALL_NEUTRAL_PALETTE_CACHE;
     }
 
     /**
      * Gets all DynamicColor tokens for the accent palettes.
      */
     public static List<Pair<String, DynamicColor>> getAllAccentPalette() {
-        List<Pair<String, Function<DynamicScheme, TonalPalette>>> accentPaletteMap = Arrays.asList(
-                new Pair<>("accent1", (s) -> s.primaryPalette),
-                new Pair<>("accent2", (s) -> s.secondaryPalette),
-                new Pair<>("accent3", (s) -> s.tertiaryPalette)
-        );
-        // Call the helper method with the specific accent palettes
-        return generatePaletteColors(accentPaletteMap);
+        return ALL_ACCENT_PALETTE_CACHE;
     }
 
     /**
      * Gets all DynamicColor tokens for the error palette
      */
     public static List<Pair<String, DynamicColor>> getAllErrorPalette() {
-        List<Pair<String, Function<DynamicScheme, TonalPalette>>> errorPaletteMap = Arrays.asList(
-                new Pair<>("error", (s) -> s.errorPalette)
-        );
-
-        return generatePaletteColors(errorPaletteMap);
+        return ALL_ERROR_PALETTE_CACHE;
     }
 
     /**
@@ -76,9 +94,7 @@ public class DynamicColors {
      * @return List of pairs of Resource Names / DynamicColor
      */
     public static List<Pair<String, DynamicColor>> getAllDynamicColorsMapped() {
-        MaterialDynamicColors mdc = new MaterialDynamicColors();
-        return generateSysUINames(mdc.allDynamicColors().stream().filter(
-                dc -> !dc.get().name.contains("fixed")).toList());
+        return ALL_DYNAMIC_COLORS_MAPPED_CACHE;
     }
 
     /**
@@ -87,10 +103,7 @@ public class DynamicColors {
      * @return List of pairs of Resource Names / DynamicColor @return
      */
     public static List<Pair<String, DynamicColor>> getFixedColorsMapped() {
-        MaterialDynamicColors mdc = new MaterialDynamicColors();
-
-        return generateSysUINames(mdc.allDynamicColors().stream().filter(
-                dc -> dc.get().name.contains("fixed")).toList());
+        return FIXED_COLORS_MAPPED_CACHE;
     }
 
     /**
@@ -99,8 +112,7 @@ public class DynamicColors {
      * @return List of pairs of Resource Names / DynamicColor
      */
     public static List<Pair<String, DynamicColor>> getCustomColorsMapped() {
-        CustomDynamicColors customMdc = new CustomDynamicColors();
-        return generateSysUINames(customMdc.allColors);
+        return CUSTOM_COLORS_MAPPED_CACHE;
     }
 
     private static List<Pair<String, DynamicColor>> generateSysUINames(
