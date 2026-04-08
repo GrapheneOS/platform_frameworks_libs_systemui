@@ -161,6 +161,13 @@ flag {
 }
 
 flag {
+    name: "smartspace_gi_branding"
+    namespace: "systemui"
+    description: "Enable updates for Smartspace GI branding"
+    bug: "496909900"
+}
+
+flag {
     name: "smartspace_semantic_weather_data"
     namespace: "systemui"
     description: "Support semantic weather data and its rendering in Smartspace"
