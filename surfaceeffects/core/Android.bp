@@ -23,3 +23,10 @@ android_library {
     min_sdk_version: "33",
     sdk_version: "current",
 }
+
+team {
+    name: "trendy_team_graphics_sysui",
+
+    // go/trendy/manage/engineers/6255657843261440
+    trendy_team_id: "6255657843261440",
+}
