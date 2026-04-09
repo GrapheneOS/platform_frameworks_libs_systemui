@@ -25,10 +25,11 @@ import com.google.ux.material.libmonet.dynamiccolor.DynamicScheme;
 import com.google.ux.material.libmonet.dynamiccolor.MaterialDynamicColors;
 import com.google.ux.material.libmonet.palettes.TonalPalette;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -37,12 +38,12 @@ public class DynamicColors {
 
     private DynamicColors() {}
 
-    private static final List<Pair<String, DynamicColor>> ALL_NEUTRAL_PALETTE_CACHE;
-    private static final List<Pair<String, DynamicColor>> ALL_ACCENT_PALETTE_CACHE;
-    private static final List<Pair<String, DynamicColor>> ALL_ERROR_PALETTE_CACHE;
-    private static final List<Pair<String, DynamicColor>> ALL_DYNAMIC_COLORS_MAPPED_CACHE;
-    private static final List<Pair<String, DynamicColor>> FIXED_COLORS_MAPPED_CACHE;
-    private static final List<Pair<String, DynamicColor>> CUSTOM_COLORS_MAPPED_CACHE;
+    private static final Map<String, DynamicColor> ALL_NEUTRAL_PALETTE_CACHE;
+    private static final Map<String, DynamicColor> ALL_ACCENT_PALETTE_CACHE;
+    private static final Map<String, DynamicColor> ALL_ERROR_PALETTE_CACHE;
+    private static final Map<String, DynamicColor> ALL_DYNAMIC_COLORS_MAPPED_CACHE;
+    private static final Map<String, DynamicColor> FIXED_COLORS_MAPPED_CACHE;
+    private static final Map<String, DynamicColor> CUSTOM_COLORS_MAPPED_CACHE;
 
     static {
         ALL_NEUTRAL_PALETTE_CACHE = generatePaletteColors(Arrays.asList(
@@ -70,74 +71,76 @@ public class DynamicColors {
     /**
      * Gets all DynamicColor tokens for the neutral palettes.
      */
-    public static List<Pair<String, DynamicColor>> getAllNeutralPalette() {
+    public static Map<String, DynamicColor> getAllNeutralPalette() {
         return ALL_NEUTRAL_PALETTE_CACHE;
     }
 
     /**
      * Gets all DynamicColor tokens for the accent palettes.
      */
-    public static List<Pair<String, DynamicColor>> getAllAccentPalette() {
+    public static Map<String, DynamicColor> getAllAccentPalette() {
         return ALL_ACCENT_PALETTE_CACHE;
     }
 
     /**
      * Gets all DynamicColor tokens for the error palette
      */
-    public static List<Pair<String, DynamicColor>> getAllErrorPalette() {
+    public static Map<String, DynamicColor> getAllErrorPalette() {
         return ALL_ERROR_PALETTE_CACHE;
     }
 
     /**
      * List of all public Dynamic Color (Light and Dark) resources
      *
-     * @return List of pairs of Resource Names / DynamicColor
+     * @return Map of Resource Names / DynamicColor
      */
-    public static List<Pair<String, DynamicColor>> getAllDynamicColorsMapped() {
+    public static Map<String, DynamicColor> getAllDynamicColorsMapped() {
         return ALL_DYNAMIC_COLORS_MAPPED_CACHE;
     }
 
     /**
      * List of all public Static Color resources
      *
-     * @return List of pairs of Resource Names / DynamicColor @return
+     * @return Map of Resource Names / DynamicColor
      */
-    public static List<Pair<String, DynamicColor>> getFixedColorsMapped() {
+    public static Map<String, DynamicColor> getFixedColorsMapped() {
         return FIXED_COLORS_MAPPED_CACHE;
     }
 
     /**
      * List of all private SystemUI Color resources
      *
-     * @return List of pairs of Resource Names / DynamicColor
+     * @return Map of Resource Names / DynamicColor
      */
-    public static List<Pair<String, DynamicColor>> getCustomColorsMapped() {
+    public static Map<String, DynamicColor> getCustomColorsMapped() {
         return CUSTOM_COLORS_MAPPED_CACHE;
     }
 
-    private static List<Pair<String, DynamicColor>> generateSysUINames(
+    private static Map<String, DynamicColor> generateSysUINames(
             List<Supplier<DynamicColor>> allColors) {
-        List<Pair<String, DynamicColor>> list = new ArrayList<>();
+        return allColors.stream()
+                .map(Supplier::get)
+                .map(dc -> {
+                    String name = dc.name;
 
-        for (Supplier<DynamicColor> supplier : allColors) {
-            DynamicColor dynamicColor = supplier.get();
-            String name = dynamicColor.name;
-
-            // Fix tokens containing `palette_key_color` for SysUI requirements:
-            // In SysUI palette_key_color should come first in the token name;
-            String paletteMark = "palette_key_color";
-            if (name.contains("_" + paletteMark)) {
-                name = paletteMark + "_" + name.replace("_" + paletteMark, "");
-            }
-
-            list.add(new Pair(name, dynamicColor));
-        }
-
-        list.sort(Comparator.comparing(pair -> pair.first));
-        return list;
+                    // Fix tokens containing `palette_key_color` for SysUI requirements:
+                    // In SysUI palette_key_color should come first in the token name;
+                    String paletteMark = "palette_key_color";
+                    if (name.contains("_" + paletteMark)) {
+                        name = paletteMark + "_" + name.replace("_" + paletteMark, "");
+                    }
+                    return new Pair<>(name, dc);
+                })
+                .sorted(Comparator.comparing(pair -> pair.first))
+                .collect(Collectors.toMap(
+                        pair -> pair.first,
+                        pair -> pair.second,
+                        (oldValue, newValue) -> oldValue,
+                        LinkedHashMap::new
+                ));
     }
 
-    private static List<Pair<String, DynamicColor>> generatePaletteColors(
+    private static Map<String, DynamicColor> generatePaletteColors(
             List<Pair<String, Function<DynamicScheme, TonalPalette>>> paletteMap) {
 
         return paletteMap.stream()
@@ -162,6 +165,11 @@ public class DynamicColors {
                         return new Pair<>(tokenName, token);
                     });
                 })
-                .collect(Collectors.toList());
+                .collect(Collectors.toMap(
+                        pair -> pair.first,
+                        pair -> pair.second,
+                        (oldValue, newValue) -> oldValue,
+                        LinkedHashMap::new
+                ));
     }
 }
