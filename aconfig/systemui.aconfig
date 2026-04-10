@@ -37,6 +37,16 @@ flag {
 }
 
 flag {
+    name: "brightness_system_ui_dialog"
+    namespace: "systemui"
+    description: "Enables the new Brightness Dialog as a SystemUiDialog"
+    bug: "490475922"
+    metadata {
+         purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
     name: "cue_bar_ace_migration"
     namespace: "launcher_search"
     description: "Cue Bar receives data from new service provider and is rendered in Taskbar."
