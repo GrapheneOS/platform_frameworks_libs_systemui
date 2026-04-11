@@ -24,28 +24,28 @@ import java.util.UUID
 
 /** Creates a [HintInvalidationHint] using an idiomatic Kotlin DSL. */
 inline fun hintInvalidationHint(
-    invalidatedHint: ContextHint,
-    block: HintInvalidationHintKt.Dsl.() -> Unit = {},
+  invalidatedHint: ContextHint,
+  block: HintInvalidationHintKt.Dsl.() -> Unit = {},
 ): HintInvalidationHint =
-    HintInvalidationHintKt.Dsl(HintInvalidationHint.Builder(invalidatedHint)).apply(block).build()
+  HintInvalidationHintKt.Dsl(HintInvalidationHint.Builder(invalidatedHint)).apply(block).build()
 
 /** Creates a [HintInvalidationHint] using an idiomatic Kotlin DSL. */
 inline fun hintInvalidationHint(
-    invalidatedHintId: UUID,
-    block: HintInvalidationHintKt.Dsl.() -> Unit = {},
+  invalidatedHintId: UUID,
+  block: HintInvalidationHintKt.Dsl.() -> Unit = {},
 ): HintInvalidationHint =
-    HintInvalidationHintKt.Dsl(HintInvalidationHint.Builder(invalidatedHintId)).apply(block).build()
+  HintInvalidationHintKt.Dsl(HintInvalidationHint.Builder(invalidatedHintId)).apply(block).build()
 
 object HintInvalidationHintKt {
 
-    @DslMarker annotation class HintInvalidationHintDslMarker
+  @DslMarker annotation class HintInvalidationHintDslMarker
 
-    @HintInvalidationHintDslMarker
-    class Dsl(@PublishedApi internal val builder: HintInvalidationHint.Builder) {
+  @HintInvalidationHintDslMarker
+  class Dsl(@PublishedApi internal val builder: HintInvalidationHint.Builder) {
 
-        /** Allows adding tokens using the `+=` operator. */
-        val tokens = DslCollection<Token> { builder.addToken(it) }
+    /** Allows adding tokens using the `+=` operator. */
+    val tokens = DslCollection<Token> { builder.addToken(it) }
 
-        @PublishedApi internal fun build(): HintInvalidationHint = builder.build()
-    }
+    @PublishedApi internal fun build(): HintInvalidationHint = builder.build()
+  }
 }

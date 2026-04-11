@@ -17,25 +17,25 @@ package com.android.personalcontext.ace.client.clientsdk.utils
 
 /** Like [androidx.compose.ui.geometry.Rect], but allows for nullable values. */
 data class NullableRect(
-    val left: Float? = null,
-    val top: Float? = null,
-    val right: Float? = null,
-    val bottom: Float? = null,
+  val left: Float? = null,
+  val top: Float? = null,
+  val right: Float? = null,
+  val bottom: Float? = null,
 ) {
 
-    companion object {
-        /** A rectangle with left, top, right, and bottom edges all at zero. */
-        val Empty: NullableRect = NullableRect()
-    }
+  companion object {
+    /** A rectangle with left, top, right, and bottom edges all at zero. */
+    val Empty: NullableRect = NullableRect()
+  }
 }
 
 /** Returns whether any of the values in the [NullableRect] match the given [predicate]. */
 fun NullableRect.any(predicate: (Float) -> Boolean): Boolean {
-    if (left != null && predicate(left)) return true
-    if (top != null && predicate(top)) return true
-    if (right != null && predicate(right)) return true
-    if (bottom != null && predicate(bottom)) return true
-    return false
+  if (left != null && predicate(left)) return true
+  if (top != null && predicate(top)) return true
+  if (right != null && predicate(right)) return true
+  if (bottom != null && predicate(bottom)) return true
+  return false
 }
 
 /**
@@ -56,10 +56,10 @@ fun NullableRect.any(predicate: (Float) -> Boolean): Boolean {
  *   missing.
  */
 fun NullableRect.insetBy(insets: NullableRect): NullableRect {
-    return NullableRect(
-        left = if (left != null && insets.left != null) left + insets.left else null,
-        top = if (top != null && insets.top != null) top + insets.top else null,
-        right = if (right != null && insets.right != null) right - insets.right else null,
-        bottom = if (bottom != null && insets.bottom != null) bottom - insets.bottom else null,
-    )
+  return NullableRect(
+    left = if (left != null && insets.left != null) left + insets.left else null,
+    top = if (top != null && insets.top != null) top + insets.top else null,
+    right = if (right != null && insets.right != null) right - insets.right else null,
+    bottom = if (bottom != null && insets.bottom != null) bottom - insets.bottom else null,
+  )
 }

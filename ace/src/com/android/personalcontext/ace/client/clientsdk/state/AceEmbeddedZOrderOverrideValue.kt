@@ -21,18 +21,18 @@ package com.android.personalcontext.ace.client.clientsdk.state
  */
 sealed interface AceEmbeddedZOrderOverrideValue {
 
-    /** Do not override the resolved z-order from the [AceEmbeddedOverlapBehavior]. */
-    data object None : AceEmbeddedZOrderOverrideValue
+  /** Do not override the resolved z-order from the [AceEmbeddedOverlapBehavior]. */
+  data object None : AceEmbeddedZOrderOverrideValue
 
-    /**
-     * Forces the z-order to be [OnTop], disabling any behaviors defined in
-     * [AceEmbeddedOverlapBehavior].
-     */
-    data object ForceOnTop : AceEmbeddedZOrderOverrideValue
+  /**
+   * Forces the z-order to be [OnTop], disabling any behaviors defined in
+   * [AceEmbeddedOverlapBehavior].
+   */
+  data object ForceOnTop : AceEmbeddedZOrderOverrideValue
 
-    /**
-     * Forces the z-order to be [Behind], but continues to trigger any behaviors defined in
-     * [AceEmbeddedOverlapBehavior].
-     */
-    data object ForceBehind : AceEmbeddedZOrderOverrideValue
+  /**
+   * Forces the z-order to be [Behind], but continues to trigger any behaviors defined in
+   * [AceEmbeddedOverlapBehavior].
+   */
+  data object ForceBehind : AceEmbeddedZOrderOverrideValue
 }

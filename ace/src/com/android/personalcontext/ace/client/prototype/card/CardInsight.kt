@@ -21,36 +21,36 @@ import com.android.personalcontext.ace.client.prototype.PrototypeInsightCollecti
 import com.android.personalcontext.ace.client.prototype.PrototypeInsightId.CardInsightId
 
 data class CardInsight(
-    val title: ContextInsight?,
-    val header: ContextInsight?,
-    val body: ContextInsight,
-    val footer: ContextInsight?,
-    val actions: ContextInsight?,
-    /**
-     * Explicit identifier required when origin hints alone cannot determine the intended card type
-     * output.
-     */
-    val cardType: String? = null,
+  val title: ContextInsight?,
+  val header: ContextInsight?,
+  val body: ContextInsight,
+  val footer: ContextInsight?,
+  val actions: ContextInsight?,
+  /**
+   * Explicit identifier required when origin hints alone cannot determine the intended card type
+   * output.
+   */
+  val cardType: String? = null,
 ) : PrototypeInsightCollection(CardInsightId, this) {
 
-    override fun exportDataToBundle(bundle: Bundle) {
-        bundle.putString(KEY_CARD_TYPE, cardType)
-    }
+  override fun exportDataToBundle(bundle: Bundle) {
+    bundle.putString(KEY_CARD_TYPE, cardType)
+  }
 
-    override fun exportInsightsToList(): List<ContextInsight?> =
-        listOf(title, header, body, footer, actions)
+  override fun exportInsightsToList(): List<ContextInsight?> =
+    listOf(title, header, body, footer, actions)
 
-    companion object : PrototypeInsightCollectionCreator() {
-        private const val KEY_CARD_TYPE = "cardType"
+  companion object : PrototypeInsightCollectionCreator() {
+    private const val KEY_CARD_TYPE = "cardType"
 
-        override fun create(bundle: Bundle, insights: List<ContextInsight?>) =
-            CardInsight(
-                title = insights[0],
-                header = insights[1],
-                body = insights[2]!!,
-                footer = insights[3],
-                actions = insights[4],
-                cardType = bundle.getString(KEY_CARD_TYPE),
-            )
-    }
+    override fun create(bundle: Bundle, insights: List<ContextInsight?>) =
+      CardInsight(
+        title = insights[0],
+        header = insights[1],
+        body = insights[2]!!,
+        footer = insights[3],
+        actions = insights[4],
+        cardType = bundle.getString(KEY_CARD_TYPE),
+      )
+  }
 }

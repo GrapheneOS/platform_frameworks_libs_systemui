@@ -51,24 +51,24 @@ import kotlinx.coroutines.launch
  * [androidx.compose.animation.animateContentSize].
  */
 fun Modifier.animateEmbeddedContentSize(
-    overlapState: AceEmbeddedOverlapState,
-    animationSpec: FiniteAnimationSpec<IntSize> =
-        spring(
-            stiffness = Spring.StiffnessMediumLow,
-            visibilityThreshold = IntSize.VisibilityThreshold,
-        ),
-    alignment: Alignment = Alignment.TopStart,
+  overlapState: AceEmbeddedOverlapState,
+  animationSpec: FiniteAnimationSpec<IntSize> =
+    spring(
+      stiffness = Spring.StiffnessMediumLow,
+      visibilityThreshold = IntSize.VisibilityThreshold,
+    ),
+  alignment: Alignment = Alignment.TopStart,
 ): Modifier =
-    animateContentSizeWithCallbacks(
-        animationSpec = animationSpec,
-        alignment = alignment,
-        startedListener = { _, _ ->
-            overlapState.setZOrderOverride(ANIMATE_EMBEDDED_CONTENT_SIZE_KEY) { ForceBehind }
-        },
-        finishedListener = { _, _ ->
-            overlapState.setZOrderOverride(ANIMATE_EMBEDDED_CONTENT_SIZE_KEY) { None }
-        },
-    )
+  animateContentSizeWithCallbacks(
+    animationSpec = animationSpec,
+    alignment = alignment,
+    startedListener = { _, _ ->
+      overlapState.setZOrderOverride(ANIMATE_EMBEDDED_CONTENT_SIZE_KEY) { ForceBehind }
+    },
+    finishedListener = { _, _ ->
+      overlapState.setZOrderOverride(ANIMATE_EMBEDDED_CONTENT_SIZE_KEY) { None }
+    },
+  )
 
 private const val ANIMATE_EMBEDDED_CONTENT_SIZE_KEY = "animateEmbeddedContentSizeKey"
 
@@ -112,194 +112,189 @@ private const val ANIMATE_EMBEDDED_CONTENT_SIZE_KEY = "animateEmbeddedContentSiz
  *   completed.
  */
 private fun Modifier.animateContentSizeWithCallbacks(
-    animationSpec: FiniteAnimationSpec<IntSize> =
-        spring(
-            stiffness = Spring.StiffnessMediumLow,
-            visibilityThreshold = IntSize.VisibilityThreshold,
-        ),
-    alignment: Alignment = Alignment.TopStart,
-    startedListener: ((initialValue: IntSize, targetValue: IntSize) -> Unit)? = null,
-    updateListener: (SizeAnimatable.() -> Unit)? = null,
-    finishedListener: ((initialValue: IntSize, targetValue: IntSize) -> Unit)? = null,
+  animationSpec: FiniteAnimationSpec<IntSize> =
+    spring(
+      stiffness = Spring.StiffnessMediumLow,
+      visibilityThreshold = IntSize.VisibilityThreshold,
+    ),
+  alignment: Alignment = Alignment.TopStart,
+  startedListener: ((initialValue: IntSize, targetValue: IntSize) -> Unit)? = null,
+  updateListener: (SizeAnimatable.() -> Unit)? = null,
+  finishedListener: ((initialValue: IntSize, targetValue: IntSize) -> Unit)? = null,
 ): Modifier =
-    this.clipToBounds() then
-        SizeAnimationModifierElement(
-            animationSpec,
-            alignment,
-            startedListener,
-            updateListener,
-            finishedListener,
-        )
+  this.clipToBounds() then
+    SizeAnimationModifierElement(
+      animationSpec,
+      alignment,
+      startedListener,
+      updateListener,
+      finishedListener,
+    )
 
 private data class SizeAnimationModifierElement(
-    val animationSpec: FiniteAnimationSpec<IntSize>,
-    val alignment: Alignment,
-    val startedListener: ((initialValue: IntSize, targetValue: IntSize) -> Unit)?,
-    val updateListener: (SizeAnimatable.() -> Unit)?,
-    val finishedListener: ((initialValue: IntSize, targetValue: IntSize) -> Unit)?,
+  val animationSpec: FiniteAnimationSpec<IntSize>,
+  val alignment: Alignment,
+  val startedListener: ((initialValue: IntSize, targetValue: IntSize) -> Unit)?,
+  val updateListener: (SizeAnimatable.() -> Unit)?,
+  val finishedListener: ((initialValue: IntSize, targetValue: IntSize) -> Unit)?,
 ) : ModifierNodeElement<SizeAnimationModifierNode>() {
-    override fun create(): SizeAnimationModifierNode =
-        SizeAnimationModifierNode(
-            animationSpec,
-            alignment,
-            startedListener,
-            updateListener,
-            finishedListener,
-        )
+  override fun create(): SizeAnimationModifierNode =
+    SizeAnimationModifierNode(
+      animationSpec,
+      alignment,
+      startedListener,
+      updateListener,
+      finishedListener,
+    )
 
-    override fun update(node: SizeAnimationModifierNode) {
-        node.animationSpec = animationSpec
-        node.startedListener = startedListener
-        node.updateListener = updateListener
-        node.finishedListener = finishedListener
-        node.alignment = alignment
-    }
+  override fun update(node: SizeAnimationModifierNode) {
+    node.animationSpec = animationSpec
+    node.startedListener = startedListener
+    node.updateListener = updateListener
+    node.finishedListener = finishedListener
+    node.alignment = alignment
+  }
 
-    override fun InspectorInfo.inspectableProperties() {
-        name = "animateContentSize"
-        properties["animationSpec"] = animationSpec
-        properties["alignment"] = alignment
-        properties["startedListener"] = startedListener
-        properties["updateListener"] = updateListener
-        properties["finishedListener"] = finishedListener
-    }
+  override fun InspectorInfo.inspectableProperties() {
+    name = "animateContentSize"
+    properties["animationSpec"] = animationSpec
+    properties["alignment"] = alignment
+    properties["startedListener"] = startedListener
+    properties["updateListener"] = updateListener
+    properties["finishedListener"] = finishedListener
+  }
 }
 
 internal val InvalidSize = IntSize(Int.MIN_VALUE, Int.MIN_VALUE)
 internal val IntSize.isValid: Boolean
-    get() = this != InvalidSize
+  get() = this != InvalidSize
 
 /**
  * This class creates a [LayoutModifier] that measures children, and responds to children's size
  * change by animating to that size. The size reported to parents will be the animated size.
  */
 private class SizeAnimationModifierNode(
-    var animationSpec: AnimationSpec<IntSize>,
-    var alignment: Alignment = Alignment.TopStart,
-    var startedListener: ((startSize: IntSize, endSize: IntSize) -> Unit)? = null,
-    var updateListener: (SizeAnimatable.() -> Unit)? = null,
-    var finishedListener: ((startSize: IntSize, endSize: IntSize) -> Unit)? = null,
+  var animationSpec: AnimationSpec<IntSize>,
+  var alignment: Alignment = Alignment.TopStart,
+  var startedListener: ((startSize: IntSize, endSize: IntSize) -> Unit)? = null,
+  var updateListener: (SizeAnimatable.() -> Unit)? = null,
+  var finishedListener: ((startSize: IntSize, endSize: IntSize) -> Unit)? = null,
 ) : LayoutModifierNodeWithPassThroughIntrinsics() {
-    private var lookaheadSize: IntSize = InvalidSize
-    private var lookaheadConstraints: Constraints = Constraints()
-        set(value) {
-            field = value
-            lookaheadConstraintsAvailable = true
+  private var lookaheadSize: IntSize = InvalidSize
+  private var lookaheadConstraints: Constraints = Constraints()
+    set(value) {
+      field = value
+      lookaheadConstraintsAvailable = true
+    }
+
+  private var lookaheadConstraintsAvailable: Boolean = false
+
+  private fun targetConstraints(default: Constraints) =
+    if (lookaheadConstraintsAvailable) {
+      lookaheadConstraints
+    } else {
+      default
+    }
+
+  data class AnimData(val anim: Animatable<IntSize, AnimationVector2D>, var startSize: IntSize)
+
+  var animData: AnimData? by mutableStateOf(null)
+
+  override fun onReset() {
+    super.onReset()
+    // Reset is an indication that the node may be re-used, in such case, animData becomes stale
+    animData = null
+  }
+
+  override fun onAttach() {
+    super.onAttach()
+    // When re-attached, we may be attached to a tree without lookahead scope.
+    lookaheadSize = InvalidSize
+    lookaheadConstraintsAvailable = false
+  }
+
+  override fun MeasureScope.measure(
+    measurable: Measurable,
+    constraints: Constraints,
+  ): MeasureResult {
+    val placeable =
+      if (isLookingAhead) {
+        lookaheadConstraints = constraints
+        measurable.measure(constraints)
+      } else {
+        // Measure with lookahead constraints when available, to avoid unnecessary relayout
+        // in child during the lookahead animation.
+        measurable.measure(targetConstraints(constraints))
+      }
+    val measuredSize = IntSize(placeable.width, placeable.height)
+    val (width, height) =
+      if (isLookingAhead) {
+        lookaheadSize = measuredSize
+        measuredSize
+      } else {
+        animateTo(if (lookaheadSize.isValid) lookaheadSize else measuredSize).let {
+          // Constrain the measure result to incoming constraints, so that parent doesn't
+          // force center this layout.
+          constraints.constrain(it)
         }
+      }
+    return layout(width, height) {
+      val offset =
+        alignment.align(
+          size = measuredSize,
+          space = IntSize(width, height),
+          layoutDirection = this@measure.layoutDirection,
+        )
+      placeable.place(offset)
+    }
+  }
 
-    private var lookaheadConstraintsAvailable: Boolean = false
+  fun animateTo(targetSize: IntSize): IntSize {
+    val data =
+      animData?.apply {
+        // TODO(b/322878517): Figure out a way to seamlessly continue the animation after
+        //  re-attach. Note that in some cases restarting the animation is the correct
+        // behavior.
+        val wasInterrupted = (targetSize != anim.value && !anim.isRunning)
 
-    private fun targetConstraints(default: Constraints) =
-        if (lookaheadConstraintsAvailable) {
-            lookaheadConstraints
-        } else {
-            default
+        if (targetSize != anim.targetValue || wasInterrupted) {
+          startSize = anim.value
+          coroutineScope.launch {
+            startedListener?.invoke(startSize, targetSize)
+            val result = anim.animateTo(targetSize, animationSpec, block = updateListener)
+            if (result.endReason == AnimationEndReason.Finished) {
+              finishedListener?.invoke(startSize, result.endState.value)
+            }
+          }
         }
+      } ?: AnimData(Animatable(targetSize, IntSize.VectorConverter, IntSize(1, 1)), targetSize)
 
-    data class AnimData(val anim: Animatable<IntSize, AnimationVector2D>, var startSize: IntSize)
-
-    var animData: AnimData? by mutableStateOf(null)
-
-    override fun onReset() {
-        super.onReset()
-        // Reset is an indication that the node may be re-used, in such case, animData becomes stale
-        animData = null
-    }
-
-    override fun onAttach() {
-        super.onAttach()
-        // When re-attached, we may be attached to a tree without lookahead scope.
-        lookaheadSize = InvalidSize
-        lookaheadConstraintsAvailable = false
-    }
-
-    override fun MeasureScope.measure(
-        measurable: Measurable,
-        constraints: Constraints,
-    ): MeasureResult {
-        val placeable =
-            if (isLookingAhead) {
-                lookaheadConstraints = constraints
-                measurable.measure(constraints)
-            } else {
-                // Measure with lookahead constraints when available, to avoid unnecessary relayout
-                // in child during the lookahead animation.
-                measurable.measure(targetConstraints(constraints))
-            }
-        val measuredSize = IntSize(placeable.width, placeable.height)
-        val (width, height) =
-            if (isLookingAhead) {
-                lookaheadSize = measuredSize
-                measuredSize
-            } else {
-                animateTo(if (lookaheadSize.isValid) lookaheadSize else measuredSize).let {
-                    // Constrain the measure result to incoming constraints, so that parent doesn't
-                    // force center this layout.
-                    constraints.constrain(it)
-                }
-            }
-        return layout(width, height) {
-            val offset =
-                alignment.align(
-                    size = measuredSize,
-                    space = IntSize(width, height),
-                    layoutDirection = this@measure.layoutDirection,
-                )
-            placeable.place(offset)
-        }
-    }
-
-    fun animateTo(targetSize: IntSize): IntSize {
-        val data =
-            animData?.apply {
-                // TODO(b/322878517): Figure out a way to seamlessly continue the animation after
-                //  re-attach. Note that in some cases restarting the animation is the correct
-                // behavior.
-                val wasInterrupted = (targetSize != anim.value && !anim.isRunning)
-
-                if (targetSize != anim.targetValue || wasInterrupted) {
-                    startSize = anim.value
-                    coroutineScope.launch {
-                        startedListener?.invoke(startSize, targetSize)
-                        val result =
-                            anim.animateTo(targetSize, animationSpec, block = updateListener)
-                        if (result.endReason == AnimationEndReason.Finished) {
-                            finishedListener?.invoke(startSize, result.endState.value)
-                        }
-                    }
-                }
-            }
-                ?: AnimData(
-                    Animatable(targetSize, IntSize.VectorConverter, IntSize(1, 1)),
-                    targetSize,
-                )
-
-        animData = data
-        return data.anim.value
-    }
+    animData = data
+    return data.anim.value
+  }
 }
 
 private abstract class LayoutModifierNodeWithPassThroughIntrinsics :
-    LayoutModifierNode, Modifier.Node() {
-    override fun IntrinsicMeasureScope.minIntrinsicWidth(
-        measurable: IntrinsicMeasurable,
-        height: Int,
-    ) = measurable.minIntrinsicWidth(height)
+  LayoutModifierNode, Modifier.Node() {
+  override fun IntrinsicMeasureScope.minIntrinsicWidth(
+    measurable: IntrinsicMeasurable,
+    height: Int,
+  ) = measurable.minIntrinsicWidth(height)
 
-    override fun IntrinsicMeasureScope.minIntrinsicHeight(
-        measurable: IntrinsicMeasurable,
-        width: Int,
-    ) = measurable.minIntrinsicHeight(width)
+  override fun IntrinsicMeasureScope.minIntrinsicHeight(
+    measurable: IntrinsicMeasurable,
+    width: Int,
+  ) = measurable.minIntrinsicHeight(width)
 
-    override fun IntrinsicMeasureScope.maxIntrinsicWidth(
-        measurable: IntrinsicMeasurable,
-        height: Int,
-    ) = measurable.maxIntrinsicWidth(height)
+  override fun IntrinsicMeasureScope.maxIntrinsicWidth(
+    measurable: IntrinsicMeasurable,
+    height: Int,
+  ) = measurable.maxIntrinsicWidth(height)
 
-    override fun IntrinsicMeasureScope.maxIntrinsicHeight(
-        measurable: IntrinsicMeasurable,
-        width: Int,
-    ) = measurable.maxIntrinsicHeight(width)
+  override fun IntrinsicMeasureScope.maxIntrinsicHeight(
+    measurable: IntrinsicMeasurable,
+    width: Int,
+  ) = measurable.maxIntrinsicHeight(width)
 }
 
 // -----------------------------------------------------------------------------------------------

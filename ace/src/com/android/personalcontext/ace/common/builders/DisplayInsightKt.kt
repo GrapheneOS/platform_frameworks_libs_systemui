@@ -24,28 +24,28 @@ import android.service.personalcontext.insight.InsightDisplayDetails
 
 /** Creates a [DisplayInsight] using an idiomatic Kotlin DSL. */
 inline fun displayInsight(
-    displayDetails: InsightDisplayDetails,
-    originHints: Collection<PublishedContextHint>,
-    block: DisplayInsightKt.Dsl.() -> Unit = {},
+  displayDetails: InsightDisplayDetails,
+  originHints: Collection<PublishedContextHint>,
+  block: DisplayInsightKt.Dsl.() -> Unit = {},
 ): DisplayInsight =
-    DisplayInsightKt.Dsl(DisplayInsight.Builder(displayDetails))
-        .apply { this.originHints += originHints }
-        .apply(block)
-        .build()
+  DisplayInsightKt.Dsl(DisplayInsight.Builder(displayDetails))
+    .apply { this.originHints += originHints }
+    .apply(block)
+    .build()
 
 object DisplayInsightKt {
 
-    @DslMarker annotation class DisplayInsightDslMarker
+  @DslMarker annotation class DisplayInsightDslMarker
 
-    @DisplayInsightDslMarker
-    class Dsl(@PublishedApi internal val builder: DisplayInsight.Builder) {
+  @DisplayInsightDslMarker
+  class Dsl(@PublishedApi internal val builder: DisplayInsight.Builder) {
 
-        /** Allows adding originHints using the `+=` operator. */
-        val originHints = DslCollection<PublishedContextHint> { builder.addOriginHint(it) }
+    /** Allows adding originHints using the `+=` operator. */
+    val originHints = DslCollection<PublishedContextHint> { builder.addOriginHint(it) }
 
-        /** Allows adding tokens using the `+=` operator. */
-        val tokens = DslCollection<Token> { builder.addToken(it) }
+    /** Allows adding tokens using the `+=` operator. */
+    val tokens = DslCollection<Token> { builder.addToken(it) }
 
-        @PublishedApi internal fun build(): DisplayInsight = builder.build()
-    }
+    @PublishedApi internal fun build(): DisplayInsight = builder.build()
+  }
 }

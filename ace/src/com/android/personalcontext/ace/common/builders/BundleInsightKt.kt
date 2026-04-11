@@ -24,33 +24,33 @@ import android.service.personalcontext.insight.BundleInsight
 
 /** Creates a [BundleInsight] using an idiomatic Kotlin DSL. */
 inline fun bundleInsight(
-    originHints: Collection<PublishedContextHint>,
-    block: BundleInsightKt.Dsl.() -> Unit = {},
+  originHints: Collection<PublishedContextHint>,
+  block: BundleInsightKt.Dsl.() -> Unit = {},
 ): BundleInsight =
-    BundleInsightKt.Dsl(BundleInsight.Builder())
-        .apply { this.originHints += originHints }
-        .apply(block)
-        .build()
+  BundleInsightKt.Dsl(BundleInsight.Builder())
+    .apply { this.originHints += originHints }
+    .apply(block)
+    .build()
 
 object BundleInsightKt {
 
-    @DslMarker annotation class BundleInsightDslMarker
+  @DslMarker annotation class BundleInsightDslMarker
 
-    @BundleInsightDslMarker
-    class Dsl(@PublishedApi internal val builder: BundleInsight.Builder) {
+  @BundleInsightDslMarker
+  class Dsl(@PublishedApi internal val builder: BundleInsight.Builder) {
 
-        /** Sets the data bundle for the insight. */
-        var dataBundle: Bundle by DslProperty { builder.setDataBundle(it) }
+    /** Sets the data bundle for the insight. */
+    var dataBundle: Bundle by DslProperty { builder.setDataBundle(it) }
 
-        /** Sets the insight type name. */
-        var insightTypeName: String? by DslProperty { builder.setInsightTypeName(it) }
+    /** Sets the insight type name. */
+    var insightTypeName: String? by DslProperty { builder.setInsightTypeName(it) }
 
-        /** Allows adding originHints using the `+=` operator. */
-        val originHints = DslCollection<PublishedContextHint> { builder.addOriginHint(it) }
+    /** Allows adding originHints using the `+=` operator. */
+    val originHints = DslCollection<PublishedContextHint> { builder.addOriginHint(it) }
 
-        /** Allows adding tokens using the `+=` operator. */
-        val tokens = DslCollection<Token> { builder.addToken(it) }
+    /** Allows adding tokens using the `+=` operator. */
+    val tokens = DslCollection<Token> { builder.addToken(it) }
 
-        @PublishedApi internal fun build(): BundleInsight = builder.build()
-    }
+    @PublishedApi internal fun build(): BundleInsight = builder.build()
+  }
 }

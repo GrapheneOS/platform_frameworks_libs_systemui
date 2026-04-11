@@ -39,59 +39,59 @@ import kotlinx.coroutines.CoroutineScope
  */
 class VisualizerSession(val view: View) {
 
-    private val lifecycle: ViewLifecycle = ViewLifecycle().apply { attachToView(view) }
+  private val lifecycle: ViewLifecycle = ViewLifecycle().apply { attachToView(view) }
 
-    /**
-     * A CoroutineScope whose lifecycle is tied to this session. When this session is destroyed,
-     * this scope will be cancelled.
-     */
-    val sessionScope: CoroutineScope = lifecycle.lifecycleScope
+  /**
+   * A CoroutineScope whose lifecycle is tied to this session. When this session is destroyed, this
+   * scope will be cancelled.
+   */
+  val sessionScope: CoroutineScope = lifecycle.lifecycleScope
 
-    fun destroy() {
-        lifecycle.destroy()
-    }
+  fun destroy() {
+    lifecycle.destroy()
+  }
 }
 
 /** A class used to manage the compose lifecycle for a ComposeView. */
 private class ViewLifecycle : LifecycleOwner, SavedStateRegistryOwner, ViewModelStoreOwner {
 
-    private val savedStateRegistryController = SavedStateRegistryController.create(this)
-    private val savedInstanceState: Bundle = Bundle()
-    private val lifecycleRegistry = LifecycleRegistry(this)
+  private val savedStateRegistryController = SavedStateRegistryController.create(this)
+  private val savedInstanceState: Bundle = Bundle()
+  private val lifecycleRegistry = LifecycleRegistry(this)
 
-    override val lifecycle: Lifecycle = lifecycleRegistry
-    override val viewModelStore: ViewModelStore = ViewModelStore()
-    override val savedStateRegistry: SavedStateRegistry =
-        savedStateRegistryController.savedStateRegistry
+  override val lifecycle: Lifecycle = lifecycleRegistry
+  override val viewModelStore: ViewModelStore = ViewModelStore()
+  override val savedStateRegistry: SavedStateRegistry =
+    savedStateRegistryController.savedStateRegistry
 
-    /** Attach compose lifecycle to the given ComposeView. */
-    fun attachToView(view: View) {
-        if (lifecycleRegistry.currentState == Lifecycle.State.INITIALIZED) {
-            savedStateRegistryController.performRestore(savedInstanceState)
-        }
-
-        lifecycleRegistry.currentState = Lifecycle.State.STARTED
-
-        view.rootView.setViewTreeLifecycleOwner(this)
-        view.rootView.setViewTreeSavedStateRegistryOwner(this)
-        view.rootView.setViewTreeViewModelStoreOwner(this)
-
-        lifecycleRegistry.currentState = Lifecycle.State.RESUMED
+  /** Attach compose lifecycle to the given ComposeView. */
+  fun attachToView(view: View) {
+    if (lifecycleRegistry.currentState == Lifecycle.State.INITIALIZED) {
+      savedStateRegistryController.performRestore(savedInstanceState)
     }
 
-    /** Destroy the compose lifecycle for a previously attached ComposeView. */
-    fun destroy() {
-        if (lifecycleRegistry.currentState == Lifecycle.State.DESTROYED) {
-            Log.e(TAG, "ViewLifecycle already destroyed!")
-            return
-        }
+    lifecycleRegistry.currentState = Lifecycle.State.STARTED
 
-        lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
-        savedStateRegistryController.performSave(savedInstanceState)
-        viewModelStore.clear()
+    view.rootView.setViewTreeLifecycleOwner(this)
+    view.rootView.setViewTreeSavedStateRegistryOwner(this)
+    view.rootView.setViewTreeViewModelStoreOwner(this)
+
+    lifecycleRegistry.currentState = Lifecycle.State.RESUMED
+  }
+
+  /** Destroy the compose lifecycle for a previously attached ComposeView. */
+  fun destroy() {
+    if (lifecycleRegistry.currentState == Lifecycle.State.DESTROYED) {
+      Log.e(TAG, "ViewLifecycle already destroyed!")
+      return
     }
 
-    private companion object {
-        const val TAG = "ViewLifecycle"
-    }
+    lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
+    savedStateRegistryController.performSave(savedInstanceState)
+    viewModelStore.clear()
+  }
+
+  private companion object {
+    const val TAG = "ViewLifecycle"
+  }
 }

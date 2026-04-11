@@ -22,18 +22,18 @@ import com.android.personalcontext.ace.client.prototype.PrototypeHintId
 
 /** Hint for carrying entity type in Notification Suggestion Response. */
 class EntityTypeHint(val entityType: String) :
-    PrototypeHint(PrototypeHintId.EntityTypeHintId, EntityTypeHint) {
+  PrototypeHint(PrototypeHintId.EntityTypeHintId, EntityTypeHint) {
 
-    override fun exportDataToBundle(bundle: Bundle) {
-        bundle.putString(ENTITY_TYPE_KEY, entityType)
+  override fun exportDataToBundle(bundle: Bundle) {
+    bundle.putString(ENTITY_TYPE_KEY, entityType)
+  }
+
+  companion object : Creator {
+    private const val ENTITY_TYPE_KEY = "entity_type"
+
+    override fun create(bundle: Bundle): EntityTypeHint {
+      val entityType = bundle.getString(ENTITY_TYPE_KEY) ?: ""
+      return EntityTypeHint(entityType)
     }
-
-    companion object : Creator {
-        private const val ENTITY_TYPE_KEY = "entity_type"
-
-        override fun create(bundle: Bundle): EntityTypeHint {
-            val entityType = bundle.getString(ENTITY_TYPE_KEY) ?: ""
-            return EntityTypeHint(entityType)
-        }
-    }
+  }
 }

@@ -20,24 +20,22 @@ import kotlin.reflect.KProperty
 /** A reusable helper class to support write-only properties in DSL builders. */
 class DslProperty<T>(private val set: (T) -> Any) {
 
-    operator fun getValue(thisRef: Any?, property: KProperty<*>): T =
-        throw UnsupportedOperationException(
-            "Getter is not supported for property '${property.name}'"
-        )
+  operator fun getValue(thisRef: Any?, property: KProperty<*>): T =
+    throw UnsupportedOperationException("Getter is not supported for property '${property.name}'")
 
-    operator fun setValue(thisRef: Any?, property: KProperty<*>, value: T) {
-        set(value)
-    }
+  operator fun setValue(thisRef: Any?, property: KProperty<*>, value: T) {
+    set(value)
+  }
 }
 
 /** A reusable helper class to support `+=` syntax for adding items in DSL builders. */
 class DslCollection<T>(private val add: (T) -> Any) {
 
-    operator fun plusAssign(item: T) {
-        add(item)
-    }
+  operator fun plusAssign(item: T) {
+    add(item)
+  }
 
-    operator fun plusAssign(items: Collection<T>) {
-        items.forEach { add(it) }
-    }
+  operator fun plusAssign(items: Collection<T>) {
+    items.forEach { add(it) }
+  }
 }

@@ -22,9 +22,9 @@ import com.android.personalcontext.ace.client.prototype.PrototypeHintId.VisualMe
 /** A hint saving metadata for an insight allowing visualizers to customize rendering. */
 class VisualMetadataHint : PrototypeHint(VisualMetadataHintId, this) {
 
-    override fun exportDataToBundle(bundle: Bundle) {}
+  override fun exportDataToBundle(bundle: Bundle) {}
 
-    companion object : Creator {
-        override fun create(bundle: Bundle): PrototypeHint = VisualMetadataHint()
-    }
+  companion object : Creator {
+    override fun create(bundle: Bundle): PrototypeHint = VisualMetadataHint()
+  }
 }

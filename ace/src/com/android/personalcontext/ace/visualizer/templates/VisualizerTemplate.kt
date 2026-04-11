@@ -26,18 +26,17 @@ import com.android.personalcontext.ace.visualizer.compat.InsightEventReporter
 /** Responsible for constructing the remote template UI for a particular template type. */
 interface VisualizerTemplate {
 
-    /**
-     * Returns the Composable UI content this template would render for the given
-     * [publishedInsight].
-     *
-     * Special cases:
-     * * Returns `null` if the inputs do not target this template.
-     * * Throws an exception if the inputs are invalid.
-     *
-     * Implementations have access to ACE platform APIs via [LocalInsightSurfaceClientInfo],
-     * [LocalRenderToken], [LocalPublishedContextInsight], [LocalInsightEventReporter].
-     */
-    fun handleInsight(publishedInsight: IPublishedContextInsight): (@Composable () -> Unit)?
+  /**
+   * Returns the Composable UI content this template would render for the given [publishedInsight].
+   *
+   * Special cases:
+   * * Returns `null` if the inputs do not target this template.
+   * * Throws an exception if the inputs are invalid.
+   *
+   * Implementations have access to ACE platform APIs via [LocalInsightSurfaceClientInfo],
+   * [LocalRenderToken], [LocalPublishedContextInsight], [LocalInsightEventReporter].
+   */
+  fun handleInsight(publishedInsight: IPublishedContextInsight): (@Composable () -> Unit)?
 }
 
 /**
@@ -45,13 +44,13 @@ interface VisualizerTemplate {
  * by the template.
  */
 val LocalInsightSurfaceClientInfo: ProvidableCompositionLocal<IInsightSurfaceClientInfo> =
-    compositionLocalOf {
-        error("No InsightSurfaceClientInfo provided")
-    }
+  compositionLocalOf {
+    error("No InsightSurfaceClientInfo provided")
+  }
 
 /** Provides a [android.service.personalcontext.RenderToken] that can be used by the template. */
 val LocalRenderToken: ProvidableCompositionLocal<IRenderToken> = compositionLocalOf {
-    error("No RenderToken provided")
+  error("No RenderToken provided")
 }
 
 /**
@@ -59,12 +58,12 @@ val LocalRenderToken: ProvidableCompositionLocal<IRenderToken> = compositionLoca
  * the template.
  */
 val LocalPublishedContextInsight: ProvidableCompositionLocal<IPublishedContextInsight> =
-    compositionLocalOf {
-        error("No PublishedContextInsight provided")
-    }
+  compositionLocalOf {
+    error("No PublishedContextInsight provided")
+  }
 
 /** Provides a [InsightEventReporter] that can be used by the template. */
 val LocalInsightEventReporter: ProvidableCompositionLocal<InsightEventReporter> =
-    compositionLocalOf {
-        error("No InsightEventReporter provided")
-    }
+  compositionLocalOf {
+    error("No InsightEventReporter provided")
+  }

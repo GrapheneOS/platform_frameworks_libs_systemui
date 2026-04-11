@@ -17,5 +17,5 @@ package com.android.personalcontext.ace.client.prototype.clientsignal
 
 /** The type of client signal. */
 enum class ClientSignalType {
-    CONTAINS_PII
+  CONTAINS_PII
 }

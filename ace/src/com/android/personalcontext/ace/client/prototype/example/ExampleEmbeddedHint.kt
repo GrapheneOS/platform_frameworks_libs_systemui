@@ -21,15 +21,15 @@ import com.android.personalcontext.ace.client.prototype.PrototypeHintId.ExampleE
 
 /** A hint for the example embedded use case. */
 data class ExampleEmbeddedHint(val totalSpanCapacity: Int) :
-    PrototypeHint(ExampleEmbeddedHintId, this) {
+  PrototypeHint(ExampleEmbeddedHintId, this) {
 
-    override fun exportDataToBundle(bundle: Bundle) {
-        bundle.putInt("totalSpanCapacity", totalSpanCapacity)
-    }
+  override fun exportDataToBundle(bundle: Bundle) {
+    bundle.putInt("totalSpanCapacity", totalSpanCapacity)
+  }
 
-    companion object : Creator {
+  companion object : Creator {
 
-        override fun create(bundle: Bundle): PrototypeHint =
-            ExampleEmbeddedHint(totalSpanCapacity = bundle.getInt("totalSpanCapacity"))
-    }
+    override fun create(bundle: Bundle): PrototypeHint =
+      ExampleEmbeddedHint(totalSpanCapacity = bundle.getInt("totalSpanCapacity"))
+  }
 }

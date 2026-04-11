@@ -33,18 +33,18 @@ import kotlin.time.Duration.Companion.seconds
  */
 @Composable
 fun rememberSessionState(
-    timeout: Duration = 30.seconds,
-    invalidatePreviousHintOnUpdate: Boolean = false,
+  timeout: Duration = 30.seconds,
+  invalidatePreviousHintOnUpdate: Boolean = false,
 ): AceEmbeddedSessionState {
-    val scope = rememberCoroutineScope()
+  val scope = rememberCoroutineScope()
 
-    return remember {
-        val provider =
-            AceEmbeddedProviderImpl(
-                backgroundScope = scope,
-                timeout = timeout,
-                invalidatePreviousHintOnUpdate = invalidatePreviousHintOnUpdate,
-            )
-        AceEmbeddedSessionStateImpl(coroutineScope = scope, provider = provider)
-    }
+  return remember {
+    val provider =
+      AceEmbeddedProviderImpl(
+        backgroundScope = scope,
+        timeout = timeout,
+        invalidatePreviousHintOnUpdate = invalidatePreviousHintOnUpdate,
+      )
+    AceEmbeddedSessionStateImpl(coroutineScope = scope, provider = provider)
+  }
 }

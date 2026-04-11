@@ -23,78 +23,78 @@ import com.android.personalcontext.ace.common.wrappers.IPublishedContextInsight
 
 object FlatIndexUtils {
 
-    /**
-     * Finds the flat index of the specified [insight] within the hierarchy of this
-     * [android.service.personalcontext.insight.PublishedContextInsight] using a pre-order
-     * (depth-first) traversal.
-     *
-     * The traversal starts with the root
-     * [android.service.personalcontext.insight.PublishedContextInsight.insight] at index `0`. If an
-     * insight in the hierarchy is an [InsightCollection], its nested insights are visited from
-     * first to last before continuing to the next sibling.
-     *
-     * @param insight The target [ContextInsight] to search for within the hierarchy.
-     * @return The zero-based index of the [insight] if it is found, or [default] if the [insight]
-     *   is not present in the tree.
-     */
-    fun IPublishedContextInsight.flatIndexOf(
-        insight: ContextInsight,
-        default: () -> Int = { -1 },
-    ): Int {
-        val stack = mutableListOf(this.insight)
-        var index = 0
+  /**
+   * Finds the flat index of the specified [insight] within the hierarchy of this
+   * [android.service.personalcontext.insight.PublishedContextInsight] using a pre-order
+   * (depth-first) traversal.
+   *
+   * The traversal starts with the root
+   * [android.service.personalcontext.insight.PublishedContextInsight.insight] at index `0`. If an
+   * insight in the hierarchy is an [InsightCollection], its nested insights are visited from first
+   * to last before continuing to the next sibling.
+   *
+   * @param insight The target [ContextInsight] to search for within the hierarchy.
+   * @return The zero-based index of the [insight] if it is found, or [default] if the [insight] is
+   *   not present in the tree.
+   */
+  fun IPublishedContextInsight.flatIndexOf(
+    insight: ContextInsight,
+    default: () -> Int = { -1 },
+  ): Int {
+    val stack = mutableListOf(this.insight)
+    var index = 0
 
-        while (stack.isNotEmpty()) {
-            val current = stack.removeAt(stack.lastIndex)
+    while (stack.isNotEmpty()) {
+      val current = stack.removeAt(stack.lastIndex)
 
-            if (current == insight) {
-                return index
-            }
-            index++
+      if (current == insight) {
+        return index
+      }
+      index++
 
-            if (current is InsightCollection) {
-                stack.addAll(current.insights.reversed())
-            }
-        }
-
-        return default()
+      if (current is InsightCollection) {
+        stack.addAll(current.insights.reversed())
+      }
     }
 
-    /**
-     * Retrieves the [ContextInsight] at the specified [flatIndex] within the hierarchy of this
-     * [android.service.personalcontext.insight.PublishedContextInsight] using a pre-order
-     * (depth-first) traversal.
-     *
-     * The traversal starts with the root
-     * [android.service.personalcontext.insight.PublishedContextInsight.insight] at index `0`. If an
-     * insight in the hierarchy is an [InsightCollection], its nested insights are visited from
-     * first to last before continuing to the next sibling.
-     *
-     * @param flatIndex The zero-based index of the [ContextInsight] to retrieve.
-     * @return The [ContextInsight] at the given index, or [default] if the index is out of bounds.
-     */
-    fun IPublishedContextInsight.getInsightAt(
-        flatIndex: Int,
-        default: () -> ContextInsight = { this.insight },
-    ): ContextInsight {
-        if (flatIndex < 0) return default()
+    return default()
+  }
 
-        val stack = mutableListOf(this.insight)
-        var currentIndex = 0
+  /**
+   * Retrieves the [ContextInsight] at the specified [flatIndex] within the hierarchy of this
+   * [android.service.personalcontext.insight.PublishedContextInsight] using a pre-order
+   * (depth-first) traversal.
+   *
+   * The traversal starts with the root
+   * [android.service.personalcontext.insight.PublishedContextInsight.insight] at index `0`. If an
+   * insight in the hierarchy is an [InsightCollection], its nested insights are visited from first
+   * to last before continuing to the next sibling.
+   *
+   * @param flatIndex The zero-based index of the [ContextInsight] to retrieve.
+   * @return The [ContextInsight] at the given index, or [default] if the index is out of bounds.
+   */
+  fun IPublishedContextInsight.getInsightAt(
+    flatIndex: Int,
+    default: () -> ContextInsight = { this.insight },
+  ): ContextInsight {
+    if (flatIndex < 0) return default()
 
-        while (stack.isNotEmpty()) {
-            val current = stack.removeAt(stack.lastIndex)
+    val stack = mutableListOf(this.insight)
+    var currentIndex = 0
 
-            if (currentIndex == flatIndex) {
-                return current
-            }
-            currentIndex++
+    while (stack.isNotEmpty()) {
+      val current = stack.removeAt(stack.lastIndex)
 
-            if (current is InsightCollection) {
-                stack.addAll(current.insights.reversed())
-            }
-        }
+      if (currentIndex == flatIndex) {
+        return current
+      }
+      currentIndex++
 
-        return default()
+      if (current is InsightCollection) {
+        stack.addAll(current.insights.reversed())
+      }
     }
+
+    return default()
+  }
 }

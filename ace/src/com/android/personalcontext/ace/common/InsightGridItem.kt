@@ -27,41 +27,41 @@ import android.service.personalcontext.insight.ContextInsight
  */
 data class InsightGridItem(val insight: ContextInsight, val span: Span) {
 
-    enum class Span(val value: Int) {
-        /** A small span, the smallest possible unit. */
-        SMALL(2),
+  enum class Span(val value: Int) {
+    /** A small span, the smallest possible unit. */
+    SMALL(2),
 
-        /** A half span, typically taking up half of the row. */
-        HALF(3),
+    /** A half span, typically taking up half of the row. */
+    HALF(3),
 
-        /** A medium span. */
-        MEDIUM(4),
+    /** A medium span. */
+    MEDIUM(4),
 
-        /** A large span, typically taking up the entire row */
-        LARGE(6);
+    /** A large span, typically taking up the entire row */
+    LARGE(6);
 
-        operator fun plus(other: Int): Int = this.value + other
+    operator fun plus(other: Int): Int = this.value + other
 
-        operator fun times(other: Int): Int = this.value * other
+    operator fun times(other: Int): Int = this.value * other
 
-        operator fun div(other: Int): Int = this.value / other
+    operator fun div(other: Int): Int = this.value / other
 
-        operator fun minus(other: Int): Int = this.value - other
+    operator fun minus(other: Int): Int = this.value - other
 
-        val floatValue = value.toFloat()
+    val floatValue = value.toFloat()
 
-        companion object {
+    companion object {
 
-            /** Converts from an [Int] to a [Span]. Used during deserialization only. */
-            fun deserializeFromInt(value: Int): Span? = entries.find { it.value == value }
+      /** Converts from an [Int] to a [Span]. Used during deserialization only. */
+      fun deserializeFromInt(value: Int): Span? = entries.find { it.value == value }
 
-            operator fun Int.plus(other: Span): Int = this + other.value
+      operator fun Int.plus(other: Span): Int = this + other.value
 
-            operator fun Int.times(other: Span): Int = this * other.value
+      operator fun Int.times(other: Span): Int = this * other.value
 
-            operator fun Int.div(other: Span): Int = this / other.value
+      operator fun Int.div(other: Span): Int = this / other.value
 
-            operator fun Int.minus(other: Span): Int = this - other.value
-        }
+      operator fun Int.minus(other: Span): Int = this - other.value
     }
+  }
 }

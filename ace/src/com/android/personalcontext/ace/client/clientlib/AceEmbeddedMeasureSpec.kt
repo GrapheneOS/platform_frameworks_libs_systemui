@@ -24,20 +24,20 @@ import android.view.View.MeasureSpec
 @JvmInline
 value class AceEmbeddedMeasureSpec internal constructor(@PublishedApi internal val value: Int) {
 
-    @PublishedApi
-    internal constructor(
-        size: Int,
-        mode: MeasureSpecMode,
-    ) : this(MeasureSpec.makeMeasureSpec(size, mode.value))
+  @PublishedApi
+  internal constructor(
+    size: Int,
+    mode: MeasureSpecMode,
+  ) : this(MeasureSpec.makeMeasureSpec(size, mode.value))
 
-    override fun toString(): String = "MeasureSpec(value=${MeasureSpec.toString(value)})"
+  override fun toString(): String = "MeasureSpec(value=${MeasureSpec.toString(value)})"
 }
 
 @PublishedApi
 internal enum class MeasureSpecMode(internal val value: Int) {
-    EXACTLY(MeasureSpec.EXACTLY),
-    AT_MOST(MeasureSpec.AT_MOST),
-    UNSPECIFIED(MeasureSpec.UNSPECIFIED),
+  EXACTLY(MeasureSpec.EXACTLY),
+  AT_MOST(MeasureSpec.AT_MOST),
+  UNSPECIFIED(MeasureSpec.UNSPECIFIED),
 }
 
 /**
@@ -45,18 +45,18 @@ internal enum class MeasureSpecMode(internal val value: Int) {
  * [MeasureSpec.EXACTLY] constraint.
  */
 inline val Int.exactly: AceEmbeddedMeasureSpec
-    get() = AceEmbeddedMeasureSpec(this, MeasureSpecMode.EXACTLY)
+  get() = AceEmbeddedMeasureSpec(this, MeasureSpecMode.EXACTLY)
 
 /**
  * Creates a [AceEmbeddedMeasureSpec] using an [Int] in pixels that represents an
  * [MeasureSpec.AT_MOST] constraint.
  */
 inline val Int.atMost: AceEmbeddedMeasureSpec
-    get() = AceEmbeddedMeasureSpec(this, MeasureSpecMode.AT_MOST)
+  get() = AceEmbeddedMeasureSpec(this, MeasureSpecMode.AT_MOST)
 
 /** Creates a [AceEmbeddedMeasureSpec] that represents an [MeasureSpec.UNSPECIFIED] constraint. */
 inline val Int.unspecified: AceEmbeddedMeasureSpec
-    get() = AceEmbeddedMeasureSpec(this, MeasureSpecMode.UNSPECIFIED)
+  get() = AceEmbeddedMeasureSpec(this, MeasureSpecMode.UNSPECIFIED)
 
 /** Creates a [AceEmbeddedMeasureSpec] that wraps an existing [MeasureSpec] value. */
 fun Int.wrapMeasureSpec(): AceEmbeddedMeasureSpec = AceEmbeddedMeasureSpec(this)

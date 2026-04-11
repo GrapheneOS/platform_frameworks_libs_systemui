@@ -28,16 +28,16 @@ import com.android.personalcontext.ace.client.clientsdk.ui.AceEmbeddedOverlapSta
 
 /** Draws a debug border outside the bounds of the composable, showing z-order and overlap. */
 fun Modifier.debugBorder(width: Dp, overlapState: AceEmbeddedOverlapState): Modifier = drawBehind {
-    val overlapState = overlapState as AceEmbeddedOverlapStateImpl
+  val overlapState = overlapState as AceEmbeddedOverlapStateImpl
 
-    val strokeWidth = width.toPx()
-    val topLeft = Offset(-strokeWidth, -strokeWidth)
-    val borderSize = Size(size.width + 2 * strokeWidth, size.height + 2 * strokeWidth)
+  val strokeWidth = width.toPx()
+  val topLeft = Offset(-strokeWidth, -strokeWidth)
+  val borderSize = Size(size.width + 2 * strokeWidth, size.height + 2 * strokeWidth)
 
-    drawRect(
-        color = if (overlapState.zOrder == OnTop) Color.Green else Color.Red,
-        topLeft = topLeft,
-        size = borderSize,
-        style = Stroke(width = strokeWidth),
-    )
+  drawRect(
+    color = if (overlapState.zOrder == OnTop) Color.Green else Color.Red,
+    topLeft = topLeft,
+    size = borderSize,
+    style = Stroke(width = strokeWidth),
+  )
 }

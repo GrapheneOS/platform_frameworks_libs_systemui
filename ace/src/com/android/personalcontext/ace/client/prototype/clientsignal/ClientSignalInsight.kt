@@ -27,25 +27,25 @@ import com.android.personalcontext.ace.client.prototype.PrototypeInsightId.Clien
  * @property data The data of the client signal.
  */
 data class ClientSignalInsight(
-    val type: ClientSignalType,
-    val data: Boolean,
-    override val originHints: Set<PublishedContextHint> = emptySet(),
+  val type: ClientSignalType,
+  val data: Boolean,
+  override val originHints: Set<PublishedContextHint> = emptySet(),
 ) : PrototypeContextInsight(ClientSignalInsightId, this) {
 
-    override fun exportDataToBundle(bundle: Bundle) {
-        bundle.putInt(TYPE_KEY, type.ordinal)
-        bundle.putBoolean(DATA_KEY, data)
-    }
+  override fun exportDataToBundle(bundle: Bundle) {
+    bundle.putInt(TYPE_KEY, type.ordinal)
+    bundle.putBoolean(DATA_KEY, data)
+  }
 
-    companion object : PrototypeContextInsightCreator() {
-        const val TYPE_KEY = "TYPE_KEY"
-        const val DATA_KEY = "DATA_KEY"
+  companion object : PrototypeContextInsightCreator() {
+    const val TYPE_KEY = "TYPE_KEY"
+    const val DATA_KEY = "DATA_KEY"
 
-        override fun create(bundle: Bundle, originHints: Set<PublishedContextHint>) =
-            ClientSignalInsight(
-                type = ClientSignalType.entries[bundle.getInt(TYPE_KEY)],
-                data = bundle.getBoolean(DATA_KEY),
-                originHints = originHints,
-            )
-    }
+    override fun create(bundle: Bundle, originHints: Set<PublishedContextHint>) =
+      ClientSignalInsight(
+        type = ClientSignalType.entries[bundle.getInt(TYPE_KEY)],
+        data = bundle.getBoolean(DATA_KEY),
+        originHints = originHints,
+      )
+  }
 }

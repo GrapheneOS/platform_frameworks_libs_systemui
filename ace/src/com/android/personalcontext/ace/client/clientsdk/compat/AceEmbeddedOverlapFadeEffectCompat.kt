@@ -42,80 +42,80 @@ import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedUiVisib
  * on overlap state transition.
  */
 internal class AceEmbeddedOverlapFadeEffectCompat(override val view: AceEmbeddedSurfaceViewCompat) :
-    AceEmbeddedSurfaceViewCompat.Effect,
-    DynamicAnimation.OnAnimationEndListener,
-    DynamicAnimation.OnAnimationUpdateListener {
+  AceEmbeddedSurfaceViewCompat.Effect,
+  DynamicAnimation.OnAnimationEndListener,
+  DynamicAnimation.OnAnimationUpdateListener {
 
-    /**
-     * The resolved z-order of the [AceEmbeddedSurfaceViewCompat] after overlap detection and taking
-     * into account any animations.
-     */
-    internal var overlapZOrderOnTop: Boolean by
-        DistinctObservableDelegates.observable(true) { view.zOrderUpdateEffectCompat() }
+  /**
+   * The resolved z-order of the [AceEmbeddedSurfaceViewCompat] after overlap detection and taking
+   * into account any animations.
+   */
+  internal var overlapZOrderOnTop: Boolean by
+    DistinctObservableDelegates.observable(true) { view.zOrderUpdateEffectCompat() }
 
-    internal val animatedAlpha = FloatValueHolder(1f)
-    private val animation =
-        SpringAnimation(animatedAlpha)
-            .setMinValue(0f)
-            .setMaxValue(1f)
-            .setMinimumVisibleChange(DynamicAnimation.MIN_VISIBLE_CHANGE_ALPHA)
-            .setSpring(SpringForce().setStiffness(SpringForce.STIFFNESS_LOW))
-            .addUpdateListener(this)
-            .addEndListener(this)
+  internal val animatedAlpha = FloatValueHolder(1f)
+  private val animation =
+    SpringAnimation(animatedAlpha)
+      .setMinValue(0f)
+      .setMaxValue(1f)
+      .setMinimumVisibleChange(DynamicAnimation.MIN_VISIBLE_CHANGE_ALPHA)
+      .setSpring(SpringForce().setStiffness(SpringForce.STIFFNESS_LOW))
+      .addUpdateListener(this)
+      .addEndListener(this)
 
-    /**
-     * Invoke [AceEmbeddedOverlapFadeEffectCompat] when the
-     * [AceEmbeddedOverlapDetectionEffectCompat.isOverlapping] state changes, or when external
-     * properties change that may impact the fading or z-order behavior on overlap state transition.
-     */
-    operator fun invoke() {
-        view.doOnAttach {
-            val isOverlapping = view.overlapDetectionEffectCompat.isOverlapping
-            val shouldHide = view.sessionVisibility.shouldHide(isOverlapping)
-            val shouldSetBehind = view.sessionVisibility.shouldSetBehind(isOverlapping)
+  /**
+   * Invoke [AceEmbeddedOverlapFadeEffectCompat] when the
+   * [AceEmbeddedOverlapDetectionEffectCompat.isOverlapping] state changes, or when external
+   * properties change that may impact the fading or z-order behavior on overlap state transition.
+   */
+  operator fun invoke() {
+    view.doOnAttach {
+      val isOverlapping = view.overlapDetectionEffectCompat.isOverlapping
+      val shouldHide = view.sessionVisibility.shouldHide(isOverlapping)
+      val shouldSetBehind = view.sessionVisibility.shouldSetBehind(isOverlapping)
 
-            val targetAlpha = if (shouldHide) 1f else 0f
+      val targetAlpha = if (shouldHide) 1f else 0f
 
-            if (shouldSetBehind) {
-                overlapZOrderOnTop = false
-                Log.d(TAG, "OverlapFadeEffect Z-order: Behind")
-            }
+      if (shouldSetBehind) {
+        overlapZOrderOnTop = false
+        Log.d(TAG, "OverlapFadeEffect Z-order: Behind")
+      }
 
-            animation.animateToFinalPosition(targetAlpha)
-        }
+      animation.animateToFinalPosition(targetAlpha)
+    }
+  }
+
+  override fun onAnimationUpdate(animation: DynamicAnimation<*>?, value: Float, velocity: Float) {
+    Log.d(TAG, "OverlapFadeEffect update: ${animatedAlpha.value}")
+    view.invalidate()
+  }
+
+  override fun onAnimationEnd(
+    animation: DynamicAnimation<*>?,
+    canceled: Boolean,
+    value: Float,
+    velocity: Float,
+  ) {
+    val isOverlapping = view.overlapDetectionEffectCompat.isOverlapping
+    val shouldHide = view.sessionVisibility.shouldHide(isOverlapping)
+    val shouldSetBehind = view.sessionVisibility.shouldSetBehind(isOverlapping)
+
+    val targetAlpha = if (shouldHide) 1f else 0f
+
+    if (!shouldSetBehind && value == targetAlpha) {
+      overlapZOrderOnTop = true
+      Log.d(TAG, "OverlapFadeEffect Z-order: OnTop")
+    }
+  }
+
+  private fun AceEmbeddedUiVisibility.shouldHide(isOverlapping: Boolean): Boolean =
+    when {
+      this !is Shown -> true
+      this is Shown.Updating && view.shouldHideOnUpdating -> true
+      view.overlapBehavior is WithFade && isOverlapping -> true
+      else -> false
     }
 
-    override fun onAnimationUpdate(animation: DynamicAnimation<*>?, value: Float, velocity: Float) {
-        Log.d(TAG, "OverlapFadeEffect update: ${animatedAlpha.value}")
-        view.invalidate()
-    }
-
-    override fun onAnimationEnd(
-        animation: DynamicAnimation<*>?,
-        canceled: Boolean,
-        value: Float,
-        velocity: Float,
-    ) {
-        val isOverlapping = view.overlapDetectionEffectCompat.isOverlapping
-        val shouldHide = view.sessionVisibility.shouldHide(isOverlapping)
-        val shouldSetBehind = view.sessionVisibility.shouldSetBehind(isOverlapping)
-
-        val targetAlpha = if (shouldHide) 1f else 0f
-
-        if (!shouldSetBehind && value == targetAlpha) {
-            overlapZOrderOnTop = true
-            Log.d(TAG, "OverlapFadeEffect Z-order: OnTop")
-        }
-    }
-
-    private fun AceEmbeddedUiVisibility.shouldHide(isOverlapping: Boolean): Boolean =
-        when {
-            this !is Shown -> true
-            this is Shown.Updating && view.shouldHideOnUpdating -> true
-            view.overlapBehavior is WithFade && isOverlapping -> true
-            else -> false
-        }
-
-    private fun AceEmbeddedUiVisibility.shouldSetBehind(isOverlapping: Boolean) =
-        shouldHide(isOverlapping) || isOverlapping
+  private fun AceEmbeddedUiVisibility.shouldSetBehind(isOverlapping: Boolean) =
+    shouldHide(isOverlapping) || isOverlapping
 }

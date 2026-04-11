@@ -23,8 +23,12 @@ import com.android.personalcontext.ace.client.prototype.PrototypeHintId.AACardHi
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.ClientSignalHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.ContactHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.CrossDeviceIntentHintId
+import com.android.personalcontext.ace.client.prototype.PrototypeHintId.DialerClickEventHintId
+import com.android.personalcontext.ace.client.prototype.PrototypeHintId.DoNotRepublishHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.EntityTypeHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.ExampleEmbeddedHintId
+import com.android.personalcontext.ace.client.prototype.PrototypeHintId.LookupHintId
+import com.android.personalcontext.ace.client.prototype.PrototypeHintId.RenderTokenHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.RichCardHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.RichCardLiveDataHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.VisualMetadataHintId
@@ -35,61 +39,74 @@ import com.android.personalcontext.ace.client.prototype.contact.ContactHint
 import com.android.personalcontext.ace.client.prototype.crossdevice.CrossDeviceIntentHint
 import com.android.personalcontext.ace.client.prototype.entitytype.EntityTypeHint
 import com.android.personalcontext.ace.client.prototype.example.ExampleEmbeddedHint
+import com.android.personalcontext.ace.client.prototype.lookup.LookupHint
 import com.android.personalcontext.ace.client.prototype.metadata.VisualMetadataHint
+import com.android.personalcontext.ace.client.prototype.rendertoken.RenderTokenHint
+import com.android.personalcontext.ace.client.prototype.republish.DoNotRepublishHint
 import com.android.personalcontext.ace.client.prototype.richcard.RichCardHint
 import com.android.personalcontext.ace.client.prototype.richcard.RichCardLiveDataHint
 import com.android.personalcontext.ace.client.prototype.weather.WeatherHint
+import com.android.personalcontext.ace.common.builders.HintFilterKt
+import com.android.personalcontext.ace.common.builders.HintFilterKt.HintFilterDslMarker
 import com.android.personalcontext.ace.common.builders.bundleHint
 
 private const val PROTOTYPE_HINT_ID_KEY = "prototype_hint_id_key"
 
 object PrototypeHintUtils {
 
-    /** Converts the [PrototypeHint] into a [ContextHint]. */
-    fun <T : PrototypeHint> T.toContextHint(): ContextHint {
-        val prototype = this
+  /** Converts the [PrototypeHint] into a [ContextHint]. */
+  fun <T : PrototypeHint> T.toContextHint(): ContextHint {
+    val prototype = this
 
-        return bundleHint { this.hintTypeName = prototype.id.typeName }
-            .apply {
-                prototype.exportDataToBundle(dataBundle)
-                dataBundle.putInt(PROTOTYPE_HINT_ID_KEY, prototype.id.uid)
-            }
-    }
+    return bundleHint { this.hintTypeName = prototype.id.typeName }
+      .apply {
+        prototype.exportDataToBundle(dataBundle)
+        dataBundle.putInt(PROTOTYPE_HINT_ID_KEY, prototype.id.uid)
+      }
+  }
 
-    /** Converts a [ContextHint] back into a [PrototypeHint], if possible. */
-    fun ContextHint.toPrototypeHint(): PrototypeHint? {
-        if (this !is BundleHint) return null
+  /** Converts a [ContextHint] back into a [PrototypeHint], if possible. */
+  fun ContextHint.toPrototypeHint(): PrototypeHint? {
+    if (this !is BundleHint) return null
 
-        val uid = dataBundle.getInt(PROTOTYPE_HINT_ID_KEY)
-        val id = PrototypeHintId.entries.find { it.uid == uid } ?: return null
+    val uid = dataBundle.getInt(PROTOTYPE_HINT_ID_KEY)
+    val id = PrototypeHintId.entries.find { it.uid == uid } ?: return null
 
-        val creator =
-            when (id) {
-                ExampleEmbeddedHintId -> ExampleEmbeddedHint
-                WeatherHintId -> WeatherHint
-                AACardHintId -> AACardHint
-                CrossDeviceIntentHintId -> CrossDeviceIntentHint
-                RichCardHintId -> RichCardHint
-                RichCardLiveDataHintId -> RichCardLiveDataHint
-                ContactHintId -> ContactHint
-                EntityTypeHintId -> EntityTypeHint
-                ClientSignalHintId -> ClientSignalHint
-                VisualMetadataHintId -> VisualMetadataHint
-            }
+    val creator =
+      when (id) {
+        ExampleEmbeddedHintId -> ExampleEmbeddedHint
+        WeatherHintId -> WeatherHint
+        AACardHintId -> AACardHint
+        @Suppress("DEPRECATION_ERROR") DialerClickEventHintId -> null
+        CrossDeviceIntentHintId -> CrossDeviceIntentHint
+        RichCardHintId -> RichCardHint
+        RichCardLiveDataHintId -> RichCardLiveDataHint
+        ContactHintId -> ContactHint
+        EntityTypeHintId -> EntityTypeHint
+        ClientSignalHintId -> ClientSignalHint
+        VisualMetadataHintId -> VisualMetadataHint
+        RenderTokenHintId -> RenderTokenHint
+        DoNotRepublishHintId -> DoNotRepublishHint
+        LookupHintId -> LookupHint
+      }
 
-        return creator.create(dataBundle)
-    }
+    return creator?.create(dataBundle)
+  }
 
-    /** Converts a [ContextHint] back into a [PrototypeHint] as [T], if possible. */
-    @JvmSynthetic
-    @JvmName("toTypedPrototypeHint")
-    inline fun <reified T : PrototypeHint> ContextHint.toPrototypeHint(): T? {
-        return toPrototypeHint() as? T
-    }
+  /** Converts a [ContextHint] back into a [PrototypeHint] as [T], if possible. */
+  @JvmSynthetic
+  @JvmName("toTypedPrototypeHint")
+  inline fun <reified T : PrototypeHint> ContextHint.toPrototypeHint(): T? {
+    return toPrototypeHint() as? T
+  }
 
-    /** Returns whether a [ContextHint] is a [PrototypeHint] of type [T]. */
-    @JvmSynthetic
-    inline fun <reified T : PrototypeHint> ContextHint.isPrototypeHint(): Boolean {
-        return toPrototypeHint() is T
-    }
+  /** Returns whether a [ContextHint] is a [PrototypeHint] of type [T]. */
+  @JvmSynthetic
+  inline fun <reified T : PrototypeHint> ContextHint.isPrototypeHint(): Boolean {
+    return toPrototypeHint() is T
+  }
+
+  /** Adds a filter that matches a specific [PrototypeHint] using its [PrototypeHintId]. */
+  @HintFilterDslMarker
+  fun HintFilterKt.FilterScope.prototypeHint(id: PrototypeHintId) = bundleHint(id.typeName)
 }

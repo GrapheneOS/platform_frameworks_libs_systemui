@@ -15,7 +15,7 @@
  */
 @file:Suppress("FlaggedApi", "NewApi")
 
-package com.android.personalcontext.ace.visualizer.templates.call
+package com.android.personalcontext.ace.visualizer.templates.call.data
 
 import android.app.RemoteAction
 import android.graphics.drawable.Icon
@@ -34,10 +34,10 @@ import com.android.personalcontext.ace.common.InsightGridItem
  * @property aiDisclaimer The AI disclaimer.
  */
 data class CallVisualizerWidget(
-    val detailedCards: List<CallVisualizerDetailedCard>,
-    val generalCards: List<List<CallVisualizerGeneralCard>>,
-    val ctaDisplayMoreResults: CtaDisplayMoreResults?,
-    val aiDisclaimer: DisplayInsight?,
+  val detailedCards: List<CallVisualizerDetailedCard>,
+  val generalCards: List<List<CallVisualizerGeneralCard>>,
+  val ctaDisplayMoreResults: CtaDisplayMoreResults?,
+  val aiDisclaimer: DisplayInsight?,
 )
 
 /**
@@ -53,14 +53,14 @@ data class CallVisualizerWidget(
  *   Created by and used by the frontend only. Not to be used for any other purposes.
  */
 data class CallVisualizerGeneralCard(
-    val title: String,
-    val date: String,
-    val detailedText: String? = null,
-    val detailedTextIcon: Icon? = null,
-    val dataSource: RemoteAction? = null,
-    val cardExpandButtonAccessibilityContentDescription: String,
-    val listUuid: String,
-    val originalInsight: ContextInsight,
+  val title: String,
+  val date: String,
+  val detailedText: String? = null,
+  val detailedTextIcon: Icon? = null,
+  val dataSource: RemoteAction? = null,
+  val cardExpandButtonAccessibilityContentDescription: String,
+  val listUuid: String,
+  val originalInsight: ContextInsight,
 )
 
 /**
@@ -75,12 +75,12 @@ data class CallVisualizerGeneralCard(
  *   Created by and used by the frontend only. Not to be used for any other purposes.
  */
 data class CallVisualizerDetailedCard(
-    val title: DisplayInsight,
-    val items: List<InsightGridItem>,
-    val feedback: DisplayInsight? = null,
-    val deeplink: ActionableInsight? = null,
-    val originalInsight: ContextInsight,
-    val listUuid: String,
+  val title: DisplayInsight,
+  val items: List<InsightGridItem>,
+  val feedback: DisplayInsight? = null,
+  val deeplink: ActionableInsight? = null,
+  val originalInsight: ContextInsight,
+  val listUuid: String,
 )
 
 /**
@@ -103,15 +103,15 @@ data class CallVisualizerDetailedCard(
  *   state.
  */
 data class CallVisualizerGenericContentDescriptions(
-    val goodFeedbackContentDescription: String,
-    val badFeedbackContentDescription: String,
-    val feedbackSubmittedStateDescription: String,
-    val feedbackNotSubmittedStateDescription: String,
-    val cardSentimentLabel: String,
-    val cardExpandedAccessibilityStateDescription: String,
-    val cardCollapsedAccessibilityStateDescription: String,
-    val cardCollapsedAccessibilityClickLabel: String,
-    val cardExpandedAccessibilityClickLabel: String,
+  val goodFeedbackContentDescription: String,
+  val badFeedbackContentDescription: String,
+  val feedbackSubmittedStateDescription: String,
+  val feedbackNotSubmittedStateDescription: String,
+  val cardSentimentLabel: String,
+  val cardExpandedAccessibilityStateDescription: String,
+  val cardCollapsedAccessibilityStateDescription: String,
+  val cardCollapsedAccessibilityClickLabel: String,
+  val cardExpandedAccessibilityClickLabel: String,
 )
 
 /**
@@ -123,8 +123,8 @@ data class CallVisualizerGenericContentDescriptions(
  * @property insight The insight of the CTA.
  */
 data class CtaDisplayMoreResults(
-    val title: String,
-    val contentDescription: String?,
-    val icon: Icon?,
-    val originalInsight: ContextInsight,
+  val title: String,
+  val contentDescription: String?,
+  val icon: Icon?,
+  val originalInsight: ContextInsight,
 )

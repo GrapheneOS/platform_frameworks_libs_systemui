@@ -24,10 +24,7 @@ import android.service.personalcontext.insight.ContextInsight
 import android.service.personalcontext.insight.DisplayInsight
 import android.service.personalcontext.insight.InsightCollection
 import android.util.Log
-import com.android.personalcontext.ace.client.prototype.PrototypeInsightUtils.toPrototypeInsight
-import com.android.personalcontext.ace.client.prototype.clientaction.ClientActionInsight
-import com.android.personalcontext.ace.client.prototype.clientaction.SharePhotoParams
-import com.android.personalcontext.ace.client.prototype.clientaction.ShowCardsParams
+import com.android.personalcontext.ace.visualizer.compat.ClientActionInsightCompat
 import com.android.personalcontext.ace.visualizer.templates.message.ClientActionChip.Companion.toClientActionChip
 import com.android.personalcontext.ace.visualizer.templates.message.RemoteActionChip.Companion.toRemoteActionChip
 import com.android.personalcontext.ace.visualizer.templates.message.SuggestionChip.Companion.toSuggestionChip
@@ -39,145 +36,128 @@ import com.android.personalcontext.ace.visualizer.templates.message.SuggestionCh
  *   non-empty.
  */
 data class MessageTemplateData(val messageChipList: List<MessageChip>) {
-    companion object {
-        private const val TAG = "MessageTemplateData"
+  companion object {
+    private const val TAG = "MessageTemplateData"
 
-        fun ContextInsight.toMessageTemplateData(): MessageTemplateData {
-            Log.d(TAG, "[MessagesEmbedded] toMessageTemplateData")
+    fun ContextInsight.toMessageTemplateData(
+      clientActionInsightCompat: ClientActionInsightCompat
+    ): MessageTemplateData {
+      Log.d(TAG, "[MessagesEmbedded] toMessageTemplateData")
 
-            if (this !is InsightCollection) {
-                error(
-                    "[MessagesEmbedded] Expected a top-level InsightCollection, actual: ${this.javaClass.simpleName}"
-                )
-            }
+      if (this !is InsightCollection) {
+        error(
+          "[MessagesEmbedded] Expected a top-level InsightCollection, actual: ${this.javaClass.simpleName}"
+        )
+      }
 
-            val messageChipList =
-                insights.mapNotNull { insight ->
-                    when (insight) {
-                        is DisplayInsight -> {
-                            Log.d(TAG, "[MessagesEmbedded] Find display insight")
-                            insight.toSuggestionChip()
-                        }
-                        is ActionableInsight -> {
-                            Log.d(TAG, "[MessagesEmbedded] Find actionable insight")
-                            insight.toRemoteActionChip()
-                        }
-                        else -> {
-                            val clientActionInsight =
-                                insight.toPrototypeInsight<ClientActionInsight>()
-                            if (clientActionInsight != null) {
-                                Log.d(TAG, "[MessagesEmbedded] Find client action insight")
-                                clientActionInsight.toClientActionChip(insight)
-                            } else {
-                                Log.w(
-                                    TAG,
-                                    "[MessagesEmbedded] Find unexpected insight: ${insight.javaClass.simpleName}",
-                                )
-                                null
-                            }
-                        }
-                    }
-                }
-            if (messageChipList.isEmpty()) {
-                error("[MessagesEmbedded] messageChipList is empty")
-            }
-
-            return MessageTemplateData(messageChipList)
+      val messageChipList = insights.mapNotNull { insight ->
+        when (insight) {
+          is DisplayInsight -> {
+            Log.d(TAG, "[MessagesEmbedded] Find display insight")
+            insight.toSuggestionChip()
+          }
+          is ActionableInsight -> {
+            Log.d(TAG, "[MessagesEmbedded] Find actionable insight")
+            insight.toRemoteActionChip()
+          }
+          else -> {
+            insight.toClientActionChip(clientActionInsightCompat)
+          }
         }
+      }
+      if (messageChipList.isEmpty()) {
+        error("[MessagesEmbedded] messageChipList is empty")
+      }
+
+      return MessageTemplateData(messageChipList)
     }
+  }
 }
 
 /** A sealed interface for chips that can be displayed in the message template. */
 sealed interface MessageChip {
-    val title: String
-    val contentDescription: String
-    val icon: Icon?
-    val insight: ContextInsight
+  val title: String
+  val contentDescription: String
+  val icon: Icon?
+  val insight: ContextInsight
 }
 
 data class SuggestionChip(
-    override val title: String,
-    val subtitle: String,
-    override val contentDescription: String,
-    override val icon: Icon?,
-    override val insight: ContextInsight,
+  override val title: String,
+  val subtitle: String,
+  override val contentDescription: String,
+  override val icon: Icon?,
+  override val insight: ContextInsight,
 ) : MessageChip {
-    companion object {
-        private const val TAG = "SuggestionChip"
+  companion object {
+    private const val TAG = "SuggestionChip"
 
-        fun DisplayInsight.toSuggestionChip(): SuggestionChip {
-            Log.d(TAG, "[MessagesEmbedded] displayInsight title: ${details.title}")
-            return SuggestionChip(
-                title = details.title.toString(),
-                subtitle = details.subtitle.toString(),
-                contentDescription = details.contentDescription.toString(),
-                icon = details.icon,
-                insight = this,
-            )
-        }
+    fun DisplayInsight.toSuggestionChip(): SuggestionChip {
+      Log.d(TAG, "[MessagesEmbedded] displayInsight title: ${details.title}")
+      return SuggestionChip(
+        title = details.title.toString(),
+        subtitle = details.subtitle.toString(),
+        contentDescription = details.contentDescription.toString(),
+        icon = details.icon,
+        insight = this,
+      )
     }
+  }
 }
 
 data class RemoteActionChip(
-    override val title: String,
-    override val contentDescription: String,
-    override val icon: Icon,
-    override val insight: ContextInsight,
-    val remoteAction: RemoteAction,
+  override val title: String,
+  override val contentDescription: String,
+  override val icon: Icon,
+  override val insight: ContextInsight,
+  val remoteAction: RemoteAction,
 ) : MessageChip {
-    companion object {
-        private const val TAG = "RemoteActionChip"
+  companion object {
+    private const val TAG = "RemoteActionChip"
 
-        fun ActionableInsight.toRemoteActionChip(): RemoteActionChip? {
-            Log.d(
-                TAG,
-                "[MessagesEmbedded] actionDetails.remoteAction is null: ${actionDetails.remoteAction == null}",
-            )
-            return actionDetails.remoteAction?.let { remoteAction ->
-                Log.d(TAG, "[MessagesEmbedded] actionableInsight title: ${remoteAction.title}")
-                RemoteActionChip(
-                    title = displayDetails.title.toString(),
-                    contentDescription = displayDetails.contentDescription.toString(),
-                    icon = remoteAction.icon,
-                    insight = this,
-                    remoteAction = remoteAction,
-                )
-            }
-        }
+    fun ActionableInsight.toRemoteActionChip(): RemoteActionChip? {
+      Log.d(
+        TAG,
+        "[MessagesEmbedded] actionDetails.remoteAction is null: ${actionDetails.remoteAction == null}",
+      )
+      return actionDetails.remoteAction?.let { remoteAction ->
+        Log.d(TAG, "[MessagesEmbedded] actionableInsight title: ${remoteAction.title}")
+        RemoteActionChip(
+          title = displayDetails.title.toString(),
+          contentDescription = displayDetails.contentDescription.toString(),
+          icon = remoteAction.icon,
+          insight = this,
+          remoteAction = remoteAction,
+        )
+      }
     }
+  }
 }
 
 data class ClientActionChip(
-    override val title: String,
-    override val contentDescription: String,
-    override val icon: Icon?,
-    override val insight: ContextInsight,
+  override val title: String,
+  override val contentDescription: String,
+  override val icon: Icon?,
+  override val insight: ContextInsight,
 ) : MessageChip {
-    companion object {
-        private const val TAG = "ClientActionChip"
+  companion object {
+    private const val TAG = "ClientActionChip"
 
-        fun ClientActionInsight.toClientActionChip(insight: ContextInsight): ClientActionChip? {
-            when (val params = clientActionParams) {
-                is SharePhotoParams -> {
-                    Log.d(TAG, "[MessagesEmbedded] receive share photo client action")
-                }
-                is ShowCardsParams -> {
-                    Log.d(TAG, "[MessagesEmbedded] receive show cards client action")
-                }
-                else -> {
-                    Log.w(
-                        TAG,
-                        "[MessagesEmbedded] clientActionInsight contains unexpected params: ${params.javaClass.simpleName}",
-                    )
-                    return null
-                }
-            }
-            return ClientActionChip(
-                title = insightDisplayDetails.title.toString(),
-                contentDescription = insightDisplayDetails.contentDescription.toString(),
-                icon = insightDisplayDetails.icon,
-                insight = insight,
-            )
+    fun ContextInsight.toClientActionChip(
+      clientActionInsightCompat: ClientActionInsightCompat
+    ): MessageChip? =
+      clientActionInsightCompat.ifClientActionInsight(this) { clientActionInsight ->
+        val insightDisplayDetails = clientActionInsight.insightDisplayDetails
+        ClientActionChip(
+          title = insightDisplayDetails.title.toString(),
+          contentDescription = insightDisplayDetails.contentDescription.toString(),
+          icon = insightDisplayDetails.icon,
+          insight = this,
+        )
+      }
+        ?: run {
+          Log.i(TAG, "[MessagesEmbedded] insight is not a ClientActionInsight")
+          (this as? DisplayInsight)?.toSuggestionChip()
         }
-    }
+  }
 }

@@ -38,93 +38,93 @@ import com.android.personalcontext.ace.client.clientsdk.utils.windowBounds
  * Call [invoke] on this instance when external properties change that may impact the overlap state.
  */
 internal class AceEmbeddedOverlapDetectionEffectCompat(
-    override val view: AceEmbeddedSurfaceViewCompat
+  override val view: AceEmbeddedSurfaceViewCompat
 ) :
-    AceEmbeddedSurfaceViewCompat.Effect,
-    ViewTreeObserver.OnGlobalLayoutListener,
-    ViewTreeObserver.OnScrollChangedListener {
+  AceEmbeddedSurfaceViewCompat.Effect,
+  ViewTreeObserver.OnGlobalLayoutListener,
+  ViewTreeObserver.OnScrollChangedListener {
 
-    /**
-     * Whether the [AceEmbeddedSurfaceViewCompat] is currently overlapping with any overlap zones,
-     * based on the value of [overlapDistances].
-     */
-    internal var isOverlapping: Boolean by
-        DistinctObservableDelegates.observable(false) {
-            view.overlapFadeEffectCompat()
-            view.inputsUpdateEffectCompat()
-        }
-
-    private val windowBounds by lazy { view.context.windowBounds().toRectF() }
-    private val locationInWindow = IntArray(2)
-    private val childBounds = RectF()
-
-    /**
-     * Invoke [AceEmbeddedOverlapDetectionEffectCompat] when external properties change to
-     * recalculate the overlap state of the [AceEmbeddedSurfaceViewCompat].
-     */
-    operator fun invoke() {
-        view.doOnAttach {
-            val isShown = view.sessionState.uiStateFlow.value.visibility is Shown
-            if (isShown && view.overlapBehavior is AceEmbeddedOverlapBehavior.SetZOrderBehind) {
-                Log.d(
-                    TAG,
-                    String.format(
-                        "OverlapDetectionEffect windowBounds: %s, overlapInsets: %s",
-                        windowBounds,
-                        view.overlapInsets,
-                    ),
-                )
-
-                view.getLocationInWindow(locationInWindow)
-                childBounds.set(
-                    locationInWindow[0].toFloat(),
-                    locationInWindow[1].toFloat(),
-                    childBounds.left + view.width,
-                    childBounds.top + view.height,
-                )
-                val safeBounds = windowBounds.insetBy(view.overlapInsets)
-
-                isOverlapping = childBounds.exceeds(safeBounds)
-
-                Log.d(
-                    TAG,
-                    String.format(
-                        "OverlapDetectionEffect childBounds: %s, isOverlapping: %s",
-                        childBounds,
-                        isOverlapping,
-                    ),
-                )
-            }
-        }
+  /**
+   * Whether the [AceEmbeddedSurfaceViewCompat] is currently overlapping with any overlap zones,
+   * based on the value of [overlapDistances].
+   */
+  internal var isOverlapping: Boolean by
+    DistinctObservableDelegates.observable(false) {
+      view.overlapFadeEffectCompat()
+      view.inputsUpdateEffectCompat()
     }
 
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
-     * with the same signature to implement the standard policy.
-     */
-    fun onAttachedToWindow() {
-        if (view.viewTreeObserver.isAlive) {
-            view.viewTreeObserver.addOnGlobalLayoutListener(this)
-            view.viewTreeObserver.addOnScrollChangedListener(this)
-        }
-    }
+  private val windowBounds by lazy { view.context.windowBounds().toRectF() }
+  private val locationInWindow = IntArray(2)
+  private val childBounds = RectF()
 
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
-     * with the same signature to implement the standard policy.
-     */
-    fun onDetachedFromWindow() {
-        if (view.viewTreeObserver.isAlive) {
-            view.viewTreeObserver.removeOnGlobalLayoutListener(this)
-            view.viewTreeObserver.removeOnScrollChangedListener(this)
-        }
-    }
+  /**
+   * Invoke [AceEmbeddedOverlapDetectionEffectCompat] when external properties change to recalculate
+   * the overlap state of the [AceEmbeddedSurfaceViewCompat].
+   */
+  operator fun invoke() {
+    view.doOnAttach {
+      val isShown = view.sessionState.uiStateFlow.value.visibility is Shown
+      if (isShown && view.overlapBehavior is AceEmbeddedOverlapBehavior.SetZOrderBehind) {
+        Log.d(
+          TAG,
+          String.format(
+            "OverlapDetectionEffect windowBounds: %s, overlapInsets: %s",
+            windowBounds,
+            view.overlapInsets,
+          ),
+        )
 
-    override fun onGlobalLayout() {
-        this()
-    }
+        view.getLocationInWindow(locationInWindow)
+        childBounds.set(
+          locationInWindow[0].toFloat(),
+          locationInWindow[1].toFloat(),
+          childBounds.left + view.width,
+          childBounds.top + view.height,
+        )
+        val safeBounds = windowBounds.insetBy(view.overlapInsets)
 
-    override fun onScrollChanged() {
-        this()
+        isOverlapping = childBounds.exceeds(safeBounds)
+
+        Log.d(
+          TAG,
+          String.format(
+            "OverlapDetectionEffect childBounds: %s, isOverlapping: %s",
+            childBounds,
+            isOverlapping,
+          ),
+        )
+      }
     }
+  }
+
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
+   * with the same signature to implement the standard policy.
+   */
+  fun onAttachedToWindow() {
+    if (view.viewTreeObserver.isAlive) {
+      view.viewTreeObserver.addOnGlobalLayoutListener(this)
+      view.viewTreeObserver.addOnScrollChangedListener(this)
+    }
+  }
+
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
+   * with the same signature to implement the standard policy.
+   */
+  fun onDetachedFromWindow() {
+    if (view.viewTreeObserver.isAlive) {
+      view.viewTreeObserver.removeOnGlobalLayoutListener(this)
+      view.viewTreeObserver.removeOnScrollChangedListener(this)
+    }
+  }
+
+  override fun onGlobalLayout() {
+    this()
+  }
+
+  override fun onScrollChanged() {
+    this()
+  }
 }

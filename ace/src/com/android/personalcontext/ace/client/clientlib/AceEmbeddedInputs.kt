@@ -47,27 +47,27 @@ import androidx.core.view.ViewCompat.ScrollAxis
  *   client's resources, which can then be used when creating an embedded surface for the client.
  */
 data class AceEmbeddedInputs(
-    val hints: Set<ContextHint>,
-    val width: AceEmbeddedMeasureSpec,
-    val height: AceEmbeddedMeasureSpec,
-    val backgroundColor: Color,
-    @property:ScrollAxis val nestedScrollAxes: Int,
-    val nestedScrollAxisLocked: Boolean,
-    val shouldBlur: Boolean,
-    @param:StyleRes val themeResourceId: Int,
+  val hints: Set<ContextHint>,
+  val width: AceEmbeddedMeasureSpec,
+  val height: AceEmbeddedMeasureSpec,
+  val backgroundColor: Color,
+  @property:ScrollAxis val nestedScrollAxes: Int,
+  val nestedScrollAxisLocked: Boolean,
+  val shouldBlur: Boolean,
+  @param:StyleRes val themeResourceId: Int,
 ) {
-    override fun toString(): String {
-        return "AceEmbeddedInputs(" +
-            "hints=[${hints.size} items redacted], " +
-            "width=$width, " +
-            "height=$height, " +
-            "backgroundColor=$backgroundColor, " +
-            "nestedScrollAxes=$nestedScrollAxes, " +
-            "nestedScrollAxisLocked=$nestedScrollAxisLocked, " +
-            "shouldBlur=$shouldBlur, " +
-            "themeResourceId=$themeResourceId" +
-            ")"
-    }
+  override fun toString(): String {
+    return "AceEmbeddedInputs(" +
+      "hints=[${hints.size} items redacted], " +
+      "width=$width, " +
+      "height=$height, " +
+      "backgroundColor=$backgroundColor, " +
+      "nestedScrollAxes=$nestedScrollAxes, " +
+      "nestedScrollAxisLocked=$nestedScrollAxisLocked, " +
+      "shouldBlur=$shouldBlur, " +
+      "themeResourceId=$themeResourceId" +
+      ")"
+  }
 }
 
 /**
@@ -76,13 +76,13 @@ data class AceEmbeddedInputs(
  * This is designed to query for the presence of remote data, but will not actually render anything.
  */
 fun AceEmbeddedBasicInputs(hints: Set<ContextHint>) =
-    AceEmbeddedInputs(
-        hints = hints,
-        width = 1.atMost,
-        height = 1.atMost,
-        backgroundColor = Color.TRANSPARENT.toColor(),
-        nestedScrollAxes = SCROLL_AXIS_HORIZONTAL or SCROLL_AXIS_VERTICAL,
-        nestedScrollAxisLocked = true,
-        shouldBlur = false,
-        themeResourceId = 0,
-    )
+  AceEmbeddedInputs(
+    hints = hints,
+    width = 1.atMost,
+    height = 1.atMost,
+    backgroundColor = Color.TRANSPARENT.toColor(),
+    nestedScrollAxes = SCROLL_AXIS_HORIZONTAL or SCROLL_AXIS_VERTICAL,
+    nestedScrollAxisLocked = true,
+    shouldBlur = false,
+    themeResourceId = 0,
+  )

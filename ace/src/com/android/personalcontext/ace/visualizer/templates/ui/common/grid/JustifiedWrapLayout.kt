@@ -48,26 +48,26 @@ import com.android.personalcontext.ace.common.InsightGridItem.Span.Companion.plu
  */
 @Composable
 fun JustifiedWrapLayout(
-    items: List<InsightGridItem>,
-    totalSpanCapacity: Int,
-    justifyLastItemOnly: Boolean = true,
-    horizontalArrangement: Arrangement.Horizontal = Arrangement.spacedBy(4.dp),
-    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(4.dp),
-    renderItem: @Composable (item: InsightGridItem) -> Unit,
+  items: List<InsightGridItem>,
+  totalSpanCapacity: Int,
+  justifyLastItemOnly: Boolean = true,
+  horizontalArrangement: Arrangement.Horizontal = Arrangement.spacedBy(4.dp),
+  verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(4.dp),
+  renderItem: @Composable (item: InsightGridItem) -> Unit,
 ) {
-    val lines = items.chunkBySpan(totalSpanCapacity)
+  val lines = items.chunkBySpan(totalSpanCapacity)
 
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = verticalArrangement) {
-        for (items in lines) {
-            LayoutRow(
-                items = items,
-                totalSpanCapacity = totalSpanCapacity,
-                justifyLastItemOnly = justifyLastItemOnly,
-                horizontalArrangement = horizontalArrangement,
-                renderItem = renderItem,
-            )
-        }
+  Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = verticalArrangement) {
+    for (items in lines) {
+      LayoutRow(
+        items = items,
+        totalSpanCapacity = totalSpanCapacity,
+        justifyLastItemOnly = justifyLastItemOnly,
+        horizontalArrangement = horizontalArrangement,
+        renderItem = renderItem,
+      )
     }
+  }
 }
 
 /**
@@ -82,33 +82,31 @@ fun JustifiedWrapLayout(
  */
 @Composable
 private fun LayoutRow(
-    items: List<InsightGridItem>,
-    totalSpanCapacity: Int,
-    justifyLastItemOnly: Boolean,
-    horizontalArrangement: Arrangement.Horizontal,
-    renderItem: @Composable (item: InsightGridItem) -> Unit,
+  items: List<InsightGridItem>,
+  totalSpanCapacity: Int,
+  justifyLastItemOnly: Boolean,
+  horizontalArrangement: Arrangement.Horizontal,
+  renderItem: @Composable (item: InsightGridItem) -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = horizontalArrangement,
-    ) {
-        val totalRowSpan = items.sumOf { it.span.value }.coerceAtLeast(0)
-        val remainingSpan = totalSpanCapacity - totalRowSpan
+  Row(
+    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+    horizontalArrangement = horizontalArrangement,
+  ) {
+    val totalRowSpan = items.sumOf { it.span.value }.coerceAtLeast(0)
+    val remainingSpan = totalSpanCapacity - totalRowSpan
 
-        items.forEachIndexed { index, item ->
-            val itemWeight =
-                if (justifyLastItemOnly && index == items.lastIndex) {
-                    // Last item in the row expands to fill the remaining space
-                    item.span + remainingSpan.coerceAtLeast(0)
-                } else {
-                    item.span.value
-                }
-
-            Column(modifier = Modifier.weight(itemWeight.toFloat()).fillMaxHeight()) {
-                renderItem(item)
-            }
+    items.forEachIndexed { index, item ->
+      val itemWeight =
+        if (justifyLastItemOnly && index == items.lastIndex) {
+          // Last item in the row expands to fill the remaining space
+          item.span + remainingSpan.coerceAtLeast(0)
+        } else {
+          item.span.value
         }
+
+      Column(modifier = Modifier.weight(itemWeight.toFloat()).fillMaxHeight()) { renderItem(item) }
     }
+  }
 }
 
 /**
@@ -127,31 +125,31 @@ private fun LayoutRow(
  */
 @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
 fun List<InsightGridItem>.chunkBySpan(maximumSpanCapacity: Int): List<List<InsightGridItem>> {
-    val gridItems = this@chunkBySpan
+  val gridItems = this@chunkBySpan
 
-    val lines = mutableListOf<List<InsightGridItem>>()
-    var currentRow = mutableListOf<InsightGridItem>()
-    var currentSpan = 0
+  val lines = mutableListOf<List<InsightGridItem>>()
+  var currentRow = mutableListOf<InsightGridItem>()
+  var currentSpan = 0
 
-    for (item in gridItems) {
-        val itemSpan = item.span
-        if (currentSpan + itemSpan > maximumSpanCapacity) {
-            // Finish the current row
-            if (currentRow.isNotEmpty()) {
-                lines.add(currentRow.toList())
-            }
-            // Start a new row
-            currentRow = mutableListOf(item)
-            currentSpan = itemSpan.value
-        } else {
-            // Add to the current row
-            currentRow.add(item)
-            currentSpan += itemSpan
-        }
-    }
-    // Add the last row
-    if (currentRow.isNotEmpty()) {
+  for (item in gridItems) {
+    val itemSpan = item.span
+    if (currentSpan + itemSpan > maximumSpanCapacity) {
+      // Finish the current row
+      if (currentRow.isNotEmpty()) {
         lines.add(currentRow.toList())
+      }
+      // Start a new row
+      currentRow = mutableListOf(item)
+      currentSpan = itemSpan.value
+    } else {
+      // Add to the current row
+      currentRow.add(item)
+      currentSpan += itemSpan
     }
-    return lines.toList()
+  }
+  // Add the last row
+  if (currentRow.isNotEmpty()) {
+    lines.add(currentRow.toList())
+  }
+  return lines.toList()
 }

@@ -25,93 +25,87 @@ import java.util.UUID
  * go/sundog-ace-migration for more details.
  */
 data class WeatherHint(
-    /* account email for eligibility checking. */
-    val accountEmail: String,
-    /* The type of the weather suggestion. */
-    val suggestionType: SuggestionType,
-    /* The threshold in meters for the same location. */
-    val sameLocationThresholdMeters: Int,
-    /* The list of weather saved locations.
-     * For Location Suggestion, we filter out those locations.
-     * For Event Suggestion, we only search events for the first location. */
-    val locationInfos: List<LocationInfo>,
-    /* The weather description in subtitle for the event suggestion.Only for Event Suggestion. */
-    val weatherDescription: String? = null,
-    /* Client session UUID. */
-    val clientSessionId: String = UUID.randomUUID().toString(),
+  /* account email for eligibility checking. */
+  val accountEmail: String,
+  /* The type of the weather suggestion. */
+  val suggestionType: SuggestionType,
+  /* The threshold in meters for the same location. */
+  val sameLocationThresholdMeters: Int,
+  /* The list of weather saved locations.
+   * For Location Suggestion, we filter out those locations.
+   * For Event Suggestion, we only search events for the first location. */
+  val locationInfos: List<LocationInfo>,
+  /* The weather description in subtitle for the event suggestion.Only for Event Suggestion. */
+  val weatherDescription: String? = null,
+  /* Client session UUID. */
+  val clientSessionId: String = UUID.randomUUID().toString(),
 ) : PrototypeHint(WeatherHintId, this) {
 
-    override fun exportDataToBundle(bundle: Bundle) {
-        bundle.putString(KEY_CLIENT_SESSION_ID, clientSessionId)
-        bundle.putString(KEY_ACCOUNT_EMAIL, accountEmail)
-        bundle.putInt(KEY_SUGGESTION_TYPE, suggestionType.value)
-        bundle.putInt(KEY_SAME_LOCATION_THRESHOLD, sameLocationThresholdMeters)
-        LocationInfo.toBundle(bundle, locationInfos)
-        bundle.putString(KEY_WEATHER_DESCRIPTION, weatherDescription)
+  override fun exportDataToBundle(bundle: Bundle) {
+    bundle.putString(KEY_CLIENT_SESSION_ID, clientSessionId)
+    bundle.putString(KEY_ACCOUNT_EMAIL, accountEmail)
+    bundle.putInt(KEY_SUGGESTION_TYPE, suggestionType.value)
+    bundle.putInt(KEY_SAME_LOCATION_THRESHOLD, sameLocationThresholdMeters)
+    LocationInfo.toBundle(bundle, locationInfos)
+    bundle.putString(KEY_WEATHER_DESCRIPTION, weatherDescription)
+  }
+
+  companion object : Creator {
+    private const val KEY_CLIENT_SESSION_ID = "client_session_id"
+    private const val KEY_ACCOUNT_EMAIL = "account_email"
+    private const val KEY_SUGGESTION_TYPE = "suggestion_type"
+    private const val KEY_SAME_LOCATION_THRESHOLD = "same_location_threshold_meters"
+    private const val KEY_WEATHER_DESCRIPTION = "weather_description"
+
+    override fun create(bundle: Bundle): PrototypeHint =
+      WeatherHint(
+        clientSessionId = bundle.getString(KEY_CLIENT_SESSION_ID) ?: UUID.randomUUID().toString(),
+        accountEmail = bundle.getString(KEY_ACCOUNT_EMAIL) ?: "",
+        suggestionType = SuggestionType.fromValue(bundle.getInt(KEY_SUGGESTION_TYPE)),
+        sameLocationThresholdMeters = bundle.getInt(KEY_SAME_LOCATION_THRESHOLD),
+        locationInfos = LocationInfo.fromBundle(bundle),
+        weatherDescription = bundle.getString(KEY_WEATHER_DESCRIPTION),
+      )
+  }
+
+  enum class SuggestionType(val value: Int) {
+    EVENT(0),
+    LOCATION(1);
+
+    companion object {
+      fun fromValue(value: Int): SuggestionType = entries.find { it.value == value } ?: EVENT
     }
+  }
 
-    companion object : Creator {
-        private const val KEY_CLIENT_SESSION_ID = "client_session_id"
-        private const val KEY_ACCOUNT_EMAIL = "account_email"
-        private const val KEY_SUGGESTION_TYPE = "suggestion_type"
-        private const val KEY_SAME_LOCATION_THRESHOLD = "same_location_threshold_meters"
-        private const val KEY_WEATHER_DESCRIPTION = "weather_description"
+  data class LocationInfo(
+    val locationPrimaryName: String?,
+    val locationLatitude: Double?,
+    val locationLongitude: Double?,
+  ) {
+    companion object {
+      private const val KEY_NAMES = "location_names"
+      private const val KEY_LATS = "location_lats"
+      private const val KEY_LONGS = "location_longs"
 
-        override fun create(bundle: Bundle): PrototypeHint =
-            WeatherHint(
-                clientSessionId =
-                    bundle.getString(KEY_CLIENT_SESSION_ID) ?: UUID.randomUUID().toString(),
-                accountEmail = bundle.getString(KEY_ACCOUNT_EMAIL) ?: "",
-                suggestionType = SuggestionType.fromValue(bundle.getInt(KEY_SUGGESTION_TYPE)),
-                sameLocationThresholdMeters = bundle.getInt(KEY_SAME_LOCATION_THRESHOLD),
-                locationInfos = LocationInfo.fromBundle(bundle),
-                weatherDescription = bundle.getString(KEY_WEATHER_DESCRIPTION),
-            )
-    }
+      fun toBundle(bundle: Bundle, infos: List<LocationInfo>) {
+        bundle.putStringArrayList(KEY_NAMES, ArrayList(infos.map { it.locationPrimaryName }))
+        bundle.putSerializable(KEY_LATS, ArrayList(infos.map { it.locationLatitude }))
+        bundle.putSerializable(KEY_LONGS, ArrayList(infos.map { it.locationLongitude }))
+      }
 
-    enum class SuggestionType(val value: Int) {
-        EVENT(0),
-        LOCATION(1);
+      @Suppress("UNCHECKED_CAST", "DEPRECATION")
+      fun fromBundle(bundle: Bundle): List<LocationInfo> {
+        val names = bundle.getStringArrayList(KEY_NAMES) ?: return emptyList()
+        val lats = bundle.getSerializable(KEY_LATS) as? ArrayList<Double?> ?: return emptyList()
+        val longs = bundle.getSerializable(KEY_LONGS) as? ArrayList<Double?> ?: return emptyList()
 
-        companion object {
-            fun fromValue(value: Int): SuggestionType = entries.find { it.value == value } ?: EVENT
+        val size = minOf(names.size, lats.size, longs.size)
+        val list = ArrayList<LocationInfo>(size)
+        for (i in 0 until size) {
+          list.add(LocationInfo(names[i], lats[i], longs[i]))
         }
+        return list
+      }
     }
-
-    data class LocationInfo(
-        val locationPrimaryName: String?,
-        val locationLatitude: Double?,
-        val locationLongitude: Double?,
-    ) {
-        companion object {
-            private const val KEY_NAMES = "location_names"
-            private const val KEY_LATS = "location_lats"
-            private const val KEY_LONGS = "location_longs"
-
-            fun toBundle(bundle: Bundle, infos: List<LocationInfo>) {
-                bundle.putStringArrayList(
-                    KEY_NAMES,
-                    ArrayList(infos.map { it.locationPrimaryName }),
-                )
-                bundle.putSerializable(KEY_LATS, ArrayList(infos.map { it.locationLatitude }))
-                bundle.putSerializable(KEY_LONGS, ArrayList(infos.map { it.locationLongitude }))
-            }
-
-            @Suppress("UNCHECKED_CAST", "DEPRECATION")
-            fun fromBundle(bundle: Bundle): List<LocationInfo> {
-                val names = bundle.getStringArrayList(KEY_NAMES) ?: return emptyList()
-                val lats =
-                    bundle.getSerializable(KEY_LATS) as? ArrayList<Double?> ?: return emptyList()
-                val longs =
-                    bundle.getSerializable(KEY_LONGS) as? ArrayList<Double?> ?: return emptyList()
-
-                val size = minOf(names.size, lats.size, longs.size)
-                val list = ArrayList<LocationInfo>(size)
-                for (i in 0 until size) {
-                    list.add(LocationInfo(names[i], lats[i], longs[i]))
-                }
-                return list
-            }
-        }
-    }
+  }
 }

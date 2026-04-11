@@ -22,25 +22,25 @@ import android.service.personalcontext.insight.InsightCollection
 
 /** Creates an [InsightCollection] using an idiomatic Kotlin DSL. */
 inline fun insightCollection(block: InsightCollectionKt.Dsl.() -> Unit = {}): InsightCollection =
-    InsightCollectionKt.Dsl(InsightCollection.Builder()).apply(block).build()
+  InsightCollectionKt.Dsl(InsightCollection.Builder()).apply(block).build()
 
 /** Creates an [InsightCollection] from an existing collection of insights. */
 inline fun insightCollection(
-    insights: Collection<ContextInsight>,
-    block: InsightCollectionKt.Dsl.() -> Unit = {},
+  insights: Collection<ContextInsight>,
+  block: InsightCollectionKt.Dsl.() -> Unit = {},
 ): InsightCollection =
-    InsightCollectionKt.Dsl(InsightCollection.Builder(insights)).apply(block).build()
+  InsightCollectionKt.Dsl(InsightCollection.Builder(insights)).apply(block).build()
 
 object InsightCollectionKt {
 
-    @DslMarker annotation class InsightCollectionDslMarker
+  @DslMarker annotation class InsightCollectionDslMarker
 
-    @InsightCollectionDslMarker
-    class Dsl(@PublishedApi internal val builder: InsightCollection.Builder) {
+  @InsightCollectionDslMarker
+  class Dsl(@PublishedApi internal val builder: InsightCollection.Builder) {
 
-        /** Allows adding insights using the `+=` operator. */
-        val insights = DslCollection<ContextInsight> { builder.addInsight(it) }
+    /** Allows adding insights using the `+=` operator. */
+    val insights = DslCollection<ContextInsight> { builder.addInsight(it) }
 
-        @PublishedApi internal fun build(): InsightCollection = builder.build()
-    }
+    @PublishedApi internal fun build(): InsightCollection = builder.build()
+  }
 }

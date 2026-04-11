@@ -24,13 +24,13 @@ import javax.inject.Inject
 
 class ComposeViewFactoryImpl @Inject constructor() : ComposeViewFactory {
 
-    override fun createComposeView(context: Context, init: ComposeView.() -> Unit): View {
-        Log.i(TAG, "Visualizer: createComposeView() [$ACE_EMBEDDED_TAG]")
+  override fun createComposeView(context: Context, init: ComposeView.() -> Unit): View {
+    Log.i(TAG, "Visualizer: createComposeView() [$ACE_EMBEDDED_TAG]")
 
-        return ComposeView(context).apply { init() }
-    }
+    return ComposeView(context).apply { init() }
+  }
 
-    companion object {
-        const val TAG = "ComposeViewFactory"
-    }
+  companion object {
+    const val TAG = "ComposeViewFactory"
+  }
 }

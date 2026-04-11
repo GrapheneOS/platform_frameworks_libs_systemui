@@ -27,46 +27,46 @@ import kotlinx.coroutines.launch
 /** Queue that invokes actions at a fixed [interval]. Stops when [scope] is cancelled. */
 class TrafficShaperQueue(scope: CoroutineScope, interval: Duration = 50.milliseconds) {
 
-    private val queue = Channel<() -> Unit>(Channel.UNLIMITED)
+  private val queue = Channel<() -> Unit>(Channel.UNLIMITED)
 
-    init {
-        scope.launch {
-            try {
-                // This loop suspends passively when the queue is empty
-                for (action in queue) {
-                    Log.v(TAG, "Running action.")
+  init {
+    scope.launch {
+      try {
+        // This loop suspends passively when the queue is empty
+        for (action in queue) {
+          Log.v(TAG, "Running action.")
 
-                    try {
-                        // Execute the queued action
-                        action.invoke()
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        Log.e(TAG, "Action failed.", e)
-                    }
+          try {
+            // Execute the queued action
+            action.invoke()
+          } catch (e: CancellationException) {
+            throw e
+          } catch (e: Exception) {
+            Log.e(TAG, "Action failed.", e)
+          }
 
-                    // Force a delay before the loop can grab the next item.
-                    // This smooths out the burst into a steady, metered flow.
-                    delay(interval)
-                }
-            } finally {
-                queue.close()
-            }
+          // Force a delay before the loop can grab the next item.
+          // This smooths out the burst into a steady, metered flow.
+          delay(interval)
         }
+      } finally {
+        queue.close()
+      }
     }
+  }
 
-    /**
-     * Adds an action to the queue and returns immediately.
-     *
-     * Any exceptions thrown during the execution of the [action] are caught and logged, ensuring
-     * they do not prevent or impact the execution of other queued actions. However, note that
-     * pending actions may not be executed if the [scope] is cancelled before they are executed.
-     */
-    fun enqueue(action: () -> Unit) {
-        val unused = queue.trySend(action)
-    }
+  /**
+   * Adds an action to the queue and returns immediately.
+   *
+   * Any exceptions thrown during the execution of the [action] are caught and logged, ensuring they
+   * do not prevent or impact the execution of other queued actions. However, note that pending
+   * actions may not be executed if the [scope] is cancelled before they are executed.
+   */
+  fun enqueue(action: () -> Unit) {
+    val unused = queue.trySend(action)
+  }
 
-    companion object {
-        const val TAG = "TrafficShaperQueue"
-    }
+  companion object {
+    const val TAG = "TrafficShaperQueue"
+  }
 }

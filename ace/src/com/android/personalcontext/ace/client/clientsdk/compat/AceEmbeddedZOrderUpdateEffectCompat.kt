@@ -32,31 +32,31 @@ import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedZOrderO
  * Call [invoke] on this instance to set the updated z-order on the [SurfaceView].
  */
 internal class AceEmbeddedZOrderUpdateEffectCompat(
-    override val view: AceEmbeddedSurfaceViewCompat
+  override val view: AceEmbeddedSurfaceViewCompat
 ) : AceEmbeddedSurfaceViewCompat.Effect {
 
-    /**
-     * Invoke [AceEmbeddedZOrderUpdateEffectCompat] to set the updated z-order on the [SurfaceView].
-     */
-    operator fun invoke() {
-        view.doOnAttach {
-            view.surfaceView.setZOrderOnTop(zOrderOnTop)
-            view.surfaceView.isClickable = !zOrderOnTop && view.surfaceView.hasOnClickListeners()
-            view.invalidate()
-        }
+  /**
+   * Invoke [AceEmbeddedZOrderUpdateEffectCompat] to set the updated z-order on the [SurfaceView].
+   */
+  operator fun invoke() {
+    view.doOnAttach {
+      view.surfaceView.setZOrderOnTop(zOrderOnTop)
+      view.surfaceView.isClickable = !zOrderOnTop && view.surfaceView.hasOnClickListeners()
+      view.invalidate()
     }
+  }
 
-    /**
-     * Calculates the current desired z-order of the [AceEmbeddedSurfaceViewCompat].
-     *
-     * The z-order impacts whether the DUI session can receive touches, and whether the DUI session
-     * draws over all other overlapping native UI.
-     */
-    internal val zOrderOnTop: Boolean
-        get() =
-            when {
-                view.zOrderOverrides.values.any { it is ForceBehind } -> false
-                view.zOrderOverrides.values.any { it is ForceOnTop } -> true
-                else -> view.overlapFadeEffectCompat.overlapZOrderOnTop
-            }
+  /**
+   * Calculates the current desired z-order of the [AceEmbeddedSurfaceViewCompat].
+   *
+   * The z-order impacts whether the DUI session can receive touches, and whether the DUI session
+   * draws over all other overlapping native UI.
+   */
+  internal val zOrderOnTop: Boolean
+    get() =
+      when {
+        view.zOrderOverrides.values.any { it is ForceBehind } -> false
+        view.zOrderOverrides.values.any { it is ForceOnTop } -> true
+        else -> view.overlapFadeEffectCompat.overlapZOrderOnTop
+      }
 }
