@@ -307,6 +307,79 @@ class ColorSchemeTest {
         }
     }
 
+    // Generates a `layoutlib_color_palettes.xml` containing a range of valid color palette values
+    // to be used in layoutlib for previewing purposes in Android Studio
+    @Test
+    fun generateLayoutlibColorPalettes() {
+        val document = buildDoc<Any>()
+        val themes = document.createElement("themes")
+        document.appendWithBreak(themes)
+
+        val seeds = intArrayOf(-4899820, -10179839, -10185249, -201146)
+        val styles =
+            intArrayOf(
+                ThemeStyle.SPRITZ,
+                ThemeStyle.TONAL_SPOT,
+                ThemeStyle.VIBRANT,
+                ThemeStyle.EXPRESSIVE,
+                ThemeStyle.RAINBOW,
+                ThemeStyle.FRUIT_SALAD,
+                ThemeStyle.MONOCHROMATIC,
+            )
+        val styleNames =
+            arrayOf(
+                "spritz",
+                "tonal_spot",
+                "vibrant",
+                "expressive",
+                "rainbow",
+                "fruit_salad",
+                "monochromatic",
+            )
+
+        for (i in seeds.indices) {
+            val seed = seeds[i]
+            val seedHex = "#" + seed.toRGBHex()
+            for (j in styles.indices) {
+                val styleValue = styles[j]
+                val styleName = styleNames[j]
+
+                val theme = document.createElement("theme")
+                theme.setAttribute("seed", seedHex)
+                theme.setAttribute("style", styleName)
+                themes.appendWithBreak(theme)
+
+                arrayOf(false, true).forEach { isDark ->
+                    val suffix = if (isDark) "_dark" else "_light"
+                    val colorScheme = ColorScheme(seed, isDark, styleValue)
+                    val dynamicScheme = colorScheme.materialScheme
+
+                    DynamicColors.getAllAccentPalette().forEach { (name, color) ->
+                        val resName = "system_$name$suffix"
+                        val colorHex = "#" + color.getArgb(dynamicScheme).toRGBHex()
+                        theme.createColorEntry(resName, colorHex)
+                    }
+                    DynamicColors.getAllNeutralPalette().forEach { (name, color) ->
+                        val resName = "system_$name$suffix"
+                        val colorHex = "#" + color.getArgb(dynamicScheme).toRGBHex()
+                        theme.createColorEntry(resName, colorHex)
+                    }
+                    DynamicColors.getAllDynamicColorsMapped().forEach { (name, color) ->
+                        val resName = "system_$name$suffix"
+                        val colorHex = "#" + color.getArgb(dynamicScheme).toRGBHex()
+                        theme.createColorEntry(resName, colorHex)
+                    }
+                    DynamicColors.getCustomColorsMapped().forEach { (name, color) ->
+                        val resName = "system_$name$suffix"
+                        val colorHex = "#" + color.getArgb(dynamicScheme).toRGBHex()
+                        theme.createColorEntry(resName, colorHex)
+                    }
+                }
+            }
+        }
+        saveFile(document, "layoutlib_color_palettes.xml")
+    }
+
     @Test
     fun generatePublic() {
         val document = buildDoc<Any>()
