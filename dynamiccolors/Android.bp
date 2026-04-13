@@ -16,12 +16,26 @@ package {
     default_applicable_licenses: ["Android-Apache-2.0"],
 }
 
+genrule {
+    name: "dynamiccolors_generated_res_zip",
+    tools: [
+        "monet_dynamiccolors_generator",
+        "soong_zip",
+    ],
+    out: ["dynamiccolors_generated_res.zip"],
+    cmd: "mkdir -p $(genDir)/res/values && " +
+        "mkdir -p $(genDir)/res/values-night && " +
+        "$(location monet_dynamiccolors_generator) library light > $(genDir)/res/values/colors.xml && " +
+        "$(location monet_dynamiccolors_generator) library dark > $(genDir)/res/values-night/colors.xml && " +
+        "$(location soong_zip) -o $(out) -C $(genDir)/res -D $(genDir)/res",
+}
+
 // Standard library with light and dark color resources.
 android_library {
     name: "dynamiccolors",
     sdk_version: "current",
     min_sdk_version: "30",
-    resource_dirs: ["res"],
+    resource_zips: [":dynamiccolors_generated_res_zip"],
     apex_available: [
         "//apex_available:platform",
         "com.android.mediaprovider",

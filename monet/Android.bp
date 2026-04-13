@@ -23,6 +23,7 @@ java_library {
     platform_apis: true,
     static_libs: [
         "libmonet",
+        "monet-host",
     ],
     srcs: [
         "src/**/*.java",
