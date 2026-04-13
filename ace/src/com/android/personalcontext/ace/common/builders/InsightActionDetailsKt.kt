@@ -23,23 +23,23 @@ import android.service.personalcontext.insight.InsightActionDetails
 
 /** Creates an [InsightActionDetails] using an idiomatic Kotlin DSL. */
 inline fun insightActionDetails(
-    block: InsightActionDetailsKt.Dsl.() -> Unit = {}
+  block: InsightActionDetailsKt.Dsl.() -> Unit = {}
 ): InsightActionDetails =
-    InsightActionDetailsKt.Dsl(InsightActionDetails.Builder()).apply(block).build()
+  InsightActionDetailsKt.Dsl(InsightActionDetails.Builder()).apply(block).build()
 
 object InsightActionDetailsKt {
 
-    @DslMarker annotation class InsightActionDetailsDslMarker
+  @DslMarker annotation class InsightActionDetailsDslMarker
 
-    @InsightActionDetailsDslMarker
-    class Dsl(@PublishedApi internal val builder: InsightActionDetails.Builder) {
+  @InsightActionDetailsDslMarker
+  class Dsl(@PublishedApi internal val builder: InsightActionDetails.Builder) {
 
-        /** Sets the pending intent. */
-        var pendingIntent: PendingIntent by DslProperty { builder.setPendingIntent(it) }
+    /** Sets the pending intent. */
+    var pendingIntent: PendingIntent by DslProperty { builder.setPendingIntent(it) }
 
-        /** Sets the remote action. */
-        var remoteAction: RemoteAction by DslProperty { builder.setRemoteAction(it) }
+    /** Sets the remote action. */
+    var remoteAction: RemoteAction by DslProperty { builder.setRemoteAction(it) }
 
-        @PublishedApi internal fun build(): InsightActionDetails = builder.build()
-    }
+    @PublishedApi internal fun build(): InsightActionDetails = builder.build()
+  }
 }

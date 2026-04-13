@@ -20,21 +20,26 @@ package com.android.personalcontext.ace.visualizer.compat
 import android.service.personalcontext.insight.ContextInsight
 import com.android.personalcontext.ace.common.InsightGridItem
 
-/** Note: Before accessing any of the vals, first check [isInsightGrid]. */
 interface InsightGridCompat {
 
-    /** Whether the [ContextInsight] is an insight grid. */
-    fun ContextInsight.isInsightGrid(): Boolean = false
+  /** The total span capacity for phone devices. */
+  val totalSpanCapacityPhone: Int
+    get() = 1
 
-    /** The total span capacity for phone devices. */
-    val totalSpanCapacityPhone: Int
-        get() = throw UnsupportedOperationException()
+  /** The total span capacity for watch devices. */
+  val totalSpanCapacityWatch: Int
+    get() = 1
 
-    /** The total span capacity for watch devices. */
-    val totalSpanCapacityWatch: Int
-        get() = throw UnsupportedOperationException()
+  /**
+   * Runs the [block] if [insight] is an insight grid, providing the safely validated insight as a
+   * parameter to the lambda. Returns null if it is not an insight grid.
+   */
+  fun <T> ifInsightGrid(insight: ContextInsight, block: (SafeInsightGrid) -> T): T? = null
+
+  /** A safe wrapper that exposes properties for the insight grid. */
+  interface SafeInsightGrid {
 
     /** Returns the items of this insight grid. */
-    val ContextInsight.items: List<InsightGridItem>
-        get() = throw UnsupportedOperationException()
+    val items: List<InsightGridItem>
+  }
 }

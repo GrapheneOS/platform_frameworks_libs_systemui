@@ -15,7 +15,7 @@
  */
 @file:Suppress("FlaggedApi", "NewApi")
 
-package com.android.personalcontext.ace.visualizer.templates.call
+package com.android.personalcontext.ace.visualizer.templates.call.compose
 
 import android.service.personalcontext.PersonalContextManager
 import android.service.personalcontext.insight.ActionableInsight
@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.android.personalcontext.ace.visualizer.templates.LocalInsightEventReporter
 import com.android.personalcontext.ace.visualizer.templates.LocalPublishedContextInsight
 import com.android.personalcontext.ace.visualizer.templates.LocalRenderToken
-import com.android.personalcontext.ace.visualizer.templates.call.CallWidgetConstants.IconSizeLarge
+import com.android.personalcontext.ace.visualizer.templates.call.compose.CallWidgetConstants.IconSizeLarge
 
 private const val TAG = "CallFeedback"
 
@@ -60,18 +60,18 @@ private const val TAG = "CallFeedback"
  */
 @Composable
 fun CardFeedback(feedbackInsight: ContextInsight, shouldReportEvent: Boolean = false) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = feedbackInsight.details?.title?.toString() ?: "",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        FeedbackButtons(feedbackInsight = feedbackInsight, shouldReportEvent = shouldReportEvent)
-    }
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(
+      text = feedbackInsight.details?.title?.toString() ?: "",
+      style = MaterialTheme.typography.labelLarge,
+      color = MaterialTheme.colorScheme.onSurface,
+    )
+    FeedbackButtons(feedbackInsight = feedbackInsight, shouldReportEvent = shouldReportEvent)
+  }
 }
 
 /**
@@ -85,61 +85,61 @@ fun CardFeedback(feedbackInsight: ContextInsight, shouldReportEvent: Boolean = f
  */
 @Composable
 fun FeedbackButtons(feedbackInsight: ContextInsight, shouldReportEvent: Boolean = false) {
-    val context = LocalContext.current
-    val insightEventReporter = LocalInsightEventReporter.current
-    val publishedInsight = LocalPublishedContextInsight.current
-    val renderToken = LocalRenderToken.current
+  val context = LocalContext.current
+  val insightEventReporter = LocalInsightEventReporter.current
+  val publishedInsight = LocalPublishedContextInsight.current
+  val renderToken = LocalRenderToken.current
 
-    val personalContextManager = remember {
-        context.getSystemService(PersonalContextManager::class.java)
-    }
+  val personalContextManager = remember {
+    context.getSystemService(PersonalContextManager::class.java)
+  }
 
-    fun reportEvent(event: Int) {
-        with(insightEventReporter) {
-            personalContextManager?.reportChildInsightEvent(
-                publishedInsight,
-                feedbackInsight,
-                event,
-                renderToken,
-            )
-        }
+  fun reportEvent(event: Int) {
+    with(insightEventReporter) {
+      personalContextManager?.reportChildInsightEvent(
+        publishedInsight,
+        feedbackInsight,
+        event,
+        renderToken,
+      )
     }
+  }
 
-    LaunchedEffect(Unit) {
-        if (shouldReportEvent) {
-            reportEvent(InsightEvent.EVENT_SHOW)
-        }
+  LaunchedEffect(Unit) {
+    if (shouldReportEvent) {
+      reportEvent(InsightEvent.EVENT_SHOW)
     }
+  }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FeedbackButton(
-            icon = Icons.Outlined.ThumbUp,
-            onClick = { reportEvent(InsightEvent.EVENT_USER_FEEDBACK_POSITIVE) },
-        )
-        FeedbackButton(
-            icon = Icons.Outlined.ThumbDown,
-            onClick = { reportEvent(InsightEvent.EVENT_USER_FEEDBACK_NEGATIVE) },
-        )
-    }
+  Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FeedbackButton(
+      icon = Icons.Outlined.ThumbUp,
+      onClick = { reportEvent(InsightEvent.EVENT_USER_FEEDBACK_POSITIVE) },
+    )
+    FeedbackButton(
+      icon = Icons.Outlined.ThumbDown,
+      onClick = { reportEvent(InsightEvent.EVENT_USER_FEEDBACK_NEGATIVE) },
+    )
+  }
 }
 
 /** A single feedback button (ie. thumbs up or thumbs down). */
 @Composable
 private fun FeedbackButton(modifier: Modifier = Modifier, icon: ImageVector, onClick: () -> Unit) {
-    IconButton(modifier = modifier, onClick = onClick) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(IconSizeLarge),
-            tint = MaterialTheme.colorScheme.onSurface,
-        )
-    }
+  IconButton(modifier = modifier, onClick = onClick) {
+    Icon(
+      imageVector = icon,
+      contentDescription = null,
+      modifier = Modifier.size(IconSizeLarge),
+      tint = MaterialTheme.colorScheme.onSurface,
+    )
+  }
 }
 
 private val ContextInsight.details: InsightDisplayDetails?
-    get() =
-        when (this) {
-            is DisplayInsight -> this.details
-            is ActionableInsight -> this.displayDetails
-            else -> null
-        }
+  get() =
+    when (this) {
+      is DisplayInsight -> this.details
+      is ActionableInsight -> this.displayDetails
+      else -> null
+    }

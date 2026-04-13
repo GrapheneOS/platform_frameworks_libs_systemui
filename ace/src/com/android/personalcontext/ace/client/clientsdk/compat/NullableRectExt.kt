@@ -24,7 +24,7 @@ fun RectF.toNullableRect(): NullableRect = NullableRect(left, top, right, bottom
 
 /** @see NullableRect.insetBy */
 fun RectF.insetBy(insets: NullableRect): NullableRect {
-    return toNullableRect().insetBy(insets)
+  return toNullableRect().insetBy(insets)
 }
 
 /**
@@ -33,15 +33,15 @@ fun RectF.insetBy(insets: NullableRect): NullableRect {
  * Null bounds represent infinite space.
  */
 fun NullableRect.encloses(other: RectF): Boolean {
-    val l = left
-    val t = top
-    val r = right
-    val b = bottom
+  val l = left
+  val t = top
+  val r = right
+  val b = bottom
 
-    return (l == null || l <= other.left) &&
-        (t == null || t <= other.top) &&
-        (r == null || r >= other.right) &&
-        (b == null || b >= other.bottom)
+  return (l == null || l <= other.left) &&
+    (t == null || t <= other.top) &&
+    (r == null || r >= other.right) &&
+    (b == null || b >= other.bottom)
 }
 
 /**
@@ -50,5 +50,5 @@ fun NullableRect.encloses(other: RectF): Boolean {
  * Null bounds represent infinite space.
  */
 fun RectF.exceeds(bounds: NullableRect): Boolean {
-    return !bounds.encloses(this)
+  return !bounds.encloses(this)
 }

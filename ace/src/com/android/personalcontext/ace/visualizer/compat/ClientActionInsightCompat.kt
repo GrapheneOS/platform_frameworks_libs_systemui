@@ -17,43 +17,27 @@
 
 package com.android.personalcontext.ace.visualizer.compat
 
-import android.os.Bundle
-import android.service.personalcontext.insight.BundleInsight
+import android.os.Parcelable
 import android.service.personalcontext.insight.ContextInsight
-import android.service.personalcontext.insight.InsightCollection
 import android.service.personalcontext.insight.InsightDisplayDetails
 
-/** Note: Before accessing any of the vals, first check [isClientActionInsight]. */
+/**
+ * Compat interface for [ClientActionInsight]. Ensures that no ClassNotFoundException will be thrown
+ * to guarantee graceful degradation.
+ */
 interface ClientActionInsightCompat {
+  /**
+   * Runs the [block] if [ContextInsight] is a client action insight, providing the safely validated
+   * insight as a parameter to the lambda. Returns null if it is not a client action insight.
+   */
+  fun <T> ifClientActionInsight(
+    insight: ContextInsight,
+    block: (SafeClientActionInsight) -> T,
+  ): T? = null
 
-    /** Whether the [ContextInsight] is a client action insight. */
-    fun ContextInsight.isClientActionInsight(): Boolean =
-        ((this as? InsightCollection)?.insights?.firstOrNull() as? BundleInsight)
-            ?.insightTypeName == CLIENT_ACTION_INSIGHT_TYPE_NAME &&
-            runCatching { clientActionParams }.isSuccess &&
-            runCatching { insightDisplayDetails }.isSuccess
-
-    /** Returns the client action params as an opaque Bundle to prevent ClassNotFoundException. */
-    val ContextInsight.clientActionParams: Bundle?
-        get() =
-            requireNotNull(
-                ((this as InsightCollection).insights.firstOrNull() as BundleInsight)
-                    .dataBundle
-                    .getBundle(CLIENT_ACTION_PARAMS_KEY)
-            )
-
-    /** Returns the insight display details of this client action insight. */
-    val ContextInsight.insightDisplayDetails: InsightDisplayDetails?
-        get() =
-            requireNotNull(
-                ((this as InsightCollection).insights.firstOrNull() as BundleInsight)
-                    .dataBundle
-                    .getParcelable(INSIGHT_DISPLAY_DETAILS_KEY, InsightDisplayDetails::class.java)
-            )
-
-    companion object {
-        const val CLIENT_ACTION_PARAMS_KEY = "CLIENT_ACTION_PARAMS_KEY"
-        const val INSIGHT_DISPLAY_DETAILS_KEY = "INSIGHT_DISPLAY_DETAILS_KEY"
-        const val CLIENT_ACTION_INSIGHT_TYPE_NAME = "ClientActionInsight"
-    }
+  /** A safe wrapper that exposes properties for the client action insight. */
+  interface SafeClientActionInsight {
+    val clientActionParams: Parcelable
+    val insightDisplayDetails: InsightDisplayDetails
+  }
 }

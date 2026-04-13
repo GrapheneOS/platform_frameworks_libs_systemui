@@ -10,7 +10,7 @@ android_library {
     manifest: "AndroidManifest.xml",
     static_libs: [
         "androidx.annotation_annotation",
+        "androidx.compose.ui_ui-graphics",
         "androidx.core_core",
     ],
 }
-

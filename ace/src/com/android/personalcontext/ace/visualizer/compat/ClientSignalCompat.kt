@@ -20,9 +20,9 @@ import com.android.personalcontext.ace.common.wrappers.IInsightSurfaceClientInfo
 
 interface ClientSignalCompat {
 
-    /** Whether this [ContextInsight] contains a PII client signal. */
-    fun ContextInsight.containsPiiHint(): Boolean = false
+  /** Whether this [ContextInsight] contains a PII client signal. */
+  fun ContextInsight.containsPiiHint(): Boolean = false
 
-    /** Send a PII signal to the client. */
-    fun IInsightSurfaceClientInfo.sendPiiClientSignal() = Unit
+  /** Send a PII signal to the client. */
+  fun IInsightSurfaceClientInfo.sendPiiClientSignal() = Unit
 }

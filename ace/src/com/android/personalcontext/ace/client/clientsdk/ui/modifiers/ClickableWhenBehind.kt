@@ -34,21 +34,21 @@ import com.android.personalcontext.ace.client.clientsdk.ui.AceEmbeddedOverlapSta
  */
 @Composable
 fun Modifier.clickableWhenBehind(
-    overlapState: AceEmbeddedOverlapState,
-    onClickLabel: String? = null,
-    role: Role? = null,
-    interactionSource: MutableInteractionSource? = null,
-    onClick: () -> Unit,
+  overlapState: AceEmbeddedOverlapState,
+  onClickLabel: String? = null,
+  role: Role? = null,
+  interactionSource: MutableInteractionSource? = null,
+  onClick: () -> Unit,
 ): Modifier {
-    val overlapState = overlapState as AceEmbeddedOverlapStateImpl
+  val overlapState = overlapState as AceEmbeddedOverlapStateImpl
 
-    return clickable(
-        enabled = overlapState.zOrder == Behind,
-        onClickLabel = onClickLabel,
-        role = role,
-        interactionSource = interactionSource,
-        onClick = onClick,
-    )
+  return clickable(
+    enabled = overlapState.zOrder == Behind,
+    onClickLabel = onClickLabel,
+    role = role,
+    interactionSource = interactionSource,
+    onClick = onClick,
+  )
 }
 
 /**
@@ -60,21 +60,21 @@ fun Modifier.clickableWhenBehind(
  */
 @Composable
 fun Modifier.clickableWhenBehind(
-    overlapState: AceEmbeddedOverlapState,
-    interactionSource: MutableInteractionSource?,
-    indication: Indication?,
-    onClickLabel: String? = null,
-    role: Role? = null,
-    onClick: () -> Unit,
+  overlapState: AceEmbeddedOverlapState,
+  interactionSource: MutableInteractionSource?,
+  indication: Indication?,
+  onClickLabel: String? = null,
+  role: Role? = null,
+  onClick: () -> Unit,
 ): Modifier {
-    val overlapState = overlapState as AceEmbeddedOverlapStateImpl
+  val overlapState = overlapState as AceEmbeddedOverlapStateImpl
 
-    return clickable(
-        interactionSource = interactionSource,
-        indication = indication,
-        enabled = overlapState.zOrder == Behind,
-        onClickLabel = onClickLabel,
-        role = role,
-        onClick = onClick,
-    )
+  return clickable(
+    interactionSource = interactionSource,
+    indication = indication,
+    enabled = overlapState.zOrder == Behind,
+    onClickLabel = onClickLabel,
+    role = role,
+    onClick = onClick,
+  )
 }

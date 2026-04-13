@@ -74,303 +74,285 @@ import javax.inject.Inject
 class VisualizerServiceConnectorImpl
 @Inject
 constructor(
-    private val templates: Set<@JvmSuppressWildcards VisualizerTemplate>,
-    private val sessionFactory: VisualizerSessionFactory,
-    private val composeViewFactory: ComposeViewFactory,
-    private val embeddedScrollCompat: EmbeddedScrollCompat,
-    private val emptyRenderCompat: EmptyRenderCompat,
-    private val insightEventReporterFactoryCompat: InsightEventReporterFactoryCompat,
-    private val prototypeTransformationCompat: PrototypeTransformCompat,
-    private val clientSignalCompat: ClientSignalCompat,
+  private val templates: Set<@JvmSuppressWildcards VisualizerTemplate>,
+  private val sessionFactory: VisualizerSessionFactory,
+  private val composeViewFactory: ComposeViewFactory,
+  private val embeddedScrollCompat: EmbeddedScrollCompat,
+  private val emptyRenderCompat: EmptyRenderCompat,
+  private val insightEventReporterFactoryCompat: InsightEventReporterFactoryCompat,
+  private val prototypeTransformationCompat: PrototypeTransformCompat,
+  private val clientSignalCompat: ClientSignalCompat,
 ) : VisualizerServiceConnector {
 
-    private val sessions = mutableMapOf<UUID, VisualizerSession>()
-    private val embeddedViews = mutableMapOf<UUID, View>()
-    private val originHints = mutableMapOf<UUID, Set<PublishedContextHint>>()
-    private val clientInfoStates = mutableMapOf<UUID, MutableState<IInsightSurfaceClientInfo>>()
-    private val savedComposeStates = mutableMapOf<UUID, Map<String, List<Any?>>>()
+  private val sessions = mutableMapOf<UUID, VisualizerSession>()
+  private val embeddedViews = mutableMapOf<UUID, View>()
+  private val originHints = mutableMapOf<UUID, Set<PublishedContextHint>>()
+  private val clientInfoStates = mutableMapOf<UUID, MutableState<IInsightSurfaceClientInfo>>()
+  private val savedComposeStates = mutableMapOf<UUID, Map<String, List<Any?>>>()
 
-    override fun onClientConnected(info: InsightSurfaceClientInfo) {
-        Log.i(TAG, "Visualizer: onClientConnected(${info.id}) [$ACE_EMBEDDED_TAG]")
+  override fun onClientConnected(info: InsightSurfaceClientInfo) {
+    Log.i(TAG, "Visualizer: onClientConnected(${info.id}) [$ACE_EMBEDDED_TAG]")
 
-        sessions.computeIfAbsent(info.id) {
-            val view =
-                checkNotNull(embeddedViews[info.id]) {
-                    "onClientConnected() called before onCreateEmbeddedView() returned a valid ComposeView for ${info.id}"
-                }
-            sessionFactory.createSession(view)
+    sessions.computeIfAbsent(info.id) {
+      val view =
+        checkNotNull(embeddedViews[info.id]) {
+          "onClientConnected() called before onCreateEmbeddedView() returned a valid ComposeView for ${info.id}"
         }
+      sessionFactory.createSession(view)
+    }
+  }
+
+  override fun onCreateEmbeddedView(
+    context: Context,
+    publishedInsight: IPublishedContextInsight,
+    renderToken: IRenderToken?,
+    info: IInsightSurfaceClientInfo,
+  ): View? {
+    Log.i(TAG, "Visualizer: onCreateEmbeddedView(${info.id}) [$ACE_EMBEDDED_TAG]")
+
+    val clientInfoState = mutableStateOf(info)
+    clientInfoStates[info.id] = clientInfoState
+
+    val result = createEmbeddedView(renderToken, publishedInsight, clientInfoState, context)
+
+    return when (result) {
+      is VisualizerResult.NoView -> null
+      is VisualizerResult.SameView -> embeddedViews[info.id]
+      is VisualizerResult.NewView -> {
+        result.view.also {
+          embeddedViews[info.id] = it
+          originHints[info.id] = publishedInsight.insight.originHints
+        }
+      }
+    }
+  }
+
+  private fun createEmbeddedView(
+    renderToken: IRenderToken?,
+    publishedInsight: IPublishedContextInsight,
+    clientInfoState: MutableState<IInsightSurfaceClientInfo>,
+    context: Context,
+  ): VisualizerResult {
+    if (renderToken == null) {
+      Log.e(TAG, "Visualizer: RenderToken must never be null [$ACE_EMBEDDED_TAG]")
+      return VisualizerResult.NoView
     }
 
-    override fun onCreateEmbeddedView(
-        context: Context,
-        publishedInsight: IPublishedContextInsight,
-        renderToken: IRenderToken?,
-        info: IInsightSurfaceClientInfo,
-    ): View? {
-        Log.i(TAG, "Visualizer: onCreateEmbeddedView(${info.id}) [$ACE_EMBEDDED_TAG]")
+    val insight = publishedInsight.insight
 
-        val clientInfoState = mutableStateOf(info)
-        clientInfoStates[info.id] = clientInfoState
+    val hintTypes =
+      insight.originHints.toPrettyPrint { prototypeTransformationCompat.transform(it) }
+    val insightTypes =
+      insight.toPrettyPrint(
+        transform = { prototypeTransformationCompat.transform(it) },
+        children = { prototypeTransformationCompat.transformChildren(it) },
+      )
 
-        val result = createEmbeddedView(renderToken, publishedInsight, clientInfoState, context)
+    Log.i(TAG, "Visualizer: Received ($hintTypes) -> ($insightTypes) [$ACE_EMBEDDED_TAG]")
 
-        return when (result) {
-            is VisualizerResult.NoView -> null
-            is VisualizerResult.SameView -> embeddedViews[info.id]
-            is VisualizerResult.NewView -> {
-                result.view.also {
-                    embeddedViews[info.id] = it
-                    originHints[info.id] = publishedInsight.insight.originHints
-                }
-            }
-        }
+    if (emptyRenderCompat.isEmpty(insight)) {
+      Log.w(TAG, "Visualizer: Received empty insight, returning null view [$ACE_EMBEDDED_TAG]")
+      return VisualizerResult.NoView
     }
 
-    private fun createEmbeddedView(
-        renderToken: IRenderToken?,
-        publishedInsight: IPublishedContextInsight,
-        clientInfoState: MutableState<IInsightSurfaceClientInfo>,
-        context: Context,
-    ): VisualizerResult {
-        if (renderToken == null) {
-            Log.e(TAG, "Visualizer: RenderToken must never be null [$ACE_EMBEDDED_TAG]")
-            return VisualizerResult.NoView
-        }
+    if (insight is HintInvalidationInsight) {
+      val isCurrentViewInvalidated =
+        originHints[clientInfoState.value.id]?.any { insight.isHintInvalidated(it) } == true
+      return if (isCurrentViewInvalidated) {
+        VisualizerResult.NewView(View(context))
+      } else {
+        VisualizerResult.SameView
+      }
+    }
 
-        val insight = publishedInsight.insight
+    with(clientSignalCompat) {
+      if (insight.containsPiiHint()) clientInfoState.value.sendPiiClientSignal()
+    }
 
-        val hintTypes =
-            insight.originHints.toPrettyPrint { prototypeTransformationCompat.transform(it) }
-        val insightTypes =
-            insight.toPrettyPrint(
-                transform = { prototypeTransformationCompat.transform(it) },
-                children = { prototypeTransformationCompat.transformChildren(it) },
-            )
+    val contents = templates.mapNotNull { template ->
+      val result = runCatching { template.handleInsight(publishedInsight) }
 
-        Log.i(TAG, "Visualizer: Received ($hintTypes) -> ($insightTypes) [$ACE_EMBEDDED_TAG]")
-
-        if (emptyRenderCompat.isEmpty(insight)) {
-            Log.w(
-                TAG,
-                "Visualizer: Received empty insight, returning null view [$ACE_EMBEDDED_TAG]",
-            )
-            return VisualizerResult.NoView
-        }
-
-        if (insight is HintInvalidationInsight) {
-            val isCurrentViewInvalidated =
-                originHints[clientInfoState.value.id]?.any { insight.isHintInvalidated(it) } == true
-            return if (isCurrentViewInvalidated) {
-                VisualizerResult.NewView(View(context))
-            } else {
-                VisualizerResult.SameView
-            }
-        }
-
-        with(clientSignalCompat) {
-            if (insight.containsPiiHint()) clientInfoState.value.sendPiiClientSignal()
-        }
-
-        val contents =
-            templates.mapNotNull { template ->
-                val result = runCatching { template.handleInsight(publishedInsight) }
-
-                result.onFailure { e ->
-                    Log.e(
-                        TAG,
-                        "Visualizer: → ${template.javaClass.simpleName} ERROR: ${e.stackTraceToString()} [$ACE_EMBEDDED_TAG]",
-                    )
-                }
-                result.onSuccess { content ->
-                    if (content == null) {
-                        Log.v(
-                            TAG,
-                            "Visualizer: → ${template.javaClass.simpleName} SKIPPED [$ACE_EMBEDDED_TAG]",
-                        )
-                    } else {
-                        Log.i(
-                            TAG,
-                            "Visualizer: → ${template.javaClass.simpleName} HANDLED [$ACE_EMBEDDED_TAG]",
-                        )
-                    }
-                }
-
-                result.getOrNull()
-            }
-
-        if (contents.isEmpty()) {
-            Log.e(
-                TAG,
-                "Visualizer: No templates found to render insight types ($insightTypes), returning null view [$ACE_EMBEDDED_TAG]",
-            )
-            return VisualizerResult.NoView
-        }
-
-        if (contents.size > 1) {
-            Log.w(
-                TAG,
-                "Visualizer: Multiple templates want to render insight types ($insightTypes), making an arbitrary choice [$ACE_EMBEDDED_TAG]",
-            )
-        }
-
-        val content = contents.first()
-
-        return VisualizerResult.NewView(
-            composeViewFactory.createComposeView(context) {
-                setContent {
-                    val currentInfo by clientInfoState
-
-                    val saveableStateRegistry =
-                        SaveableStateRegistry(
-                            restoredValues = savedComposeStates[currentInfo.id],
-                            canBeSaved = { true },
-                        )
-
-                    val blurRadius by
-                        animateDpAsState(
-                            targetValue = if (currentInfo.shouldBlur()) 5.dp else 0.dp,
-                            animationSpec =
-                                if (currentInfo.shouldBlur()) {
-                                    MaterialTheme.motionScheme.slowEffectsSpec()
-                                } else {
-                                    MaterialTheme.motionScheme.defaultEffectsSpec()
-                                },
-                            label = "BlurAnimation",
-                        )
-
-                    val sessionScope = sessions[currentInfo.id]?.sessionScope
-                    val insightEventReporter =
-                        remember(sessionScope) {
-                            insightEventReporterFactoryCompat.create(sessionScope)
-                        }
-
-                    CompositionLocalProvider(
-                        LocalSaveableStateRegistry provides saveableStateRegistry,
-                        LocalInsightSurfaceClientInfo provides currentInfo,
-                        LocalRenderToken provides renderToken,
-                        LocalPublishedContextInsight provides publishedInsight,
-                        LocalInsightEventReporter provides insightEventReporter,
-                    ) {
-                        EmbeddedTheme {
-                            Box(
-                                modifier =
-                                    Modifier.embeddedScroll { event ->
-                                            with(embeddedScrollCompat) {
-                                                currentInfo.sendEmbeddedScrollEvent(event)
-                                            }
-                                        }
-                                        .background(Color(currentInfo.backgroundColor.toArgb()))
-                                        .blur(
-                                            radius = blurRadius,
-                                            edgeTreatment = BlurredEdgeTreatment.Unbounded,
-                                        )
-                            ) {
-                                content()
-                            }
-
-                            DisposableEffect(currentInfo.id) {
-                                onDispose {
-                                    savedComposeStates[currentInfo.id] =
-                                        saveableStateRegistry.performSave()
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+      result.onFailure { e ->
+        Log.e(
+          TAG,
+          "Visualizer: → ${template.javaClass.simpleName} ERROR: ${e.stackTraceToString()} [$ACE_EMBEDDED_TAG]",
         )
-    }
-
-    override fun onClientUpdated(
-        oldClientInfo: IInsightSurfaceClientInfo,
-        newClientInfo: IInsightSurfaceClientInfo,
-    ): Boolean {
-        Log.i(
-            TAG,
-            "Visualizer: onClientUpdated(${newClientInfo.id}): ${diff(oldClientInfo,newClientInfo)} [$ACE_EMBEDDED_TAG]",
-        )
-        // TODO: b/480157529 - No longer need this once the id becomes invariant across updates.
-        val state = clientInfoStates[newClientInfo.id]
-        if (state != null) {
-            state.value = newClientInfo
-            return true
+      }
+      result.onSuccess { content ->
+        if (content == null) {
+          Log.v(TAG, "Visualizer: → ${template.javaClass.simpleName} SKIPPED [$ACE_EMBEDDED_TAG]")
+        } else {
+          Log.i(TAG, "Visualizer: → ${template.javaClass.simpleName} HANDLED [$ACE_EMBEDDED_TAG]")
         }
-        return false
+      }
+
+      result.getOrNull()
     }
 
-    override fun onClientDisconnected(info: IInsightSurfaceClientInfo) {
-        Log.i(TAG, "Visualizer: onClientDisconnected(${info.id}) [$ACE_EMBEDDED_TAG]")
-
-        sessions.remove(info.id)?.destroy()
-        embeddedViews.remove(info.id)
-        originHints.remove(info.id)
-        clientInfoStates.remove(info.id)
-        savedComposeStates.remove(info.id)
+    if (contents.isEmpty()) {
+      Log.e(
+        TAG,
+        "Visualizer: No templates found to render insight types ($insightTypes), returning null view [$ACE_EMBEDDED_TAG]",
+      )
+      return VisualizerResult.NoView
     }
 
-    private fun diff(old: IInsightSurfaceClientInfo, new: IInsightSurfaceClientInfo): String {
-        val changes = buildList {
-            fun <T> addIfChanged(oldVal: T, newVal: T, label: String) {
-                if (oldVal != newVal) add(label)
+    if (contents.size > 1) {
+      Log.w(
+        TAG,
+        "Visualizer: Multiple templates want to render insight types ($insightTypes), making an arbitrary choice [$ACE_EMBEDDED_TAG]",
+      )
+    }
+
+    val content = contents.first()
+
+    return VisualizerResult.NewView(
+      composeViewFactory.createComposeView(context) {
+        setContent {
+          val currentInfo by clientInfoState
+
+          val saveableStateRegistry =
+            SaveableStateRegistry(
+              restoredValues = savedComposeStates[currentInfo.id],
+              canBeSaved = { true },
+            )
+
+          val blurRadius by
+            animateDpAsState(
+              targetValue = if (currentInfo.shouldBlur()) 5.dp else 0.dp,
+              animationSpec =
+                if (currentInfo.shouldBlur()) {
+                  MaterialTheme.motionScheme.slowEffectsSpec()
+                } else {
+                  MaterialTheme.motionScheme.defaultEffectsSpec()
+                },
+              label = "BlurAnimation",
+            )
+
+          val sessionScope = sessions[currentInfo.id]?.sessionScope
+          val insightEventReporter =
+            remember(sessionScope) { insightEventReporterFactoryCompat.create(sessionScope) }
+
+          CompositionLocalProvider(
+            LocalSaveableStateRegistry provides saveableStateRegistry,
+            LocalInsightSurfaceClientInfo provides currentInfo,
+            LocalRenderToken provides renderToken,
+            LocalPublishedContextInsight provides publishedInsight,
+            LocalInsightEventReporter provides insightEventReporter,
+          ) {
+            EmbeddedTheme {
+              Box(
+                modifier =
+                  Modifier.embeddedScroll { event ->
+                      with(embeddedScrollCompat) { currentInfo.sendEmbeddedScrollEvent(event) }
+                    }
+                    .background(Color(currentInfo.backgroundColor.toArgb()))
+                    .blur(radius = blurRadius, edgeTreatment = BlurredEdgeTreatment.Unbounded)
+              ) {
+                content()
+              }
+
+              DisposableEffect(currentInfo.id) {
+                onDispose {
+                  savedComposeStates[currentInfo.id] = saveableStateRegistry.performSave()
+                }
+              }
             }
-
-            addIfChanged(old.id, new.id, "id=${new.id}")
-            addIfChanged(old.displayId, new.displayId, "displayId=${new.displayId}")
-            addIfChanged(
-                old.measureSpecWidth,
-                new.measureSpecWidth,
-                "measureSpecWidth=${new.measureSpecWidth}",
-            )
-            addIfChanged(
-                old.measureSpecHeight,
-                new.measureSpecHeight,
-                "measureSpecHeight=${new.measureSpecHeight}",
-            )
-            addIfChanged(
-                old.backgroundColor,
-                new.backgroundColor,
-                "backgroundColor=${new.backgroundColor}",
-            )
-            addIfChanged(
-                old.nestedScrollAxes,
-                new.nestedScrollAxes,
-                "nestedScrollAxes=${new.nestedScrollAxes}",
-            )
-            addIfChanged(
-                old.nestedScrollAxisLocked,
-                new.nestedScrollAxisLocked,
-                "nestedScrollAxisLocked=${new.nestedScrollAxisLocked}",
-            )
-            addIfChanged(old.shouldBlur(), new.shouldBlur(), "shouldBlur=${new.shouldBlur()}")
-            addIfChanged(
-                old.themeResourceId,
-                new.themeResourceId,
-                "themeResourceId=${new.themeResourceId}",
-            )
-            addIfChanged(old.packageName, new.packageName, "packageName=${new.packageName}")
-            addIfChanged(old.configuration, new.configuration, "configuration changed")
+          }
         }
+      }
+    )
+  }
 
-        return changes.joinToString(separator = ", ", prefix = "{", postfix = "}").ifEmpty {
-            "no changes"
-        }
+  override fun onClientUpdated(
+    oldClientInfo: IInsightSurfaceClientInfo,
+    newClientInfo: IInsightSurfaceClientInfo,
+  ): Boolean {
+    Log.i(
+      TAG,
+      "Visualizer: onClientUpdated(${newClientInfo.id}): ${diff(oldClientInfo,newClientInfo)} [$ACE_EMBEDDED_TAG]",
+    )
+    // TODO: b/480157529 - No longer need this once the id becomes invariant across updates.
+    val state = clientInfoStates[newClientInfo.id]
+    if (state != null) {
+      state.value = newClientInfo
+      return true
+    }
+    return false
+  }
+
+  override fun onClientDisconnected(info: IInsightSurfaceClientInfo) {
+    Log.i(TAG, "Visualizer: onClientDisconnected(${info.id}) [$ACE_EMBEDDED_TAG]")
+
+    sessions.remove(info.id)?.destroy()
+    embeddedViews.remove(info.id)
+    originHints.remove(info.id)
+    clientInfoStates.remove(info.id)
+    savedComposeStates.remove(info.id)
+  }
+
+  private fun diff(old: IInsightSurfaceClientInfo, new: IInsightSurfaceClientInfo): String {
+    val changes = buildList {
+      fun <T> addIfChanged(oldVal: T, newVal: T, label: String) {
+        if (oldVal != newVal) add(label)
+      }
+
+      addIfChanged(old.id, new.id, "id=${new.id}")
+      addIfChanged(old.displayId, new.displayId, "displayId=${new.displayId}")
+      addIfChanged(
+        old.measureSpecWidth,
+        new.measureSpecWidth,
+        "measureSpecWidth=${new.measureSpecWidth}",
+      )
+      addIfChanged(
+        old.measureSpecHeight,
+        new.measureSpecHeight,
+        "measureSpecHeight=${new.measureSpecHeight}",
+      )
+      addIfChanged(
+        old.backgroundColor,
+        new.backgroundColor,
+        "backgroundColor=${new.backgroundColor}",
+      )
+      addIfChanged(
+        old.nestedScrollAxes,
+        new.nestedScrollAxes,
+        "nestedScrollAxes=${new.nestedScrollAxes}",
+      )
+      addIfChanged(
+        old.nestedScrollAxisLocked,
+        new.nestedScrollAxisLocked,
+        "nestedScrollAxisLocked=${new.nestedScrollAxisLocked}",
+      )
+      addIfChanged(old.shouldBlur(), new.shouldBlur(), "shouldBlur=${new.shouldBlur()}")
+      addIfChanged(
+        old.themeResourceId,
+        new.themeResourceId,
+        "themeResourceId=${new.themeResourceId}",
+      )
+      addIfChanged(old.packageName, new.packageName, "packageName=${new.packageName}")
+      addIfChanged(old.configuration, new.configuration, "configuration changed")
     }
 
-    companion object {
-        private const val TAG = "VisualizerService"
+    return changes.joinToString(separator = ", ", prefix = "{", postfix = "}").ifEmpty {
+      "no changes"
     }
+  }
+
+  companion object {
+    private const val TAG = "VisualizerService"
+  }
 }
 
 /** The outcome of an attempt to create an embedded View. */
 private sealed interface VisualizerResult {
 
-    /** Indicates that the visualizer was unable to, or chose not to, create a View. */
-    object NoView : VisualizerResult
+  /** Indicates that the visualizer was unable to, or chose not to, create a View. */
+  object NoView : VisualizerResult
 
-    /** Indicates that the currently displayed View should continue to be displayed. */
-    object SameView : VisualizerResult
+  /** Indicates that the currently displayed View should continue to be displayed. */
+  object SameView : VisualizerResult
 
-    /** Indicates that a new View was successfully created and is ready to be displayed. */
-    data class NewView(val view: View) : VisualizerResult
+  /** Indicates that a new View was successfully created and is ready to be displayed. */
+  data class NewView(val view: View) : VisualizerResult
 }

@@ -37,153 +37,149 @@ import kotlinx.coroutines.yield
  * Call [invoke] on this instance when external input properties change.
  */
 internal class AceEmbeddedInputsUpdateEffectCompat(
-    override val view: AceEmbeddedSurfaceViewCompat
+  override val view: AceEmbeddedSurfaceViewCompat
 ) : AceEmbeddedSurfaceViewCompat.Effect {
 
-    private var isVisibleAndAttached: Boolean by
-        DistinctObservableDelegates.observable(false) {
-            this()
-            view.overlapFadeEffectCompat.animatedAlpha.value = 1f
-            view.invalidate()
-        }
-
-    /**
-     * Other components may opportunistically [invoke] this component, even if inputs don't end up
-     * being updated. Use a
-     * [com.android.personalcontext.ace.client.clientsdk.compat.launchedeffect.LaunchedEffectCompat]
-     * to avoid calling update() unnecessarily when inputs haven't changed.
-     */
-    private val launchedEffect by lazy { LaunchedEffectCompat(view.coroutineScope) }
-
-    /**
-     * Invoke [AceEmbeddedInputsUpdateEffectCompat] when external input properties change, which
-     * will cause it to trigger prepare(), update(), and reset() as needed.
-     */
-    operator fun invoke() {
-        view.doOnAttach {
-            launchedEffect(
-                isVisibleAndAttached,
-                view.hints,
-                widthMeasureSpec.wrapMeasureSpec(),
-                heightMeasureSpec.wrapMeasureSpec(),
-                view.backgroundSurfaceColor,
-                view.clientNestedScrollAxes,
-                view.clientNestedScrollAxisLocked,
-                view.shouldBlur,
-                view.themeResourceId,
-            ) {
-                // Multiple invocations on the same event loop, even with different keys, should
-                // debounce.
-                // Since [view.coroutineScope] dispatches on [Dispatchers.Main.immediate], create a
-                // suspension
-                // point with yield() to allow for such cancellation.
-                yield() // TODO: Double check this before sending out for review.
-
-                Log.d(
-                    TAG,
-                    String.format(
-                        "InputsUpdateEffect isVisibleAndAttached: %s, hints: %s, widthMeasureSpec: %s, heightMeasureSpec: %s, backgroundSurfaceColor: %s, clientNestedScrollAxes: %s, clientNestedScrollAxisLocked: %s, shouldBlur: %s, themeResourceId: %s",
-                        isVisibleAndAttached,
-                        view.hints,
-                        widthMeasureSpec.wrapMeasureSpec(),
-                        heightMeasureSpec.wrapMeasureSpec(),
-                        view.backgroundSurfaceColor,
-                        view.clientNestedScrollAxes,
-                        view.clientNestedScrollAxisLocked,
-                        view.shouldBlur,
-                        view.themeResourceId,
-                    ),
-                )
-
-                view.sessionState.update(
-                    hints = view.hints,
-                    width = widthMeasureSpec.wrapMeasureSpec(),
-                    height = heightMeasureSpec.wrapMeasureSpec(),
-                    backgroundColor = view.backgroundSurfaceColor.toColor(),
-                    nestedScrollAxes = view.clientNestedScrollAxes,
-                    nestedScrollAxisLocked = view.clientNestedScrollAxisLocked,
-                    shouldBlur = view.shouldBlur,
-                    themeResourceId = view.themeResourceId,
-                )
-
-                // Trigger the SurfaceView's updateSurface(), which eventually triggers
-                // SurfaceHolder.Callback's surfaceCreated(). But since that is a private API, we
-                // had to
-                // find a property that triggers this code path but without any drawbacks.
-                // windowVisibility
-                // is largely unused by SurfaceView or any of its superclasses except to draw
-                // scrollbars.
-                view.surfaceView.dispatchWindowVisibilityChanged(
-                    if (isVisibleAndAttached) View.VISIBLE else View.GONE
-                )
-
-                if (isVisibleAndAttached) {
-                    view.sessionState.connect(view.context)
-                } else {
-                    view.sessionState.cancel()
-                }
-            }
-        }
+  private var isVisibleAndAttached: Boolean by
+    DistinctObservableDelegates.observable(false) {
+      this()
+      view.overlapFadeEffectCompat.animatedAlpha.value = 1f
+      view.invalidate()
     }
 
-    /**
-     * Whether we should accept the next measure spec passed into [onMeasure]. Some parents (like
-     * [LinearLayout]) will do a second measure pass where they temporarily modify our layout params
-     * before measuring us.
-     */
-    private var expectingMeasureSpec = false
+  /**
+   * Other components may opportunistically [invoke] this component, even if inputs don't end up
+   * being updated. Use a
+   * [com.android.personalcontext.ace.client.clientsdk.compat.launchedeffect.LaunchedEffectCompat]
+   * to avoid calling update() unnecessarily when inputs haven't changed.
+   */
+  private val launchedEffect by lazy { LaunchedEffectCompat(view.coroutineScope) }
 
-    private var widthMeasureSpec: Int = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-        set(value) {
-            if (field != value) {
-                field = value
-                this()
-            }
+  /**
+   * Invoke [AceEmbeddedInputsUpdateEffectCompat] when external input properties change, which will
+   * cause it to trigger prepare(), update(), and reset() as needed.
+   */
+  operator fun invoke() {
+    view.doOnAttach {
+      launchedEffect(
+        isVisibleAndAttached,
+        view.hints,
+        widthMeasureSpec.wrapMeasureSpec(),
+        heightMeasureSpec.wrapMeasureSpec(),
+        view.backgroundSurfaceColor,
+        view.clientNestedScrollAxes,
+        view.clientNestedScrollAxisLocked,
+        view.shouldBlur,
+        view.themeResourceId,
+      ) {
+        // Multiple invocations on the same event loop, even with different keys, should debounce.
+        // Since [view.coroutineScope] dispatches on [Dispatchers.Main.immediate], create a
+        // suspension
+        // point with yield() to allow for such cancellation.
+        yield() // TODO: Double check this before sending out for review.
+
+        Log.d(
+          TAG,
+          String.format(
+            "InputsUpdateEffect isVisibleAndAttached: %s, hints: %s, widthMeasureSpec: %s, heightMeasureSpec: %s, backgroundSurfaceColor: %s, clientNestedScrollAxes: %s, clientNestedScrollAxisLocked: %s, shouldBlur: %s, themeResourceId: %s",
+            isVisibleAndAttached,
+            view.hints,
+            widthMeasureSpec.wrapMeasureSpec(),
+            heightMeasureSpec.wrapMeasureSpec(),
+            view.backgroundSurfaceColor,
+            view.clientNestedScrollAxes,
+            view.clientNestedScrollAxisLocked,
+            view.shouldBlur,
+            view.themeResourceId,
+          ),
+        )
+
+        view.sessionState.update(
+          hints = view.hints,
+          width = widthMeasureSpec.wrapMeasureSpec(),
+          height = heightMeasureSpec.wrapMeasureSpec(),
+          backgroundColor = view.backgroundSurfaceColor.toColor(),
+          nestedScrollAxes = view.clientNestedScrollAxes,
+          nestedScrollAxisLocked = view.clientNestedScrollAxisLocked,
+          shouldBlur = view.shouldBlur,
+          themeResourceId = view.themeResourceId,
+        )
+
+        // Trigger the SurfaceView's updateSurface(), which eventually triggers
+        // SurfaceHolder.Callback's surfaceCreated(). But since that is a private API, we had to
+        // find a property that triggers this code path but without any drawbacks. windowVisibility
+        // is largely unused by SurfaceView or any of its superclasses except to draw scrollbars.
+        view.surfaceView.dispatchWindowVisibilityChanged(
+          if (isVisibleAndAttached) View.VISIBLE else View.GONE
+        )
+
+        if (isVisibleAndAttached) {
+          view.sessionState.connect(view.context)
+        } else {
+          view.sessionState.cancel()
         }
+      }
+    }
+  }
 
-    private var heightMeasureSpec: Int = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-        set(value) {
-            if (field != value) {
-                field = value
-                this()
-            }
-        }
+  /**
+   * Whether we should accept the next measure spec passed into [onMeasure]. Some parents (like
+   * [LinearLayout]) will do a second measure pass where they temporarily modify our layout params
+   * before measuring us.
+   */
+  private var expectingMeasureSpec = false
 
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
-     * with the same signature to implement the standard policy.
-     */
-    fun onDetachedFromWindow() {
-        this.isVisibleAndAttached = false
+  private var widthMeasureSpec: Int = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+    set(value) {
+      if (field != value) {
+        field = value
+        this()
+      }
     }
 
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] method with the
-     * same signature to implement the standard policy.
-     */
-    fun onVisibilityChanged(isVisible: Boolean) {
-        // This method is only called when the view is attached.
-        this.isVisibleAndAttached = isVisible
+  private var heightMeasureSpec: Int = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+    set(value) {
+      if (field != value) {
+        field = value
+        this()
+      }
     }
 
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] method with the
-     * same signature to implement the standard policy.
-     */
-    fun requestLayout() {
-        expectingMeasureSpec = true
-    }
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
+   * with the same signature to implement the standard policy.
+   */
+  fun onDetachedFromWindow() {
+    this.isVisibleAndAttached = false
+  }
 
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] method with the
-     * same signature to implement the standard policy.
-     */
-    fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        if (expectingMeasureSpec) {
-            this.widthMeasureSpec = widthMeasureSpec
-            this.heightMeasureSpec = heightMeasureSpec
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] method with the
+   * same signature to implement the standard policy.
+   */
+  fun onVisibilityChanged(isVisible: Boolean) {
+    // This method is only called when the view is attached.
+    this.isVisibleAndAttached = isVisible
+  }
 
-            expectingMeasureSpec = false
-        }
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] method with the
+   * same signature to implement the standard policy.
+   */
+  fun requestLayout() {
+    expectingMeasureSpec = true
+  }
+
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] method with the
+   * same signature to implement the standard policy.
+   */
+  fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+    if (expectingMeasureSpec) {
+      this.widthMeasureSpec = widthMeasureSpec
+      this.heightMeasureSpec = heightMeasureSpec
+
+      expectingMeasureSpec = false
     }
+  }
 }

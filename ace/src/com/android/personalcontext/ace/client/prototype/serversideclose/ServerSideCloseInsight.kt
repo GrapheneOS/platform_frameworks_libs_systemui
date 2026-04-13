@@ -23,14 +23,14 @@ import com.android.personalcontext.ace.client.prototype.PrototypeInsightId
 /** An insight indicating a server-side close signal of the ACE embedded session. */
 @SuppressWarnings("FlaggedApi", "NewApi")
 class ServerSideCloseInsight(override val originHints: Set<PublishedContextHint> = emptySet()) :
-    PrototypeContextInsight(PrototypeInsightId.ServerSideCloseInsightId, this) {
+  PrototypeContextInsight(PrototypeInsightId.ServerSideCloseInsightId, this) {
 
-    override fun exportDataToBundle(bundle: Bundle) {
-        // No data to export.
-    }
+  override fun exportDataToBundle(bundle: Bundle) {
+    // No data to export.
+  }
 
-    companion object : PrototypeContextInsightCreator() {
-        override fun create(bundle: Bundle, originHints: Set<PublishedContextHint>) =
-            ServerSideCloseInsight(originHints = originHints)
-    }
+  companion object : PrototypeContextInsightCreator() {
+    override fun create(bundle: Bundle, originHints: Set<PublishedContextHint>) =
+      ServerSideCloseInsight(originHints = originHints)
+  }
 }

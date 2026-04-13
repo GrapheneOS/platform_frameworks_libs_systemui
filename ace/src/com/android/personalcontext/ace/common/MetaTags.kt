@@ -16,5 +16,5 @@
 package com.android.personalcontext.ace.common
 
 object MetaTags {
-    const val ACE_EMBEDDED_TAG = "AceEmbeddedLifecycle"
+  const val ACE_EMBEDDED_TAG = "AceEmbeddedLifecycle"
 }

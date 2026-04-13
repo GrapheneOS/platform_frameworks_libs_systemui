@@ -17,10 +17,12 @@
 
 package com.android.personalcontext.ace.client.prototype.clientaction
 
+import android.app.PendingIntent
 import android.os.Bundle
 import android.os.Parcelable
 import android.service.personalcontext.hint.PublishedContextHint
 import android.service.personalcontext.insight.InsightDisplayDetails
+import androidx.annotation.Keep // Used for parcelables so that they're the same module between APKs
 import com.android.personalcontext.ace.client.prototype.PrototypeContextInsight
 import com.android.personalcontext.ace.client.prototype.PrototypeInsightId.ClientActionInsightId
 import kotlin.jvm.java
@@ -34,96 +36,99 @@ import kotlinx.parcelize.Parcelize
  * @property originHints The origin hints of the insight.
  */
 data class ClientActionInsight(
-    val clientActionParams: ClientActionParams,
-    val insightDisplayDetails: InsightDisplayDetails,
-    override val originHints: Set<PublishedContextHint>,
+  val clientActionParams: ClientActionParams,
+  val insightDisplayDetails: InsightDisplayDetails,
+  override val originHints: Set<PublishedContextHint>,
 ) : PrototypeContextInsight(ClientActionInsightId, this) {
 
-    override fun exportDataToBundle(bundle: Bundle) {
-        // Wrap internal params in a nested bundle.
-        // The OSS framework will successfully unmarshall the parent bundle to read
-        // InsightDisplayDetails.
-        // The nested bundle remains an untouched byte array until explicitly accessed.
-        val paramsBundle =
-            Bundle().apply { putParcelable(CLIENT_ACTION_PARAMS_KEY, clientActionParams) }
-        bundle.putBundle(CLIENT_ACTION_PARAMS_KEY, paramsBundle)
-        bundle.putParcelable(INSIGHT_DISPLAY_DETAILS_KEY, insightDisplayDetails)
-    }
+  override fun exportDataToBundle(bundle: Bundle) {
+    bundle.putParcelable(CLIENT_ACTION_PARAMS_KEY, clientActionParams)
 
-    companion object : PrototypeContextInsightCreator() {
-        const val CLIENT_ACTION_PARAMS_KEY = "CLIENT_ACTION_PARAMS_KEY"
-        const val INSIGHT_DISPLAY_DETAILS_KEY = "INSIGHT_DISPLAY_DETAILS_KEY"
+    // This overwrites the previous putParcelable. Putting in nested bundle is a deprecated
+    // approach, but necessary to prevent 1P crashes. Remove after 2026-04-24 cut
+    // TODO: b/500154018 - Remove putBundle after 2026-04-24 cut
+    bundle.putBundle(
+      CLIENT_ACTION_PARAMS_KEY,
+      Bundle().apply { putParcelable(CLIENT_ACTION_PARAMS_KEY, clientActionParams) },
+    )
 
-        override fun create(
-            bundle: Bundle,
-            originHints: Set<PublishedContextHint>,
-        ): PrototypeContextInsight {
-            val paramsBundle = requireNotNull(bundle.getBundle(CLIENT_ACTION_PARAMS_KEY))
-            paramsBundle.classLoader = ClientActionParams::class.java.classLoader
+    bundle.putParcelable(INSIGHT_DISPLAY_DETAILS_KEY, insightDisplayDetails)
+  }
 
-            // Safely attempt to unmarshall the internal class.
-            // If the OSS Bazel target lacks the class, fallback instead of crashing the process.
-            val params =
-                runCatching {
-                        paramsBundle.getParcelable(
-                            CLIENT_ACTION_PARAMS_KEY,
-                            ClientActionParams::class.java,
-                        )
-                    }
-                    .getOrNull() ?: UnknownClientActionParams()
+  companion object : PrototypeContextInsightCreator() {
+    const val CLIENT_ACTION_PARAMS_KEY = "CLIENT_ACTION_PARAMS_KEY"
+    const val INSIGHT_DISPLAY_DETAILS_KEY = "INSIGHT_DISPLAY_DETAILS_KEY"
 
-            return ClientActionInsight(
-                clientActionParams = params,
-                insightDisplayDetails =
-                    requireNotNull(
-                        bundle.getParcelable(
-                            INSIGHT_DISPLAY_DETAILS_KEY,
-                            InsightDisplayDetails::class.java,
-                        )
-                    ),
-                originHints = originHints,
-            )
+    override fun create(
+      bundle: Bundle,
+      originHints: Set<PublishedContextHint>,
+    ): PrototypeContextInsight {
+      bundle.classLoader = ClientActionParams::class.java.classLoader
+      // TODO: b/500154018 - Simply getParcelable after 2026-04-24 cut
+      val rawValue = bundle.get(CLIENT_ACTION_PARAMS_KEY)
+      val clientActionParams =
+        when (rawValue) {
+          is Bundle -> {
+            rawValue.classLoader = ClientActionParams::class.java.classLoader
+            rawValue.getParcelable(CLIENT_ACTION_PARAMS_KEY, ClientActionParams::class.java)
+          }
+          is ClientActionParams -> rawValue
+          else -> null
         }
+
+      requireNotNull(clientActionParams) { "bundle.get(CLIENT_ACTION_PARAMS_KEY) is null" }
+
+      val insightDisplayDetails =
+        requireNotNull(
+          bundle.getParcelable(INSIGHT_DISPLAY_DETAILS_KEY, InsightDisplayDetails::class.java)
+        ) {
+          "bundle.get(INSIGHT_DISPLAY_DETAILS_KEY) is null"
+        }
+
+      return ClientActionInsight(
+        clientActionParams = clientActionParams,
+        insightDisplayDetails = insightDisplayDetails,
+        originHints = originHints,
+      )
     }
+  }
 }
 
 /** Base interface for parameters specific to different types of client actions. */
 sealed interface ClientActionParams : Parcelable
-
-/** Default client action params for unknown client action. */
-@Parcelize class UnknownClientActionParams : ClientActionParams
 
 /**
  * Parameters for the SHARE_PHOTO client action.
  *
  * @property query The search query for the photo share action.
  */
-@Parcelize data class SharePhotoParams(val query: String) : ClientActionParams
+@Keep @Parcelize data class SharePhotoParams(val query: String) : ClientActionParams
 
 /**
  * Parameters for the SHOW_CARDS client action. When client app receives this action, it should:
  * 1. Create card DUI session.
  * 2. Render the card embedded UI via publishing a @link{CardHint}, which contains the
  *    clientSessionId and a list of card IDs that is wrapped within the parameters of this action.
- * 3. For cards with LiveDataQueryBundle are provided, fetch the data from GMSCore and wrap all the
- *    LiveDataResults into the @link{CardLiveDataHint} and publish it.
+ * 3. If liveDataQueryIntent is provided, client app should trigger the intent to fetch live data.
  *
  * @property clientSessionId The DAG client session ID of the request in PSI.
- * @property liveDataQueryBundle A map of card IDs to their corresponding optional live data query
- *   bundle.
+ * @property selectedCardIds A list of card IDs that are selected by the user.
+ * @property liveDataQueryIntent An optional pending intent to fetch the live data from GMSCore.
  */
+@Keep
 @Parcelize
 data class ShowCardsParams(
-    val clientSessionId: String,
-    val liveDataQueryBundle: Map<String, Bundle?>,
+  val clientSessionId: String,
+  val selectedCardIds: List<String>,
+  val liveDataQueryIntent: PendingIntent?,
 ) : ClientActionParams
 
 /** A FULL_SCREEN request client action. */
-@Parcelize class FullScreenRequestParams : ClientActionParams
+@Keep @Parcelize class FullScreenRequestParams : ClientActionParams
 
 /**
  * Parameters for the text paste client action.
  *
  * @property text The text to be pasted.
  */
-@Parcelize data class TextPasteParams(val text: String) : ClientActionParams
+@Keep @Parcelize data class TextPasteParams(val text: String) : ClientActionParams

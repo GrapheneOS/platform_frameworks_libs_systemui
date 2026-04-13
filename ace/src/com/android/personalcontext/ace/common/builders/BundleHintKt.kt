@@ -22,25 +22,28 @@ import android.service.personalcontext.Token
 import android.service.personalcontext.hint.BundleHint
 
 /** Creates a [BundleHint] using an idiomatic Kotlin DSL. */
-inline fun bundleHint(block: BundleHintKt.Dsl.() -> Unit = {}): BundleHint =
-    BundleHintKt.Dsl(BundleHint.Builder()).apply(block).build()
+inline fun bundleHint(block: BundleHintKt.Dsl.() -> Unit): BundleHint =
+  BundleHintKt.Dsl(BundleHint.Builder()).apply(block).build()
+
+/** Creates an empty [BundleHint]. */
+fun emptyBundleHint(): BundleHint = bundleHint {}
 
 object BundleHintKt {
 
-    @DslMarker annotation class BundleHintDslMarker
+  @DslMarker annotation class BundleHintDslMarker
 
-    @BundleHintDslMarker
-    class Dsl(@PublishedApi internal val builder: BundleHint.Builder) {
+  @BundleHintDslMarker
+  class Dsl(@PublishedApi internal val builder: BundleHint.Builder) {
 
-        /** Sets the data bundle for the hint. */
-        var dataBundle: Bundle by DslProperty { builder.setDataBundle(it) }
+    /** Sets the data bundle for the hint. */
+    var dataBundle: Bundle by DslProperty { builder.setDataBundle(it) }
 
-        /** Sets the hint type name. */
-        var hintTypeName: String? by DslProperty { builder.setHintTypeName(it) }
+    /** Sets the hint type name. */
+    var hintTypeName: String? by DslProperty { builder.setHintTypeName(it) }
 
-        /** Allows adding tokens using the `+=` operator. */
-        val tokens = DslCollection<Token> { builder.addToken(it) }
+    /** Allows adding tokens using the `+=` operator. */
+    val tokens = DslCollection<Token> { builder.addToken(it) }
 
-        @PublishedApi internal fun build(): BundleHint = builder.build()
-    }
+    @PublishedApi internal fun build(): BundleHint = builder.build()
+  }
 }

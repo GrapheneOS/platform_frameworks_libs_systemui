@@ -26,21 +26,21 @@ import com.android.personalcontext.ace.client.prototype.PrototypeHintId.ClientSi
  * @property data The data to be passed to the client.
  */
 data class ClientSignalHint(val type: ClientSignalType, val data: Boolean) :
-    PrototypeHint(ClientSignalHintId, this) {
+  PrototypeHint(ClientSignalHintId, this) {
 
-    override fun exportDataToBundle(bundle: Bundle) {
-        bundle.putInt(TYPE_KEY, type.ordinal)
-        bundle.putBoolean(DATA_KEY, data)
-    }
+  override fun exportDataToBundle(bundle: Bundle) {
+    bundle.putInt(TYPE_KEY, type.ordinal)
+    bundle.putBoolean(DATA_KEY, data)
+  }
 
-    companion object : Creator {
-        const val TYPE_KEY = "TYPE_KEY"
-        const val DATA_KEY = "DATA_KEY"
+  companion object : Creator {
+    const val TYPE_KEY = "TYPE_KEY"
+    const val DATA_KEY = "DATA_KEY"
 
-        override fun create(bundle: Bundle): PrototypeHint =
-            ClientSignalHint(
-                type = ClientSignalType.entries[bundle.getInt(TYPE_KEY)],
-                data = bundle.getBoolean(DATA_KEY),
-            )
-    }
+    override fun create(bundle: Bundle): PrototypeHint =
+      ClientSignalHint(
+        type = ClientSignalType.entries[bundle.getInt(TYPE_KEY)],
+        data = bundle.getBoolean(DATA_KEY),
+      )
+  }
 }

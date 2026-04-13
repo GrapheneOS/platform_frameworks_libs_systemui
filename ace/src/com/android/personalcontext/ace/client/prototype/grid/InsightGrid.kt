@@ -29,36 +29,36 @@ import com.android.personalcontext.ace.common.InsightGridItem
  * @property items The list of [InsightGridItem]s to display in the grid.
  */
 data class InsightGrid(val items: List<InsightGridItem>) :
-    PrototypeInsightCollection(InsightGridId, this) {
+  PrototypeInsightCollection(InsightGridId, this) {
 
-    init {
-        require(items.isNotEmpty()) { "InsightGrid items cannot be empty." }
+  init {
+    require(items.isNotEmpty()) { "InsightGrid items cannot be empty." }
+  }
+
+  override fun exportDataToBundle(bundle: Bundle) {
+    bundle.putIntArray("spans", items.map { it.span.value }.toIntArray())
+  }
+
+  override fun exportInsightsToList(): List<ContextInsight?> = items.map { it.insight }
+
+  companion object : PrototypeInsightCollectionCreator() {
+    /** The typical total span capacity for a phone device. */
+    const val TOTAL_SPAN_CAPACITY_PHONE = 6
+    /** The typical total span capacity for a watch device. */
+    const val TOTAL_SPAN_CAPACITY_WATCH = 2
+
+    override fun create(
+      bundle: Bundle,
+      insights: List<ContextInsight?>,
+    ): PrototypeInsightCollection {
+      val spans = bundle.getIntArray("spans")!!.toList()
+
+      return InsightGrid(
+        items =
+          insights.zip(spans).map { (insight, span) ->
+            InsightGridItem(insight!!, InsightGridItem.Span.deserializeFromInt(span)!!)
+          }
+      )
     }
-
-    override fun exportDataToBundle(bundle: Bundle) {
-        bundle.putIntArray("spans", items.map { it.span.value }.toIntArray())
-    }
-
-    override fun exportInsightsToList(): List<ContextInsight?> = items.map { it.insight }
-
-    companion object : PrototypeInsightCollectionCreator() {
-        /** The typical total span capacity for a phone device. */
-        const val TOTAL_SPAN_CAPACITY_PHONE = 6
-        /** The typical total span capacity for a watch device. */
-        const val TOTAL_SPAN_CAPACITY_WATCH = 2
-
-        override fun create(
-            bundle: Bundle,
-            insights: List<ContextInsight?>,
-        ): PrototypeInsightCollection {
-            val spans = bundle.getIntArray("spans")!!.toList()
-
-            return InsightGrid(
-                items =
-                    insights.zip(spans).map { (insight, span) ->
-                        InsightGridItem(insight!!, InsightGridItem.Span.deserializeFromInt(span)!!)
-                    }
-            )
-        }
-    }
+  }
 }

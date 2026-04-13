@@ -16,8 +16,12 @@
 package com.android.personalcontext.ace.client.prototype.richcard
 
 import android.os.Bundle
+import android.os.Parcelable
+import androidx.annotation.Keep
+import androidx.core.os.BundleCompat
 import com.android.personalcontext.ace.client.prototype.PrototypeHint
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.RichCardHintId
+import kotlinx.parcelize.Parcelize
 
 /**
  * A hint for the rich card use case. It is published from the client app to indicate that a card
@@ -25,23 +29,36 @@ import com.android.personalcontext.ace.client.prototype.PrototypeHintId.RichCard
  *
  * @property clientSessionId The DAG client session ID for generating the card preview chip that is
  *   clicked.
- * @property cardIds A list of card IDs within that DAG session that will be rendered as rich cards
+ * @property cardIds A list of card IDs within that DAG session that will be rendered as rich cards.
+ * @property error An error representing unexpected errors in the client app that caused failure to
+ *   render the card UI. If this is not null, the card UI will show an error state.
  */
-data class RichCardHint(val clientSessionId: String, val cardIds: List<String>) :
-    PrototypeHint(RichCardHintId, this) {
-    override fun exportDataToBundle(bundle: Bundle) {
-        bundle.putString(CLIENT_SESSION_ID_KEY, clientSessionId)
-        bundle.putStringArrayList(CARD_IDS_KEY, ArrayList(cardIds))
-    }
+data class RichCardHint(
+  val clientSessionId: String,
+  val cardIds: List<String>,
+  val error: RichCardError? = null,
+) : PrototypeHint(RichCardHintId, this) {
+  override fun exportDataToBundle(bundle: Bundle) {
+    bundle.putString(CLIENT_SESSION_ID_KEY, clientSessionId)
+    bundle.putStringArrayList(CARD_IDS_KEY, ArrayList(cardIds))
+    bundle.putParcelable(ERROR_KEY, error)
+  }
 
-    companion object : Creator {
-        private const val CLIENT_SESSION_ID_KEY = "clientSessionId"
-        private const val CARD_IDS_KEY = "cardIds"
+  companion object : Creator {
+    private const val CLIENT_SESSION_ID_KEY = "clientSessionId"
+    private const val CARD_IDS_KEY = "cardIds"
+    private const val ERROR_KEY = "error"
 
-        override fun create(bundle: Bundle): PrototypeHint =
-            RichCardHint(
-                bundle.getString(CLIENT_SESSION_ID_KEY) ?: "",
-                bundle.getStringArrayList(CARD_IDS_KEY) ?: emptyList(),
-            )
-    }
+    override fun create(bundle: Bundle): PrototypeHint =
+      RichCardHint(
+        bundle.getString(CLIENT_SESSION_ID_KEY) ?: "",
+        bundle.getStringArrayList(CARD_IDS_KEY) ?: emptyList(),
+        BundleCompat.getParcelable(bundle, ERROR_KEY, RichCardError::class.java),
+      )
+  }
 }
+
+/** Base error class for errors that occurred within the client app for the rich card use case. */
+@Keep
+@Parcelize
+data class RichCardError(val message: String, val exceptionName: String? = null) : Parcelable

@@ -31,70 +31,64 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
 import com.android.personalcontext.ace.common.FindHintUtils.findContextHint
 import com.android.personalcontext.ace.common.wrappers.IPublishedContextInsight
-import com.android.personalcontext.ace.visualizer.compat.CardInsightCompat
-import com.android.personalcontext.ace.visualizer.compat.ClientActionInsightCompat
 import com.android.personalcontext.ace.visualizer.compat.InsightGridCompat
 import com.android.personalcontext.ace.visualizer.templates.VisualizerTemplate
-import com.android.personalcontext.ace.visualizer.templates.call.CallInsightConverter.toCallVisualizerWidget
+import com.android.personalcontext.ace.visualizer.templates.call.compose.CallWidgetContainer
+import com.android.personalcontext.ace.visualizer.templates.call.data.CallInsightConverter
+import com.android.personalcontext.ace.visualizer.templates.call.data.CallVisualizerWidget
 import javax.inject.Inject
 
 /** A [VisualizerTemplate] that renders the Magic Cue Call UI. */
 class CallVisualizerTemplate
 @Inject
 internal constructor(
-    private val cardInsightCompat: CardInsightCompat,
-    private val insightGridCompat: InsightGridCompat,
-    private val clientActionInsightCompat: ClientActionInsightCompat,
+  private val callInsightConverter: CallInsightConverter,
+  private val insightGridCompat: InsightGridCompat,
 ) : VisualizerTemplate {
 
-    override fun handleInsight(
-        publishedInsight: IPublishedContextInsight
-    ): (@Composable () -> Unit)? {
-        Log.i(TAG, "[CallEmbedded] handleInsight init")
-        val insight = publishedInsight.insight
-        if (insight.findContextHint<CallHint>() == null) {
-            Log.v(TAG, "[CallEmbedded] No CallHint found")
-            return null
-        }
-        Log.i(TAG, "[CallEmbedded] CallHint found, converting to widget")
-        val widget: CallVisualizerWidget =
-            insight.toCallVisualizerWidget(
-                cardInsightCompat,
-                insightGridCompat,
-                clientActionInsightCompat,
-            )
-        Log.i(TAG, "[CallEmbedded] Returning CallTemplate")
-        return { CallTemplate(widget, insightGridCompat) }
+  override fun handleInsight(
+    publishedInsight: IPublishedContextInsight
+  ): (@Composable () -> Unit)? {
+    Log.i(TAG, "[CallEmbedded] handleInsight init")
+    val insight = publishedInsight.insight
+    if (insight.findContextHint<CallHint>() == null) {
+      Log.v(TAG, "[CallEmbedded] No CallHint found")
+      return null
     }
+    Log.i(TAG, "[CallEmbedded] CallHint found, converting to widget")
+    val widget: CallVisualizerWidget = callInsightConverter.convert(insight)
+    Log.i(TAG, "[CallEmbedded] Returning CallTemplate")
+    return { CallTemplate(widget, insightGridCompat) }
+  }
 
-    companion object {
-        private const val TAG = "CallVisualizerTemplate"
-    }
+  companion object {
+    private const val TAG = "CallVisualizerTemplate"
+  }
 }
 
 @Composable
 private fun CallTemplate(widget: CallVisualizerWidget, insightGridCompat: InsightGridCompat) {
-    CompositionLocalProvider(LocalInsightGridCompat provides insightGridCompat) {
-        CallTheme { CallWidgetContainer(widget) }
-    }
+  CompositionLocalProvider(LocalInsightGridCompat provides insightGridCompat) {
+    CallTheme { CallWidgetContainer(widget) }
+  }
 }
 
 @Composable
 private fun CallTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit,
+  darkTheme: Boolean = isSystemInDarkTheme(),
+  dynamicColor: Boolean = true,
+  content: @Composable () -> Unit,
 ) {
-    val colorScheme =
-        when {
-            dynamicColor -> {
-                val context = LocalContext.current
-                if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-            }
+  val colorScheme =
+    when {
+      dynamicColor -> {
+        val context = LocalContext.current
+        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+      }
 
-            darkTheme -> darkColorScheme()
-            else -> lightColorScheme()
-        }
+      darkTheme -> darkColorScheme()
+      else -> lightColorScheme()
+    }
 
-    MaterialTheme(colorScheme = colorScheme, typography = Typography()) { content() }
+  MaterialTheme(colorScheme = colorScheme, typography = Typography()) { content() }
 }

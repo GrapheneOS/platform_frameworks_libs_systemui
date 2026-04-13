@@ -30,33 +30,33 @@ import java.time.LocalDate
  * @property birthday Contact's birthday, if any.
  */
 data class ContactHint(
-    val name: String,
-    val phoneNumbers: List<String>,
-    val emails: List<String> = emptyList(),
-    val birthday: LocalDate? = null,
-    // ...Add other Contact information in the future
+  val name: String,
+  val phoneNumbers: List<String>,
+  val emails: List<String> = emptyList(),
+  val birthday: LocalDate? = null,
+  // ...Add other Contact information in the future
 ) : PrototypeHint(ContactHintId, this) {
 
-    override fun exportDataToBundle(bundle: Bundle) {
-        bundle.putString(KEY_NAME, name)
-        bundle.putStringArrayList(KEY_PHONE_NUMBERS, ArrayList(phoneNumbers))
-        bundle.putStringArrayList(KEY_EMAILS, ArrayList(emails))
-        bundle.putString(KEY_BIRTHDAY, birthday?.toString())
-    }
+  override fun exportDataToBundle(bundle: Bundle) {
+    bundle.putString(KEY_NAME, name)
+    bundle.putStringArrayList(KEY_PHONE_NUMBERS, ArrayList(phoneNumbers))
+    bundle.putStringArrayList(KEY_EMAILS, ArrayList(emails))
+    bundle.putString(KEY_BIRTHDAY, birthday?.toString())
+  }
 
-    companion object : Creator {
-        private const val KEY_NAME = "name"
-        private const val KEY_PHONE_NUMBERS = "phone_numbers"
-        private const val KEY_EMAILS = "emails"
-        private const val KEY_BIRTHDAY = "birthday"
+  companion object : Creator {
+    private const val KEY_NAME = "name"
+    private const val KEY_PHONE_NUMBERS = "phone_numbers"
+    private const val KEY_EMAILS = "emails"
+    private const val KEY_BIRTHDAY = "birthday"
 
-        override fun create(bundle: Bundle): PrototypeHint {
-            val name = bundle.getString(KEY_NAME) ?: ""
-            val phoneNumbers = bundle.getStringArrayList(KEY_PHONE_NUMBERS) ?: emptyList<String>()
-            val emails = bundle.getStringArrayList(KEY_EMAILS) ?: emptyList<String>()
-            val birthdayString = bundle.getString(KEY_BIRTHDAY)
-            val birthday = birthdayString?.let { LocalDate.parse(it) }
-            return ContactHint(name, phoneNumbers, emails, birthday)
-        }
+    override fun create(bundle: Bundle): PrototypeHint {
+      val name = bundle.getString(KEY_NAME) ?: ""
+      val phoneNumbers = bundle.getStringArrayList(KEY_PHONE_NUMBERS) ?: emptyList<String>()
+      val emails = bundle.getStringArrayList(KEY_EMAILS) ?: emptyList<String>()
+      val birthdayString = bundle.getString(KEY_BIRTHDAY)
+      val birthday = birthdayString?.let { LocalDate.parse(it) }
+      return ContactHint(name, phoneNumbers, emails, birthday)
     }
+  }
 }

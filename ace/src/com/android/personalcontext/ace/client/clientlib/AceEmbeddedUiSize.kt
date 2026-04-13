@@ -20,8 +20,8 @@ data class AceEmbeddedUiSize(val widthPx: Int, val heightPx: Int)
 
 /** Returns a [AceEmbeddedUiSize] if the inputs are non-null, otherwise returns null. */
 fun AceEmbeddedUiSize(widthPx: Int?, heightPx: Int?) =
-    if (widthPx != null && heightPx != null) {
-        AceEmbeddedUiSize(widthPx, heightPx)
-    } else {
-        null
-    }
+  if (widthPx != null && heightPx != null) {
+    AceEmbeddedUiSize(widthPx, heightPx)
+  } else {
+    null
+  }

@@ -47,33 +47,33 @@ import kotlinx.coroutines.launch
  *   controls the overall lifetime of the effect.
  */
 class LaunchedEffectCompat(private val scope: CoroutineScope) {
-    private var job: Job? = null
-    private var lastKeys: Array<out Any?>? = null
+  private var job: Job? = null
+  private var lastKeys: Array<out Any?>? = null
 
-    /**
-     * Executes [block] only if [keys] is different from the last time this [LaunchedEffectCompat]
-     * executed [block].
-     *
-     * If the keys are different, the previously running block (if any) is canceled and the new
-     * [block] is launched as a new coroutine.
-     */
-    @MainThread
-    operator fun invoke(vararg keys: Any?, block: suspend CoroutineScope.() -> Unit) {
-        if (!lastKeys.contentDeepEquals(keys)) {
-            lastKeys = keys
+  /**
+   * Executes [block] only if [keys] is different from the last time this [LaunchedEffectCompat]
+   * executed [block].
+   *
+   * If the keys are different, the previously running block (if any) is canceled and the new
+   * [block] is launched as a new coroutine.
+   */
+  @MainThread
+  operator fun invoke(vararg keys: Any?, block: suspend CoroutineScope.() -> Unit) {
+    if (!lastKeys.contentDeepEquals(keys)) {
+      lastKeys = keys
 
-            job?.cancel()
-            job = scope.launch(block = block)
-        }
+      job?.cancel()
+      job = scope.launch(block = block)
     }
+  }
 
-    /**
-     * Cancels the currently running effect, if any. This is useful for cleanup when the owner of
-     * this LaunchedEffect is destroyed.
-     */
-    fun cancel() {
-        job?.cancel()
-        job = null
-        lastKeys = null
-    }
+  /**
+   * Cancels the currently running effect, if any. This is useful for cleanup when the owner of this
+   * LaunchedEffect is destroyed.
+   */
+  fun cancel() {
+    job?.cancel()
+    job = null
+    lastKeys = null
+  }
 }

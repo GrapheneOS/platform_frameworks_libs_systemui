@@ -25,29 +25,29 @@ import android.service.personalcontext.insight.InsightDisplayDetails
 
 /** Creates an [ActionableInsight] using an idiomatic Kotlin DSL. */
 inline fun actionableInsight(
-    actionDetails: InsightActionDetails,
-    displayDetails: InsightDisplayDetails,
-    originHints: Collection<PublishedContextHint>,
-    block: ActionableInsightKt.Dsl.() -> Unit = {},
+  actionDetails: InsightActionDetails,
+  displayDetails: InsightDisplayDetails,
+  originHints: Collection<PublishedContextHint>,
+  block: ActionableInsightKt.Dsl.() -> Unit = {},
 ): ActionableInsight =
-    ActionableInsightKt.Dsl(ActionableInsight.Builder(actionDetails, displayDetails))
-        .apply { this.originHints += originHints }
-        .apply(block)
-        .build()
+  ActionableInsightKt.Dsl(ActionableInsight.Builder(actionDetails, displayDetails))
+    .apply { this.originHints += originHints }
+    .apply(block)
+    .build()
 
 object ActionableInsightKt {
 
-    @DslMarker annotation class ActionableInsightDslMarker
+  @DslMarker annotation class ActionableInsightDslMarker
 
-    @ActionableInsightDslMarker
-    class Dsl(@PublishedApi internal val builder: ActionableInsight.Builder) {
+  @ActionableInsightDslMarker
+  class Dsl(@PublishedApi internal val builder: ActionableInsight.Builder) {
 
-        /** Allows adding originHints using the `+=` operator. */
-        val originHints = DslCollection<PublishedContextHint> { builder.addOriginHint(it) }
+    /** Allows adding originHints using the `+=` operator. */
+    val originHints = DslCollection<PublishedContextHint> { builder.addOriginHint(it) }
 
-        /** Allows adding tokens using the `+=` operator. */
-        val tokens = DslCollection<Token> { builder.addToken(it) }
+    /** Allows adding tokens using the `+=` operator. */
+    val tokens = DslCollection<Token> { builder.addToken(it) }
 
-        @PublishedApi internal fun build(): ActionableInsight = builder.build()
-    }
+    @PublishedApi internal fun build(): ActionableInsight = builder.build()
+  }
 }

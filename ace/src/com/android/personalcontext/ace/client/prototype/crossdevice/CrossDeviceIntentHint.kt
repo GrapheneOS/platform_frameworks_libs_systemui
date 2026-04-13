@@ -33,46 +33,46 @@ import com.android.personalcontext.ace.client.prototype.PrototypeHintId.CrossDev
  * @property extras The [extras][Intent.getExtras] of the intent.
  */
 data class CrossDeviceIntentHint(
-    val action: String?,
-    val packageName: String?,
-    val data: Uri?,
-    val type: String?,
-    val extras: Bundle?,
+  val action: String?,
+  val packageName: String?,
+  val data: Uri?,
+  val type: String?,
+  val extras: Bundle?,
 ) : PrototypeHint(CrossDeviceIntentHintId, this) {
 
-    override fun exportDataToBundle(bundle: Bundle) {
-        bundle.putString(KEY_ACTION, action)
-        bundle.putString(KEY_PACKAGE_NAME, packageName)
-        bundle.putParcelable(KEY_DATA, data)
-        bundle.putString(KEY_TYPE, type)
-        bundle.putBundle(KEY_EXTRAS, extras)
-    }
+  override fun exportDataToBundle(bundle: Bundle) {
+    bundle.putString(KEY_ACTION, action)
+    bundle.putString(KEY_PACKAGE_NAME, packageName)
+    bundle.putParcelable(KEY_DATA, data)
+    bundle.putString(KEY_TYPE, type)
+    bundle.putBundle(KEY_EXTRAS, extras)
+  }
 
-    companion object : Creator {
+  companion object : Creator {
 
-        override fun create(bundle: Bundle): PrototypeHint =
-            CrossDeviceIntentHint(
-                action = bundle.getString(KEY_ACTION),
-                packageName = bundle.getString(KEY_PACKAGE_NAME),
-                data = bundle.getParcelable(KEY_DATA, Uri::class.java),
-                type = bundle.getString(KEY_TYPE),
-                extras = bundle.getBundle(KEY_EXTRAS),
-            )
+    override fun create(bundle: Bundle): PrototypeHint =
+      CrossDeviceIntentHint(
+        action = bundle.getString(KEY_ACTION),
+        packageName = bundle.getString(KEY_PACKAGE_NAME),
+        data = bundle.getParcelable(KEY_DATA, Uri::class.java),
+        type = bundle.getString(KEY_TYPE),
+        extras = bundle.getBundle(KEY_EXTRAS),
+      )
 
-        private const val KEY_ACTION = "action"
-        private const val KEY_PACKAGE_NAME = "packageName"
-        private const val KEY_DATA = "data"
-        private const val KEY_TYPE = "type"
-        private const val KEY_EXTRAS = "extras"
+    private const val KEY_ACTION = "action"
+    private const val KEY_PACKAGE_NAME = "packageName"
+    private const val KEY_DATA = "data"
+    private const val KEY_TYPE = "type"
+    private const val KEY_EXTRAS = "extras"
 
-        /** Create a [CrossDeviceIntentHint] from an [Intent]. */
-        fun Intent.toCrossDeviceIntentHint() =
-            CrossDeviceIntentHint(
-                action = this.action,
-                packageName = this.`package`,
-                data = this.data,
-                type = this.type,
-                extras = this.extras,
-            )
-    }
+    /** Create a [CrossDeviceIntentHint] from an [Intent]. */
+    fun Intent.toCrossDeviceIntentHint() =
+      CrossDeviceIntentHint(
+        action = this.action,
+        packageName = this.`package`,
+        data = this.data,
+        type = this.type,
+        extras = this.extras,
+      )
+  }
 }

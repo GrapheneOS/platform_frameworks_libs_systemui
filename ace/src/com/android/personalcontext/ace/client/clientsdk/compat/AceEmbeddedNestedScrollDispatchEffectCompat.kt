@@ -15,6 +15,7 @@
  */
 package com.android.personalcontext.ace.client.clientsdk.compat
 
+import androidx.recyclerview.widget.RecyclerView
 import android.util.Log
 import android.view.View
 import android.widget.HorizontalScrollView
@@ -26,7 +27,6 @@ import androidx.core.view.ViewCompat.NestedScrollType
 import androidx.core.view.ViewCompat.SCROLL_AXIS_NONE
 import androidx.core.view.ViewCompat.ScrollAxis
 import androidx.core.widget.NestedScrollView
-import androidx.recyclerview.widget.RecyclerView
 import com.android.personalcontext.ace.client.clientsdk.compat.AceEmbeddedSurfaceViewCompat.Companion.TAG
 import com.android.personalcontext.ace.client.prototype.embeddedscroll.EmbeddedScrollInsight
 import com.android.personalcontext.ace.common.EmbeddedScrollEventType.SCROLL_DELTA
@@ -44,285 +44,281 @@ import com.android.personalcontext.ace.common.EmbeddedScrollEventType.SCROLL_STO
  * Call [onNestedScrollEvent] on this instance on each nested scroll event.
  */
 internal class AceEmbeddedNestedScrollDispatchEffectCompat(
-    override val view: AceEmbeddedSurfaceViewCompat
+  override val view: AceEmbeddedSurfaceViewCompat
 ) : AceEmbeddedSurfaceViewCompat.Effect, NestedScrollingChild3 {
 
-    private val childHelper = NestedScrollingChildHelper(view)
+  private val childHelper = NestedScrollingChildHelper(view)
 
-    private val parentConsumed = IntArray(2)
-    private val scrollOffset = IntArray(2)
+  private val parentConsumed = IntArray(2)
+  private val scrollOffset = IntArray(2)
 
-    /** Invoke [onNestedScrollEvent] on each nested scroll event from the DUI session. */
-    fun onNestedScrollEvent(event: EmbeddedScrollInsight) {
-        @Suppress("CheckReturnValue")
-        when (event.type) {
-            SCROLL_START -> {
-                handleScrollStart(event)
-            }
-            SCROLL_DELTA -> {
-                handleScrollDelta(event)
-            }
-            SCROLL_STOP -> {
-                handleScrollStop(event)
-            }
-        }
-    }
-
+  /** Invoke [onNestedScrollEvent] on each nested scroll event from the DUI session. */
+  fun onNestedScrollEvent(event: EmbeddedScrollInsight) {
     @Suppress("CheckReturnValue")
-    private fun handleScrollStart(event: EmbeddedScrollInsight) {
-        Log.d(TAG, String.format("NestedScrollDispatchEffect NestedScrollStartEvent: %s", event))
+    when (event.type) {
+      SCROLL_START -> {
+        handleScrollStart(event)
+      }
+      SCROLL_DELTA -> {
+        handleScrollDelta(event)
+      }
+      SCROLL_STOP -> {
+        handleScrollStop(event)
+      }
+    }
+  }
 
-        // Cancel any ongoing fling animations.
-        cancelParentFling(view)
+  @Suppress("CheckReturnValue")
+  private fun handleScrollStart(event: EmbeddedScrollInsight) {
+    Log.d(TAG, String.format("NestedScrollDispatchEffect NestedScrollStartEvent: %s", event))
 
-        if (event.axes != SCROLL_AXIS_NONE) {
-            startNestedScroll(event.axes)
-        }
+    // Cancel any ongoing fling animations.
+    cancelParentFling(view)
+
+    if (event.axes != SCROLL_AXIS_NONE) {
+      startNestedScroll(event.axes)
+    }
+  }
+
+  @Suppress("CheckReturnValue")
+  private fun handleScrollDelta(event: EmbeddedScrollInsight) {
+    Log.d(TAG, String.format("NestedScrollDispatchEffect NestedScrollDelta: %s", event))
+
+    val dx = -event.x.toInt()
+    val dy = -event.y.toInt()
+
+    if (dx != 0 || dy != 0) {
+      parentConsumed[0] = 0
+      parentConsumed[1] = 0
+      scrollOffset[0] = 0
+      scrollOffset[1] = 0
+
+      dispatchNestedPreScroll(dx, dy, parentConsumed, scrollOffset)
+      dispatchNestedScroll(
+        dxConsumed = 0,
+        dyConsumed = 0,
+        dxUnconsumed = dx - parentConsumed[0],
+        dyUnconsumed = dy - parentConsumed[1],
+        offsetInWindow = scrollOffset,
+        type = ViewCompat.TYPE_TOUCH,
+      )
+    }
+  }
+
+  @Suppress("CheckReturnValue")
+  private fun handleScrollStop(event: EmbeddedScrollInsight) {
+    Log.d(TAG, String.format("NestedScrollDispatchEffect NestedScrollStopEvent: %s", event))
+
+    val velocityX = -event.x
+    val velocityY = -event.y
+
+    if (velocityX != 0f || velocityY != 0f) {
+      dispatchNestedPreFling(velocityX, velocityY)
+      dispatchNestedFling(velocityX, velocityY, true)
     }
 
-    @Suppress("CheckReturnValue")
-    private fun handleScrollDelta(event: EmbeddedScrollInsight) {
-        Log.d(TAG, String.format("NestedScrollDispatchEffect NestedScrollDelta: %s", event))
+    stopNestedScroll()
+  }
 
-        val dx = -event.x.toInt()
-        val dy = -event.y.toInt()
-
-        if (dx != 0 || dy != 0) {
-            parentConsumed[0] = 0
-            parentConsumed[1] = 0
-            scrollOffset[0] = 0
-            scrollOffset[1] = 0
-
-            dispatchNestedPreScroll(dx, dy, parentConsumed, scrollOffset)
-            dispatchNestedScroll(
-                dxConsumed = 0,
-                dyConsumed = 0,
-                dxUnconsumed = dx - parentConsumed[0],
-                dyUnconsumed = dy - parentConsumed[1],
-                offsetInWindow = scrollOffset,
-                type = ViewCompat.TYPE_TOUCH,
-            )
-        }
+  private fun cancelParentFling(view: View) {
+    var parent = view.parent
+    while (parent != null) {
+      when (parent) {
+        is NestedScrollView -> parent.fling(0)
+        is ScrollView -> parent.fling(0)
+        is HorizontalScrollView -> parent.fling(0)
+        is RecyclerView -> parent.stopScroll()
+      }
+      parent = parent.parent
     }
+  }
 
-    @Suppress("CheckReturnValue")
-    private fun handleScrollStop(event: EmbeddedScrollInsight) {
-        Log.d(TAG, String.format("NestedScrollDispatchEffect NestedScrollStopEvent: %s", event))
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
+   * with the same signature to implement the standard policy.
+   */
+  fun onDetachedFromWindow() {
+    return childHelper.onDetachedFromWindow()
+  }
 
-        val velocityX = -event.x
-        val velocityY = -event.y
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
+   * with the same signature to implement the standard policy.
+   */
+  override fun setNestedScrollingEnabled(enabled: Boolean) {
+    return childHelper.setNestedScrollingEnabled(enabled)
+  }
 
-        if (velocityX != 0f || velocityY != 0f) {
-            dispatchNestedPreFling(velocityX, velocityY)
-            dispatchNestedFling(velocityX, velocityY, true)
-        }
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
+   * with the same signature to implement the standard policy.
+   */
+  override fun isNestedScrollingEnabled(): Boolean {
+    return childHelper.isNestedScrollingEnabled
+  }
 
-        stopNestedScroll()
-    }
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
+   * with the same signature to implement the standard policy.
+   */
+  override fun hasNestedScrollingParent(): Boolean {
+    return childHelper.hasNestedScrollingParent()
+  }
 
-    private fun cancelParentFling(view: View) {
-        var parent = view.parent
-        while (parent != null) {
-            when (parent) {
-                is NestedScrollView -> parent.fling(0)
-                is ScrollView -> parent.fling(0)
-                is HorizontalScrollView -> parent.fling(0)
-                is RecyclerView -> parent.stopScroll()
-            }
-            parent = parent.parent
-        }
-    }
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
+   * with the same signature to implement the standard policy.
+   */
+  override fun hasNestedScrollingParent(@NestedScrollType type: Int): Boolean {
+    return childHelper.hasNestedScrollingParent(type)
+  }
 
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
-     * with the same signature to implement the standard policy.
-     */
-    fun onDetachedFromWindow() {
-        return childHelper.onDetachedFromWindow()
-    }
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
+   * with the same signature to implement the standard policy.
+   */
+  override fun startNestedScroll(axes: Int): Boolean {
+    return childHelper.startNestedScroll(axes)
+  }
 
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
-     * with the same signature to implement the standard policy.
-     */
-    override fun setNestedScrollingEnabled(enabled: Boolean) {
-        return childHelper.setNestedScrollingEnabled(enabled)
-    }
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
+   * with the same signature to implement the standard policy.
+   */
+  override fun startNestedScroll(@ScrollAxis axes: Int, @NestedScrollType type: Int): Boolean {
+    return childHelper.startNestedScroll(axes, type)
+  }
 
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
-     * with the same signature to implement the standard policy.
-     */
-    override fun isNestedScrollingEnabled(): Boolean {
-        return childHelper.isNestedScrollingEnabled
-    }
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
+   * with the same signature to implement the standard policy.
+   */
+  override fun stopNestedScroll() {
+    return childHelper.stopNestedScroll()
+  }
 
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
-     * with the same signature to implement the standard policy.
-     */
-    override fun hasNestedScrollingParent(): Boolean {
-        return childHelper.hasNestedScrollingParent()
-    }
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
+   * with the same signature to implement the standard policy.
+   */
+  override fun stopNestedScroll(@NestedScrollType type: Int) {
+    return childHelper.stopNestedScroll(type)
+  }
 
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
-     * with the same signature to implement the standard policy.
-     */
-    override fun hasNestedScrollingParent(@NestedScrollType type: Int): Boolean {
-        return childHelper.hasNestedScrollingParent(type)
-    }
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
+   * with the same signature to implement the standard policy.
+   */
+  override fun dispatchNestedScroll(
+    dxConsumed: Int,
+    dyConsumed: Int,
+    dxUnconsumed: Int,
+    dyUnconsumed: Int,
+    offsetInWindow: IntArray?,
+  ): Boolean {
+    return childHelper.dispatchNestedScroll(
+      dxConsumed,
+      dyConsumed,
+      dxUnconsumed,
+      dyUnconsumed,
+      offsetInWindow,
+    )
+  }
 
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
-     * with the same signature to implement the standard policy.
-     */
-    override fun startNestedScroll(axes: Int): Boolean {
-        return childHelper.startNestedScroll(axes)
-    }
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
+   * with the same signature to implement the standard policy.
+   */
+  override fun dispatchNestedScroll(
+    dxConsumed: Int,
+    dyConsumed: Int,
+    dxUnconsumed: Int,
+    dyUnconsumed: Int,
+    offsetInWindow: IntArray?,
+    @NestedScrollType type: Int,
+  ): Boolean {
+    return childHelper.dispatchNestedScroll(
+      dxConsumed,
+      dyConsumed,
+      dxUnconsumed,
+      dyUnconsumed,
+      offsetInWindow,
+      type,
+    )
+  }
 
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
-     * with the same signature to implement the standard policy.
-     */
-    override fun startNestedScroll(@ScrollAxis axes: Int, @NestedScrollType type: Int): Boolean {
-        return childHelper.startNestedScroll(axes, type)
-    }
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
+   * with the same signature to implement the standard policy.
+   */
+  override fun dispatchNestedScroll(
+    dxConsumed: Int,
+    dyConsumed: Int,
+    dxUnconsumed: Int,
+    dyUnconsumed: Int,
+    offsetInWindow: IntArray?,
+    @NestedScrollType type: Int,
+    consumed: IntArray,
+  ) {
+    return childHelper.dispatchNestedScroll(
+      dxConsumed,
+      dyConsumed,
+      dxUnconsumed,
+      dyUnconsumed,
+      offsetInWindow,
+      type,
+      consumed,
+    )
+  }
 
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
-     * with the same signature to implement the standard policy.
-     */
-    override fun stopNestedScroll() {
-        return childHelper.stopNestedScroll()
-    }
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
+   * with the same signature to implement the standard policy.
+   */
+  override fun dispatchNestedPreScroll(
+    dx: Int,
+    dy: Int,
+    consumed: IntArray?,
+    offsetInWindow: IntArray?,
+  ): Boolean {
+    return childHelper.dispatchNestedPreScroll(dx, dy, consumed, offsetInWindow)
+  }
 
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
-     * with the same signature to implement the standard policy.
-     */
-    override fun stopNestedScroll(@NestedScrollType type: Int) {
-        return childHelper.stopNestedScroll(type)
-    }
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
+   * with the same signature to implement the standard policy.
+   */
+  override fun dispatchNestedPreScroll(
+    dx: Int,
+    dy: Int,
+    consumed: IntArray?,
+    offsetInWindow: IntArray?,
+    @NestedScrollType type: Int,
+  ): Boolean {
+    return childHelper.dispatchNestedPreScroll(dx, dy, consumed, offsetInWindow, type)
+  }
 
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
-     * with the same signature to implement the standard policy.
-     */
-    override fun dispatchNestedScroll(
-        dxConsumed: Int,
-        dyConsumed: Int,
-        dxUnconsumed: Int,
-        dyUnconsumed: Int,
-        offsetInWindow: IntArray?,
-    ): Boolean {
-        return childHelper.dispatchNestedScroll(
-            dxConsumed,
-            dyConsumed,
-            dxUnconsumed,
-            dyUnconsumed,
-            offsetInWindow,
-        )
-    }
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
+   * with the same signature to implement the standard policy.
+   */
+  override fun dispatchNestedFling(velocityX: Float, velocityY: Float, consumed: Boolean): Boolean {
+    return childHelper.dispatchNestedFling(velocityX, velocityY, consumed)
+  }
 
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
-     * with the same signature to implement the standard policy.
-     */
-    override fun dispatchNestedScroll(
-        dxConsumed: Int,
-        dyConsumed: Int,
-        dxUnconsumed: Int,
-        dyUnconsumed: Int,
-        offsetInWindow: IntArray?,
-        @NestedScrollType type: Int,
-    ): Boolean {
-        return childHelper.dispatchNestedScroll(
-            dxConsumed,
-            dyConsumed,
-            dxUnconsumed,
-            dyUnconsumed,
-            offsetInWindow,
-            type,
-        )
-    }
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
+   * with the same signature to implement the standard policy.
+   */
+  override fun dispatchNestedPreFling(velocityX: Float, velocityY: Float): Boolean {
+    return childHelper.dispatchNestedPreFling(velocityX, velocityY)
+  }
 
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
-     * with the same signature to implement the standard policy.
-     */
-    override fun dispatchNestedScroll(
-        dxConsumed: Int,
-        dyConsumed: Int,
-        dxUnconsumed: Int,
-        dyUnconsumed: Int,
-        offsetInWindow: IntArray?,
-        @NestedScrollType type: Int,
-        consumed: IntArray,
-    ) {
-        return childHelper.dispatchNestedScroll(
-            dxConsumed,
-            dyConsumed,
-            dxUnconsumed,
-            dyUnconsumed,
-            offsetInWindow,
-            type,
-            consumed,
-        )
-    }
-
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
-     * with the same signature to implement the standard policy.
-     */
-    override fun dispatchNestedPreScroll(
-        dx: Int,
-        dy: Int,
-        consumed: IntArray?,
-        offsetInWindow: IntArray?,
-    ): Boolean {
-        return childHelper.dispatchNestedPreScroll(dx, dy, consumed, offsetInWindow)
-    }
-
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
-     * with the same signature to implement the standard policy.
-     */
-    override fun dispatchNestedPreScroll(
-        dx: Int,
-        dy: Int,
-        consumed: IntArray?,
-        offsetInWindow: IntArray?,
-        @NestedScrollType type: Int,
-    ): Boolean {
-        return childHelper.dispatchNestedPreScroll(dx, dy, consumed, offsetInWindow, type)
-    }
-
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
-     * with the same signature to implement the standard policy.
-     */
-    override fun dispatchNestedFling(
-        velocityX: Float,
-        velocityY: Float,
-        consumed: Boolean,
-    ): Boolean {
-        return childHelper.dispatchNestedFling(velocityX, velocityY, consumed)
-    }
-
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
-     * with the same signature to implement the standard policy.
-     */
-    override fun dispatchNestedPreFling(velocityX: Float, velocityY: Float): Boolean {
-        return childHelper.dispatchNestedPreFling(velocityX, velocityY)
-    }
-
-    /**
-     * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
-     * with the same signature to implement the standard policy.
-     */
-    fun onStopNestedScroll(child: View) {
-        return childHelper.onStopNestedScroll(child)
-    }
+  /**
+   * This is a delegate method. Call it from your [AceEmbeddedSurfaceViewCompat] subclass method
+   * with the same signature to implement the standard policy.
+   */
+  fun onStopNestedScroll(child: View) {
+    return childHelper.onStopNestedScroll(child)
+  }
 }

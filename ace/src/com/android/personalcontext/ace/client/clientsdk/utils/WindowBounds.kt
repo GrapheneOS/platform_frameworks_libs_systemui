@@ -21,6 +21,6 @@ import androidx.window.layout.WindowMetricsCalculator
 
 /** Returns the window bounds. */
 fun Context.windowBounds(): Rect {
-    val windowMetrics = WindowMetricsCalculator.getOrCreate().computeCurrentWindowMetrics(this)
-    return windowMetrics.bounds
+  val windowMetrics = WindowMetricsCalculator.getOrCreate().computeCurrentWindowMetrics(this)
+  return windowMetrics.bounds
 }

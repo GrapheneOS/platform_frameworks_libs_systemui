@@ -19,29 +19,30 @@ package com.android.personalcontext.ace.visualizer.compat
 
 import android.service.personalcontext.insight.ContextInsight
 
-/** Note: Before accessing any of the vals, first check [isCardInsight]. */
 interface CardInsightCompat {
 
-    /** Whether the [ContextInsight] is a card insight. */
-    fun ContextInsight.isCardInsight(): Boolean = false
+  /**
+   * Runs the [block] if [insight] is a card insight, providing the safely validated insight as a
+   * parameter to the lambda. Returns null if it is not a card insight.
+   */
+  fun <T> ifCardInsight(insight: ContextInsight, block: (SafeCardInsight) -> T): T? = null
+
+  /** A safe wrapper that exposes properties for the card insight. */
+  interface SafeCardInsight {
 
     /** Returns the title of this card insight. */
-    val ContextInsight.title: ContextInsight?
-        get() = throw UnsupportedOperationException()
+    val title: ContextInsight?
 
     /** Returns the header of this card insight. */
-    val ContextInsight.header: ContextInsight?
-        get() = throw UnsupportedOperationException()
+    val header: ContextInsight?
 
     /** Returns the body of this card insight. */
-    val ContextInsight.body: ContextInsight
-        get() = throw UnsupportedOperationException()
+    val body: ContextInsight
 
     /** Returns the footer of this card insight. */
-    val ContextInsight.footer: ContextInsight?
-        get() = throw UnsupportedOperationException()
+    val footer: ContextInsight?
 
     /** Returns the actions of this card insight. */
-    val ContextInsight.actions: ContextInsight?
-        get() = throw UnsupportedOperationException()
+    val actions: ContextInsight?
+  }
 }

@@ -44,88 +44,84 @@ import kotlinx.coroutines.launch
  */
 @Composable
 internal fun AceEmbeddedScrollDispatchEffect(sessionState: AceEmbeddedSessionState) {
-    val nestedScrollDispatcher = remember { NestedScrollDispatcher() }
-    val nestedScrollConnection = remember {
-        object : NestedScrollConnection {
-            // No-op by design, since we only care about dispatching the nested scroll event.
+  val nestedScrollDispatcher = remember { NestedScrollDispatcher() }
+  val nestedScrollConnection = remember {
+    object : NestedScrollConnection {
+      // No-op by design, since we only care about dispatching the nested scroll event.
+    }
+  }
+
+  Box(modifier = Modifier.nestedScroll(nestedScrollConnection, nestedScrollDispatcher))
+
+  LaunchedEffect(Unit) {
+    launch {
+      var flingJob: Job? = null
+
+      sessionState.insightFlow
+        .mapNotNull { it.toPrototypeInsight<EmbeddedScrollInsight>() }
+        .collect { event ->
+          when (event.type) {
+            SCROLL_START -> {
+              nestedScrollDispatcher.handleScrollStart(event)
+            }
+            SCROLL_DELTA -> {
+              nestedScrollDispatcher.handleScrollDelta(event)
+            }
+            SCROLL_STOP -> {
+              flingJob?.cancel()
+              flingJob = nestedScrollDispatcher.handleScrollStop(event)
+            }
+          }
         }
     }
-
-    Box(modifier = Modifier.nestedScroll(nestedScrollConnection, nestedScrollDispatcher))
-
-    LaunchedEffect(Unit) {
-        launch {
-            var flingJob: Job? = null
-
-            sessionState.insightFlow
-                .mapNotNull { it.toPrototypeInsight<EmbeddedScrollInsight>() }
-                .collect { event ->
-                    when (event.type) {
-                        SCROLL_START -> {
-                            nestedScrollDispatcher.handleScrollStart(event)
-                        }
-                        SCROLL_DELTA -> {
-                            nestedScrollDispatcher.handleScrollDelta(event)
-                        }
-                        SCROLL_STOP -> {
-                            flingJob?.cancel()
-                            flingJob = nestedScrollDispatcher.handleScrollStop(event)
-                        }
-                    }
-                }
-        }
-    }
+  }
 }
 
 private fun NestedScrollDispatcher.handleScrollStart(event: EmbeddedScrollInsight) {
-    Log.v(TAG, "AceEmbeddedScrollDispatchEffect EmbeddedScrollStart: $event")
+  Log.v(TAG, "AceEmbeddedScrollDispatchEffect EmbeddedScrollStart: $event")
 
-    // Cancel any ongoing fling animations.
-    coroutineScope.coroutineContext.cancelChildren()
+  // Cancel any ongoing fling animations.
+  coroutineScope.coroutineContext.cancelChildren()
 }
 
 private fun NestedScrollDispatcher.handleScrollDelta(event: EmbeddedScrollInsight) {
-    Log.v(TAG, "AceEmbeddedScrollDispatchEffect EmbeddedScrollDelta: $event")
+  Log.v(TAG, "AceEmbeddedScrollDispatchEffect EmbeddedScrollDelta: $event")
 
-    // Ask parents first if they want to pre consume.
-    val dx = event.x
-    val dy = event.y
+  // Ask parents first if they want to pre consume.
+  val dx = event.x
+  val dy = event.y
 
-    if (dx != 0f || dy != 0f) {
-        val parentsConsumed =
-            dispatchPreScroll(
-                available = Offset(x = dx, y = dy),
-                source = NestedScrollSource.UserInput,
-            )
+  if (dx != 0f || dy != 0f) {
+    val parentsConsumed =
+      dispatchPreScroll(available = Offset(x = dx, y = dy), source = NestedScrollSource.UserInput)
 
-        // Dispatch as a post scroll what's left after pre-scroll.
-        dispatchPostScroll(
-            consumed = Offset.Zero,
-            available = Offset(x = dx - parentsConsumed.x, y = dy - parentsConsumed.y),
-            source = NestedScrollSource.UserInput,
-        )
-    }
+    // Dispatch as a post scroll what's left after pre-scroll.
+    dispatchPostScroll(
+      consumed = Offset.Zero,
+      available = Offset(x = dx - parentsConsumed.x, y = dy - parentsConsumed.y),
+      source = NestedScrollSource.UserInput,
+    )
+  }
 }
 
 private fun NestedScrollDispatcher.handleScrollStop(event: EmbeddedScrollInsight): Job? {
-    Log.v(TAG, "AceEmbeddedScrollDispatchEffect EmbeddedScrollStop: $event")
+  Log.v(TAG, "AceEmbeddedScrollDispatchEffect EmbeddedScrollStop: $event")
 
-    // Ask parents first if they want to pre consume.
-    val velocityX = event.x
-    val velocityY = event.y
+  // Ask parents first if they want to pre consume.
+  val velocityX = event.x
+  val velocityY = event.y
 
-    if (velocityX == 0f && velocityY == 0f) return null
+  if (velocityX == 0f && velocityY == 0f) return null
 
-    return coroutineScope.launch {
-        val parentsConsumed = dispatchPreFling(available = Velocity(x = velocityX, y = velocityY))
+  return coroutineScope.launch {
+    val parentsConsumed = dispatchPreFling(available = Velocity(x = velocityX, y = velocityY))
 
-        // Dispatch as a post fling what's left after pre-fling.
-        dispatchPostFling(
-            consumed = Velocity.Zero,
-            available =
-                Velocity(x = velocityX - parentsConsumed.x, y = velocityY - parentsConsumed.y),
-        )
-    }
+    // Dispatch as a post fling what's left after pre-fling.
+    dispatchPostFling(
+      consumed = Velocity.Zero,
+      available = Velocity(x = velocityX - parentsConsumed.x, y = velocityY - parentsConsumed.y),
+    )
+  }
 }
 
 private const val TAG = "AceEmbeddedSurfaceView"

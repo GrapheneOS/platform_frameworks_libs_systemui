@@ -22,12 +22,12 @@ import android.service.personalcontext.embedded.InsightSurfaceSession
  * [com.android.personalcontext.ace.client.prototype.serversideclose.ServerSideCloseInsight].
  */
 data class ServerSideCloseException(val session: InsightSurfaceSession) :
-    Exception("Session was server-side closed: $session")
+  Exception("Session was server-side closed: $session")
 
 /** When we receive a server error via the onError callback before the session has been created. */
 class SessionNotAvailableException(override val cause: Exception) :
-    Exception("Session encountered error before SurfacePackage was received", cause)
+  Exception("Session encountered error before SurfacePackage was received", cause)
 
 /** When we receive a server error via the onError callback after the session had been created. */
 data class SessionErrorException(override val cause: Exception) :
-    Exception("Session encountered error", cause)
+  Exception("Session encountered error", cause)

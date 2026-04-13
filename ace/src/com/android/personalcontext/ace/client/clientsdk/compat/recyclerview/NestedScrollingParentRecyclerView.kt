@@ -16,6 +16,8 @@
 package com.android.personalcontext.ace.client.clientsdk.compat.recyclerview
 
 import android.content.Context
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.view.NestedScrollingParent3
@@ -23,8 +25,6 @@ import androidx.core.view.NestedScrollingParentHelper
 import androidx.core.view.ViewCompat
 import androidx.core.view.ViewCompat.NestedScrollType
 import androidx.core.view.ViewCompat.ScrollAxis
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 
 /**
  * A [RecyclerView] that implements [NestedScrollingParent3], acting as a basic nested scrolling
@@ -33,103 +33,103 @@ import androidx.recyclerview.widget.RecyclerView
 class NestedScrollingParentRecyclerView
 @JvmOverloads
 constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0) :
-    RecyclerView(context, attrs, defStyleAttr), NestedScrollingParent3 {
+  RecyclerView(context, attrs, defStyleAttr), NestedScrollingParent3 {
 
-    private val parentHelper = NestedScrollingParentHelper(this)
+  private val parentHelper = NestedScrollingParentHelper(this)
 
-    init {
-        isNestedScrollingEnabled = true
+  init {
+    isNestedScrollingEnabled = true
+  }
+
+  @Orientation
+  private val orientation: Int?
+    get() = (this.layoutManager as? LinearLayoutManager)?.orientation
+
+  override fun onStartNestedScroll(
+    child: View,
+    target: View,
+    @ScrollAxis axes: Int,
+    type: Int,
+  ): Boolean {
+    return when (orientation) {
+      VERTICAL -> axes and ViewCompat.SCROLL_AXIS_VERTICAL != 0
+      HORIZONTAL -> axes and ViewCompat.SCROLL_AXIS_HORIZONTAL != 0
+      else -> false
     }
+  }
 
-    @Orientation
-    private val orientation: Int?
-        get() = (this.layoutManager as? LinearLayoutManager)?.orientation
+  override fun onNestedPreScroll(target: View, dx: Int, dy: Int, consumed: IntArray, type: Int) {
+    return super.onNestedPreScroll(target, dx, dy, consumed)
+  }
 
-    override fun onStartNestedScroll(
-        child: View,
-        target: View,
-        @ScrollAxis axes: Int,
-        type: Int,
-    ): Boolean {
-        return when (orientation) {
-            VERTICAL -> axes and ViewCompat.SCROLL_AXIS_VERTICAL != 0
-            HORIZONTAL -> axes and ViewCompat.SCROLL_AXIS_HORIZONTAL != 0
-            else -> false
-        }
-    }
+  override fun onNestedScroll(
+    target: View,
+    dxConsumed: Int,
+    dyConsumed: Int,
+    dxUnconsumed: Int,
+    dyUnconsumed: Int,
+    type: Int,
+  ) {
+    scrollBy(dxUnconsumed, dyUnconsumed)
+  }
 
-    override fun onNestedPreScroll(target: View, dx: Int, dy: Int, consumed: IntArray, type: Int) {
-        return super.onNestedPreScroll(target, dx, dy, consumed)
-    }
+  override fun onNestedScroll(
+    target: View,
+    dxConsumed: Int,
+    dyConsumed: Int,
+    dxUnconsumed: Int,
+    dyUnconsumed: Int,
+    type: Int,
+    consumed: IntArray,
+  ) {
+    scrollBy(dxUnconsumed, dyUnconsumed)
 
-    override fun onNestedScroll(
-        target: View,
-        dxConsumed: Int,
-        dyConsumed: Int,
-        dxUnconsumed: Int,
-        dyUnconsumed: Int,
-        type: Int,
-    ) {
-        scrollBy(dxUnconsumed, dyUnconsumed)
-    }
+    consumed[0] = dxUnconsumed
+    consumed[1] = dyUnconsumed
+  }
 
-    override fun onNestedScroll(
-        target: View,
-        dxConsumed: Int,
-        dyConsumed: Int,
-        dxUnconsumed: Int,
-        dyUnconsumed: Int,
-        type: Int,
-        consumed: IntArray,
-    ) {
-        scrollBy(dxUnconsumed, dyUnconsumed)
+  override fun onNestedPreFling(target: View, velocityX: Float, velocityY: Float): Boolean {
+    return super.onNestedPreFling(target, velocityX, velocityY)
+  }
 
-        consumed[0] = dxUnconsumed
-        consumed[1] = dyUnconsumed
-    }
+  override fun onNestedFling(
+    target: View,
+    velocityX: Float,
+    velocityY: Float,
+    consumed: Boolean,
+  ): Boolean {
+    return fling(velocityX.toInt(), velocityY.toInt())
+  }
 
-    override fun onNestedPreFling(target: View, velocityX: Float, velocityY: Float): Boolean {
-        return super.onNestedPreFling(target, velocityX, velocityY)
-    }
+  // region NestedScrollParent3
+  // -----------------------------------------------------------------------------------------------
 
-    override fun onNestedFling(
-        target: View,
-        velocityX: Float,
-        velocityY: Float,
-        consumed: Boolean,
-    ): Boolean {
-        return fling(velocityX.toInt(), velocityY.toInt())
-    }
+  override fun onNestedScrollAccepted(child: View, target: View, @ScrollAxis axes: Int) {
+    return parentHelper.onNestedScrollAccepted(child, target, axes)
+  }
 
-    // region NestedScrollParent3
-    // -----------------------------------------------------------------------------------------------
+  override fun onNestedScrollAccepted(
+    child: View,
+    target: View,
+    @ScrollAxis axes: Int,
+    @NestedScrollType type: Int,
+  ) {
+    return parentHelper.onNestedScrollAccepted(child, target, axes, type)
+  }
 
-    override fun onNestedScrollAccepted(child: View, target: View, @ScrollAxis axes: Int) {
-        return parentHelper.onNestedScrollAccepted(child, target, axes)
-    }
+  @ScrollAxis
+  override fun getNestedScrollAxes(): Int {
+    return parentHelper.nestedScrollAxes
+  }
 
-    override fun onNestedScrollAccepted(
-        child: View,
-        target: View,
-        @ScrollAxis axes: Int,
-        @NestedScrollType type: Int,
-    ) {
-        return parentHelper.onNestedScrollAccepted(child, target, axes, type)
-    }
+  override fun onStopNestedScroll(target: View) {
+    return parentHelper.onStopNestedScroll(target)
+  }
 
-    @ScrollAxis
-    override fun getNestedScrollAxes(): Int {
-        return parentHelper.nestedScrollAxes
-    }
+  override fun onStopNestedScroll(target: View, @NestedScrollType type: Int) {
+    return parentHelper.onStopNestedScroll(target, type)
+  }
 
-    override fun onStopNestedScroll(target: View) {
-        return parentHelper.onStopNestedScroll(target)
-    }
-
-    override fun onStopNestedScroll(target: View, @NestedScrollType type: Int) {
-        return parentHelper.onStopNestedScroll(target, type)
-    }
-
-    // -----------------------------------------------------------------------------------------------
-    // endregion
+  // -----------------------------------------------------------------------------------------------
+  // endregion
 }

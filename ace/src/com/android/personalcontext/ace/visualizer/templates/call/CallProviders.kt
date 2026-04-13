@@ -18,7 +18,7 @@ package com.android.personalcontext.ace.visualizer.templates.call
 import androidx.compose.runtime.compositionLocalOf
 import com.android.personalcontext.ace.visualizer.compat.InsightGridCompat
 
-internal val LocalInsightGridCompat =
-    compositionLocalOf<InsightGridCompat> {
-        error("[CallEmbedded] #LocalInsightGridCompat InsightGridCompat not provided")
-    }
+val LocalInsightGridCompat =
+  compositionLocalOf<InsightGridCompat> {
+    error("[CallEmbedded] #LocalInsightGridCompat InsightGridCompat not provided")
+  }

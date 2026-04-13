@@ -39,51 +39,51 @@ import com.android.personalcontext.ace.client.clientsdk.utils.windowBounds
  */
 @Composable
 internal fun AceEmbeddedOverlapDetectionEffect(
-    modifier: Modifier,
-    overlapState: AceEmbeddedOverlapState,
+  modifier: Modifier,
+  overlapState: AceEmbeddedOverlapState,
 ) {
-    val overlapState = overlapState as AceEmbeddedOverlapStateImpl
+  val overlapState = overlapState as AceEmbeddedOverlapStateImpl
 
-    val context = LocalContext.current
-    val windowBounds = remember(context) { context.windowBounds().toComposeRect() }
+  val context = LocalContext.current
+  val windowBounds = remember(context) { context.windowBounds().toComposeRect() }
 
-    val overlapBehavior = overlapState.overlapBehavior
-    val overlapInsets = overlapState.overlapInsets
+  val overlapBehavior = overlapState.overlapBehavior
+  val overlapInsets = overlapState.overlapInsets
 
-    if (overlapBehavior is SetZOrderBehind) {
-        Box(
-            modifier =
-                modifier.onGloballyPositioned { layoutCoordinates ->
-                    Log.v(
-                        TAG,
-                        "AceEmbeddedOverlapDetectionEffect windowBounds: $windowBounds, overlapInsets: $overlapInsets",
-                    )
+  if (overlapBehavior is SetZOrderBehind) {
+    Box(
+      modifier =
+        modifier.onGloballyPositioned { layoutCoordinates ->
+          Log.v(
+            TAG,
+            "AceEmbeddedOverlapDetectionEffect windowBounds: $windowBounds, overlapInsets: $overlapInsets",
+          )
 
-                    val childBounds = layoutCoordinates.unclippedBoundsInWindow()
-                    val safeBounds = windowBounds.insetBy(overlapInsets)
+          val childBounds = layoutCoordinates.unclippedBoundsInWindow()
+          val safeBounds = windowBounds.insetBy(overlapInsets)
 
-                    overlapState.isOverlapping = childBounds.exceeds(safeBounds)
+          overlapState.isOverlapping = childBounds.exceeds(safeBounds)
 
-                    Log.v(
-                        TAG,
-                        "AceEmbeddedOverlapDetectionEffect childBounds: $childBounds, isOverlapping: ${overlapState.isOverlapping}",
-                    )
-                }
-        )
-    } else {
-        // Run once when overlapBehavior is not SetZOrderBehind.
-        LaunchedEffect(Unit) { overlapState.isOverlapping = false }
-    }
+          Log.v(
+            TAG,
+            "AceEmbeddedOverlapDetectionEffect childBounds: $childBounds, isOverlapping: ${overlapState.isOverlapping}",
+          )
+        }
+    )
+  } else {
+    // Run once when overlapBehavior is not SetZOrderBehind.
+    LaunchedEffect(Unit) { overlapState.isOverlapping = false }
+  }
 }
 
 private const val TAG = "AceEmbeddedSurfaceView"
 
 /** Returns unclipped bounds for the [LayoutCoordinates]. */
 fun LayoutCoordinates.unclippedBoundsInWindow(): Rect {
-    return Rect(positionInWindow(), size.toSize())
+  return Rect(positionInWindow(), size.toSize())
 }
 
 /** Returns clipped bounds for the [LayoutCoordinates]. */
 fun LayoutCoordinates.clippedBoundsInWindow(): Rect {
-    return boundsInWindow()
+  return boundsInWindow()
 }
