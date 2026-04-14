@@ -1,0 +1,13 @@
+edition = "2024";
+
+package com.android.tunable;
+
+// Metadata options for customizing spring physics fields in client tools.
+message TunableSpringMetadata {
+  bool allow_predefined = 1[default = true];
+  float min_damping = 2[default = 0.0];
+  float max_damping = 3[default = 2.0];
+  float min_stiffness = 4[default = 1];
+  float max_stiffness = 5[default = 10000];
+}
+

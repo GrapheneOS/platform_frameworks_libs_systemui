@@ -1,0 +1,10 @@
+edition = "2024";
+
+package com.android.tunable;
+
+
+// Defines standard, reusable spring physics parameters.
+message SpringParameters {
+  float damping_ratio = 1;
+  float stiffness_ratio = 2;
+}

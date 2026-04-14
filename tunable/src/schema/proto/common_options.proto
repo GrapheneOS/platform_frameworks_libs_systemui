@@ -1,0 +1,40 @@
+edition = "2024";
+
+package com.android.tunable;
+
+import "google/protobuf/descriptor.proto";
+
+// Identifies the root message as a tunable unit
+message TunableUnitMetadata {
+  string name = 1;
+}
+
+// General metadata for any message
+message TunableMessageMetadata {
+  string description = 1;
+}
+
+// General metadata for any tunable field
+message TunableFieldMetadata {
+  string label = 1;
+  string description = 2;
+}
+
+// Metadata specific to numeric fields
+message TunableNumberFieldMetadata {
+  float min_value = 1;
+  float max_value = 2;
+  float step = 3;
+  string unit = 4;
+  string format = 5;
+  EditorWidget widget = 6;
+  bool logarithmic = 7;
+
+  // Editing widget preference
+  enum EditorWidget {
+    DEFAULT = 0;
+    SLIDER = 1;
+    INPUT_BOX = 2;
+    SLIDER_AND_INPUT = 3;
+  }
+}

@@ -202,6 +202,13 @@ flag {
 }
 
 flag {
+    name: "tunable"
+    namespace: "systemui"
+    description: "Enable tuning of tunable values"
+    bug: "511114882"
+}
+
+flag {
     name: "workspace_items_label_hidden"
     namespace: "launcher"
     description: "Gives the user the option to hide app icon labels on the workspace"

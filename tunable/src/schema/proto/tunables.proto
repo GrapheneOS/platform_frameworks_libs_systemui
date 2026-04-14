@@ -1,0 +1,21 @@
+edition = "2024";
+
+package com.android.tunable;
+
+import "google/protobuf/descriptor.proto";
+import "common_options.proto";
+import "springs_options.proto";
+
+
+// Custom field-level metadata extensions for tunable parameters.
+extend google.protobuf.FieldOptions {
+  TunableFieldMetadata tunable_field = 51000;
+  TunableNumberFieldMetadata tunable_number = 51001;
+  TunableSpringMetadata tunable_spring = 51002;
+}
+
+// Custom message-level metadata extensions to define top-level tunable units.
+extend google.protobuf.MessageOptions {
+  TunableUnitMetadata tunable_unit = 51002;
+  TunableMessageMetadata tunable_message = 51003;
+}

@@ -24,10 +24,10 @@ android_library {
     sdk_version: "current",
     min_sdk_version: "31",
     static_libs: [
-        "androidx.compose.runtime_runtime",
-        "androidx.compose.material3_material3",
-        "androidx.compose.ui_ui-util",
         "androidx.compose.foundation_foundation-layout",
+        "androidx.compose.material3_material3",
+        "androidx.compose.runtime_runtime",
+        "androidx.compose.ui_ui-util",
     ],
     srcs: [
         "src/**/*.kt",

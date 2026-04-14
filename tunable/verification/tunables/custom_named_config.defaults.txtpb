@@ -1,0 +1,4 @@
+# proto-file: custom_named_config.proto
+# proto-message: com.android.tunable.verification.CustomNamedConfig
+
+some_factor: 10.0
