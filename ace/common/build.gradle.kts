@@ -25,4 +25,5 @@ android {
 dependencies {
     api(libs.androidx.annotation)
     api(libs.androidx.core.ktx)
+    implementation("androidx.compose.ui:ui-graphics:1.7.0")
 }
