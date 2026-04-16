@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(HapticsExperimentalApi::class)
+
 package com.android.mechanics.view
 
 import android.platform.test.annotations.MotionTest
@@ -21,6 +23,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.android.mechanics.MotionValueTest.Companion.B1
 import com.android.mechanics.MotionValueTest.Companion.B2
 import com.android.mechanics.MotionValueTest.Companion.specBuilder
+import com.android.mechanics.haptics.BreakpointHaptics
+import com.android.mechanics.haptics.HapticsExperimentalApi
+import com.android.mechanics.haptics.SegmentHaptics
 import com.android.mechanics.spec.Breakpoint
 import com.android.mechanics.spec.Guarantee.GestureDragDelta
 import com.android.mechanics.spec.InputDirection
@@ -29,6 +34,7 @@ import com.android.mechanics.spec.MotionSpec
 import com.android.mechanics.spec.SegmentKey
 import com.android.mechanics.spec.SemanticKey
 import com.android.mechanics.spec.with
+import com.android.mechanics.testing.FakeHapticPlayer
 import com.android.mechanics.testing.VerifyTimeSeriesResult.AssertTimeSeriesMatchesGolden
 import com.android.mechanics.testing.ViewMotionValueToolkit
 import com.android.mechanics.testing.animateValueTo
@@ -306,6 +312,122 @@ class ViewMotionValueTest {
             val originalInspector = underTest.debugInspector()
             originalInspector.dispose()
             assertThat(underTest.debugInspector()).isNotSameInstanceAs(originalInspector)
+        }
+    }
+
+    @Test
+    fun haptics_noHapticsInSpec_doesNotTrigger() = runTest {
+        runBlocking(Dispatchers.Main) {
+            val fakeHapticPlayer = FakeHapticPlayer()
+            val gestureContext = DistanceGestureContext(0f, InputDirection.Max, 5f)
+
+            val spec =
+                specBuilder(Mapping.Zero) {
+                    fixedValue(breakpoint = 10f, value = 1f)
+                    identity(breakpoint = 20f)
+                }
+
+            val underTest =
+                ViewMotionValue(0f, gestureContext, spec, hapticPlayer = fakeHapticPlayer)
+
+            // Ensure the initial update has been processed
+            animatorTestRule.advanceTimeBy(16L)
+
+            repeat(60) {
+                underTest.input += 1
+                animatorTestRule.advanceTimeBy(16L)
+            }
+
+            assertThat(fakeHapticPlayer.haptics).isEmpty()
+        }
+    }
+
+    @Test
+    fun haptics_breakpointHaptics_triggersWhenCrossingBreakpoint() = runTest {
+        runBlocking(Dispatchers.Main) {
+            val fakeHapticPlayer = FakeHapticPlayer()
+            val gestureContext = DistanceGestureContext(0f, InputDirection.Max, 5f)
+
+            val spec =
+                specBuilder(Mapping.Zero) {
+                    fixedValue(
+                        breakpoint = 10f,
+                        value = 1f,
+                        breakpointHaptics =
+                            BreakpointHaptics.SpringForce(
+                                defaultSpring.stiffness,
+                                defaultSpring.dampingRatio,
+                            ),
+                    )
+                }
+
+            val underTest =
+                ViewMotionValue(0f, gestureContext, spec, hapticPlayer = fakeHapticPlayer)
+
+            // Ensure the initial update has been processed
+            animatorTestRule.advanceTimeBy(16L)
+
+            underTest.input = 5f
+            animatorTestRule.advanceTimeBy(16L)
+            assertThat(fakeHapticPlayer.breakpointHaptics).isEmpty()
+
+            underTest.input = 10f
+            animatorTestRule.advanceTimeBy(16L)
+            assertThat(fakeHapticPlayer.breakpointHaptics).hasSize(1)
+            fakeHapticPlayer.resetRecordedCalls()
+
+            animatorTestRule.advanceTimeBy(16L)
+            assertThat(fakeHapticPlayer.breakpointHaptics).isEmpty()
+
+            underTest.input = 20f
+            animatorTestRule.advanceTimeBy(16L)
+            assertThat(fakeHapticPlayer.breakpointHaptics).isEmpty()
+        }
+    }
+
+    @Test
+    fun haptics_segmentHaptics_triggersOnEveryFrame() = runTest {
+        runBlocking(Dispatchers.Main) {
+            val fakeHapticPlayer = FakeHapticPlayer()
+            val gestureContext = DistanceGestureContext(0f, InputDirection.Max, 5f)
+
+            val spec =
+                specBuilder(Mapping.Zero) {
+                    haptics(SegmentHaptics.SpringTension(0f)) {
+                        fixedValue(breakpoint = 5f, value = 1f)
+                    }
+                    fixedValue(breakpoint = 10f, value = 0f)
+                }
+
+            val underTest =
+                ViewMotionValue(0f, gestureContext, spec, hapticPlayer = fakeHapticPlayer)
+
+            // While on the fist segment, there are no haptics
+            repeat(4) {
+                underTest.input += 1
+                animatorTestRule.advanceTimeBy(16L)
+                assertThat(fakeHapticPlayer.segmentHaptics).isEmpty()
+            }
+
+            // As soon as the segment starting at 5 is reached, haptics start to be produces
+            repeat(5) { frameNo ->
+                underTest.input += 1
+                animatorTestRule.advanceTimeBy(16L)
+
+                println(fakeHapticPlayer.segmentHaptics)
+                // the first frame is expected to not yet call the haptics player, since this
+                // updates the `lastHapticsTimeNanos` was not yet set
+                assertThat(fakeHapticPlayer.segmentHaptics).hasSize(frameNo)
+            }
+
+            fakeHapticPlayer.resetRecordedCalls()
+
+            // once the segment with the haptics is left, no more calls must be produces.
+            repeat(5) {
+                underTest.input += 1
+                animatorTestRule.advanceTimeBy(16L)
+                assertThat(fakeHapticPlayer.segmentHaptics).isEmpty()
+            }
         }
     }
 }

@@ -48,6 +48,16 @@ fun SpringTensionHapticPlayerProvider(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalHapticPlayer provides hapticPlayer) { content() }
 }
 
+/** Creates a new [SpringTensionHapticPlayer]. */
+@RequiresPermission(Manifest.permission.VIBRATE)
+@HapticsExperimentalApi
+fun springTensionHapticPlayer(context: Context): HapticPlayer {
+    val density = Density(context.resources.displayMetrics.density)
+    val vibratorManager =
+        context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
+    return SpringTensionHapticPlayer(density, vibratorManager)
+}
+
 @HapticsExperimentalApi
 class SpringTensionHapticPlayer(private val density: Density, vibratorManager: VibratorManager) :
     HapticPlayer {
