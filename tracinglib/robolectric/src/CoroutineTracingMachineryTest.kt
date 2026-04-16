@@ -21,7 +21,6 @@ package com.android.test.tracing.coroutines
 import com.android.app.tracing.coroutines.TraceContextElement
 import com.android.app.tracing.coroutines.TraceData
 import com.android.app.tracing.coroutines.TraceStorage
-import com.android.app.tracing.coroutines.createCoroutineTracingContext
 import com.android.app.tracing.coroutines.launchTraced
 import com.android.app.tracing.coroutines.traceCoroutine
 import com.android.app.tracing.coroutines.traceThreadLocal
@@ -49,7 +48,7 @@ class CoroutineTracingMachineryTest : TestBase() {
     fun missingTraceContextObjects() = runTest {
         val channel = Channel<Int>()
         val context1 = bgThread1
-        val context2 = bgThread2 + createCoroutineTracingContext("main", testMode = true)
+        val context2 = bgThread2 + TraceContextElement.createTestContext("main")
 
         launchTraced("launch#1", context1) {
             expect()
@@ -131,16 +130,10 @@ class CoroutineTracingMachineryTest : TestBase() {
             arrayOf("main", "1:a", "2:b", "1:c", "2:d", "1:e", "2:f", "1:g")
 
         val traceContext =
-            TraceContextElement(
+            TraceContextElement.createTestContext(
                 // Create `TraceData` for this `TraceContextElement` to indicate it's not a root TCE
                 contextTraceData = TraceData(initialSlices = null, strictMode = true),
                 name = "main",
-                countContinuations = false,
-                walkStackForDefaultNames = false,
-                parentId = null,
-                usePerfettoSdk = false,
-                inheritedTracePrefix = "",
-                coroutineDepth = -1,
             )
         thread1.execute {
             slicesForThread1.forEachIndexed { index, sliceName ->
@@ -218,8 +211,7 @@ class CoroutineTracingMachineryTest : TestBase() {
     @Test
     fun traceContextIsCopied() = runTest {
         expect()
-        val traceContext =
-            createCoroutineTracingContext("main", testMode = true) as TraceContextElement
+        val traceContext = TraceContextElement.createTestContext("main") as TraceContextElement
         // Root does not have slices:
         assertNull(traceContext.contextTraceData)
         launch(traceContext) {

@@ -22,7 +22,7 @@ import android.platform.test.flag.junit.SetFlagsRule
 import android.platform.test.rule.EnsureDeviceSettingsRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SmallTest
-import com.android.app.tracing.coroutines.createCoroutineTracingContext
+import com.android.app.tracing.coroutines.TraceContextElement
 import com.android.app.tracing.coroutines.launchTraced
 import com.android.app.tracing.coroutines.traceCoroutine
 import kotlinx.coroutines.delay
@@ -65,7 +65,7 @@ class TraceContextMicroBenchmark {
     @Test
     fun testSingleTraceSection() {
         val state = perfStatusReporter.benchmarkState
-        runBlocking(createCoroutineTracingContext("root")) {
+        runBlocking(TraceContextElement("root")) {
             while (state.keepRunning()) {
                 traceCoroutine("hello-world") { ensureSuspend(state) }
             }
@@ -76,8 +76,8 @@ class TraceContextMicroBenchmark {
     fun testNestedContext() {
         val state = perfStatusReporter.benchmarkState
 
-        val context1 = createCoroutineTracingContext("scope1")
-        val context2 = createCoroutineTracingContext("scope2")
+        val context1 = TraceContextElement("scope1")
+        val context2 = TraceContextElement("scope2")
         runBlocking {
             while (state.keepRunning()) {
                 withContext(context1) {
@@ -102,7 +102,7 @@ class TraceContextMicroBenchmark {
     fun testInterleavedLaunch() {
         val state = perfStatusReporter.benchmarkState
 
-        runBlocking(createCoroutineTracingContext("root")) {
+        runBlocking(TraceContextElement("root")) {
             val job1 =
                 launchTraced("scope1") {
                     while (true) {

@@ -15,7 +15,7 @@
  */
 package com.example.tracing.demo.experiments
 
-import com.android.app.tracing.coroutines.createCoroutineTracingContext
+import com.android.app.tracing.coroutines.TraceContextElement
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 
@@ -29,9 +29,5 @@ sealed class Experiment {
 
 sealed class TracedExperiment : Experiment() {
     override val context: CoroutineContext =
-        createCoroutineTracingContext(
-            this::class.simpleName!!,
-            walkStackForDefaultNames = true,
-            countContinuations = true,
-        )
+        TraceContextElement(this::class.simpleName!!, countContinuations = true)
 }

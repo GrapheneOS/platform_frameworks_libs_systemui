@@ -39,6 +39,7 @@ android_app {
         "androidx.navigation_navigation-compose",
         "androidx.appcompat_appcompat",
     ],
+    associates: ["tracinglib-platform"],
 
     plugins: ["dagger2-compiler"],
 }
