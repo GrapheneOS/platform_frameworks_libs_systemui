@@ -54,13 +54,6 @@ flag {
 }
 
 flag {
-  name: "cursor_hot_corner"
-  namespace: "systemui"
-  description: "Enables hot corner navigation by cursor"
-  bug: "397182595"
-}
-
-flag {
   name: "enable_ai_clocks"
   namespace: "systemui"
   description: "Enables AI clocks functionality"
