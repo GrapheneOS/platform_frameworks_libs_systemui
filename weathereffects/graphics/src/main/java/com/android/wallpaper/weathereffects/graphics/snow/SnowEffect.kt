@@ -25,9 +25,7 @@ import android.graphics.RenderEffect
 import android.graphics.RuntimeShader
 import android.graphics.Shader
 import android.hardware.HardwareBuffer
-import android.util.Log
 import android.util.SizeF
-import androidx.core.graphics.createBitmap
 import com.android.wallpaper.weathereffects.graphics.FrameBuffer
 import com.android.wallpaper.weathereffects.graphics.WeatherEffect.Companion.DEFAULT_INTENSITY
 import com.android.wallpaper.weathereffects.graphics.WeatherEffectBase
@@ -36,7 +34,6 @@ import com.android.wallpaper.weathereffects.graphics.utils.MathUtils
 import com.android.wallpaper.weathereffects.graphics.utils.MatrixUtils.centerCropMatrix
 import com.android.wallpaper.weathereffects.graphics.utils.TimeUtils
 import java.util.concurrent.Executor
-import kotlin.math.abs
 
 /** Defines and generates the rain weather effect animation. */
 class SnowEffect(
@@ -54,15 +51,7 @@ class SnowEffect(
             initialSurfaceSize,
             SizeF(background.width.toFloat(), background.height.toFloat()),
         ),
-    isPanAndZoomInExtendedWallpaperEffectsEnabled: Boolean,
-) :
-    WeatherEffectBase(
-        foreground,
-        background,
-        initialSurfaceSize,
-        initialMatrix,
-        isPanAndZoomInExtendedWallpaperEffectsEnabled,
-    ) {
+) : WeatherEffectBase(foreground, background, initialSurfaceSize, initialMatrix) {
 
     private var snowSpeed: Float = 0.8f
     private val snowPaint = Paint().also { it.shader = snowConfig.colorGradingShader }
@@ -74,15 +63,7 @@ class SnowEffect(
         Paint().also { it.shader = snowConfig.accumulatedSnowOutlineShader }
     // accumulationFrameBuffer and accumulationFrameBufferPaint will get the result from
     // outlineFrameBuffer and add noise to snow fluffiness
-    private var accumulationFrameBuffer =
-        if (isPanAndZoomInExtendedWallpaperEffectsEnabled) {
-            FrameBuffer(background.width, background.height)
-        } else {
-            FrameBuffer(
-                (background.width * bitmapScale).toInt(),
-                (background.height * bitmapScale).toInt(),
-            )
-        }
+    private var accumulationFrameBuffer = FrameBuffer(background.width, background.height)
 
     private val accumulationFrameBufferPaint =
         Paint().also { it.shader = snowConfig.accumulatedSnowResultShader }
@@ -130,17 +111,7 @@ class SnowEffect(
 
     override fun adjustCropping() {
         super.adjustCropping()
-        if (isPanAndZoomInExtendedWallpaperEffectsEnabled) {
-            snowConfig.shader.setFloatUniform(
-                "transformMatrixAccumulation",
-                transformMatrixPosition,
-            )
-        } else {
-            snowConfig.shader.setFloatUniform(
-                "transformMatrixAccumulation",
-                transformMatrixParallax,
-            )
-        }
+        snowConfig.shader.setFloatUniform("transformMatrixAccumulation", transformMatrixPosition)
     }
 
     override fun update(deltaMillis: Long, frameTimeNanos: Long) {
@@ -197,13 +168,6 @@ class SnowEffect(
         get() = snowConfig.colorGradingIntensity
 
     override fun setCustomCropMatrix(matrix: Matrix) {
-        if (!isPanAndZoomInExtendedWallpaperEffectsEnabled) {
-            Log.w(
-                TAG,
-                "setCustomCropMatrix should not be called when Flag panAndZoomInExtendedWallpaperEffects is disabled ",
-            )
-            return
-        }
         if (matrix == cropMatrix.matrix) {
             return
         }
@@ -214,19 +178,7 @@ class SnowEffect(
         if (matrix == positionMatrix.matrix) {
             return
         }
-        val oldScale = bitmapScale
         super.setPositionMatrix(matrix)
-        // Blur radius should change with scale because it decides the fluffiness of snow
-        if (!isPanAndZoomInExtendedWallpaperEffectsEnabled) {
-            if (abs(bitmapScale - oldScale) > FLOAT_TOLERANCE) {
-                recreateFrameBuffers()
-                snowConfig.shader.setInputShader(
-                    "accumulatedSnow",
-                    BitmapShader(blankBitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP),
-                )
-                generateAccumulatedSnow()
-            }
-        }
     }
 
     override fun updateTextureUniforms() {
@@ -285,20 +237,6 @@ class SnowEffect(
             BitmapShader(outlineImage, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP),
         )
 
-        // Keep boilerplate to avoid branches in shader codes
-        if (isPanAndZoomInExtendedWallpaperEffectsEnabled) {
-            snowConfig.accumulatedSnowResultShader.setFloatUniform(
-                "transformMatrixBitmapScaleOnly",
-                identityMatrixFloatArray,
-            )
-        } else {
-            // Actually, we should not generate it with bitmap
-            snowConfig.accumulatedSnowResultShader.setFloatUniform(
-                "transformMatrixBitmapScaleOnly",
-                transformMatrixCustomCrop,
-            )
-        }
-
         renderingCanvas.drawPaint(accumulationFrameBufferPaint)
         accumulationFrameBuffer.endDrawing()
 
@@ -308,9 +246,6 @@ class SnowEffect(
                     "accumulatedSnow",
                     BitmapShader(image, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP),
                 )
-                if (!isPanAndZoomInExtendedWallpaperEffectsEnabled) {
-                    outlineFrameBuffer.close()
-                }
             },
             mainExecutor,
         )
@@ -362,15 +297,7 @@ class SnowEffect(
         outlineFrameBuffer.close()
         accumulationFrameBuffer.close()
         outlineFrameBuffer = FrameBuffer(background.width, background.height)
-        if (isPanAndZoomInExtendedWallpaperEffectsEnabled) {
-            accumulationFrameBuffer = FrameBuffer(background.width, background.height)
-        } else {
-            accumulationFrameBuffer =
-                FrameBuffer(
-                    (background.width * bitmapScale).toInt(),
-                    (background.height * bitmapScale).toInt(),
-                )
-        }
+        accumulationFrameBuffer = FrameBuffer(background.width, background.height)
 
         outlineFrameBuffer.setRenderEffect(
             RenderEffect.createBlurEffect(
@@ -388,11 +315,6 @@ class SnowEffect(
         // so that intensity can control snow thickness by cut the gradient edge in snow_effect
         // shader.
         const val SNOW_THICKNESS = 6f
-        // During wallpaper resizing, the updated accumulation texture might not be immediately
-        // available.
-        // To prevent displaying outdated accumulation, we use a tiny blank bitmap to temporarily
-        // clear the rendering area before the new texture is ready.
-        private val blankBitmap = createBitmap(1, 1)
 
         // The `snow_flakes_samples` shader pre-generates diverse snow flake properties
         // (shape mask, intensity, etc.) in a bitmap, reducing per-frame calculations. A higher
@@ -408,7 +330,5 @@ class SnowEffect(
             SNOW_FLAKE_SAMPLES_COLUMN_COUNT * SNOW_FLAKE_SAMPLES_SIZE
         const val SNOW_FLAKE_SAMPLES_BUFFER_HEIGHT =
             SNOW_FLAKE_SAMPLES_ROW_COUNT * SNOW_FLAKE_SAMPLES_SIZE
-
-        private val identityMatrixFloatArray = floatArrayOf(1f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 1f)
     }
 }
