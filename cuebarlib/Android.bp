@@ -26,6 +26,9 @@ android_library {
     ],
     static_libs: [
         "kotlin-parcelize-runtime",
+        "androidx.compose.runtime_runtime",
+        "androidx.compose.foundation_foundation",
+        "androidx.compose.ui_ui",
     ],
     kotlin_plugins: ["kotlin-parcelize-compiler-plugin"],
     kotlincflags: ["-Xjvm-default=all"],
