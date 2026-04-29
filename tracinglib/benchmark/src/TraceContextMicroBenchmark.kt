@@ -25,6 +25,7 @@ import androidx.test.filters.SmallTest
 import com.android.app.tracing.coroutines.TraceContextElement
 import com.android.app.tracing.coroutines.launchTraced
 import com.android.app.tracing.coroutines.traceCoroutine
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -58,7 +59,7 @@ class TraceContextMicroBenchmark {
 
     private suspend fun ensureSuspend(state: BenchmarkState) {
         state.pauseTiming()
-        delay(1)
+        delay(1.milliseconds)
         state.resumeTiming()
     }
 

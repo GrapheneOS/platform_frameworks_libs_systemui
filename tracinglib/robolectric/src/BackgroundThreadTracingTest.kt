@@ -27,6 +27,7 @@ import com.android.app.tracing.coroutines.TraceContextElement
 import com.android.app.tracing.coroutines.launchTraced
 import com.android.app.tracing.coroutines.withContextTraced
 import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -51,7 +52,7 @@ class BackgroundThreadTracingTest : TestBase() {
                     withContextTraced("inside-withContext", originalDispatcher) {
                         assertTrue(coroutineContext[CoroutineTraceName] is TraceContextElement)
                         expect(3, "2^AAA", "inside-withContext")
-                        delay(1)
+                        delay(1.milliseconds)
                         expect(4, "2^AAA", "inside-withContext")
                     }
                     expect(5, "2^AAA")
@@ -74,12 +75,12 @@ class BackgroundThreadTracingTest : TestBase() {
                                 scope.launchTraced("CCC") {
                                     withContextTraced("DDD", bgThread1) {
                                         expect("3^CCC", "DDD")
-                                        delay(1)
+                                        delay(1.milliseconds)
                                         expect("3^CCC", "DDD")
                                     }
                                     withContextTraced("EEE", EmptyCoroutineContext) {
                                         expect("3^CCC", "EEE")
-                                        delay(1)
+                                        delay(1.milliseconds)
                                         expect("3^CCC", "EEE")
                                     }
                                 }
