@@ -44,15 +44,7 @@ class CloudsEffect(
             initialSurfaceSize,
             SizeF(background.width.toFloat(), background.height.toFloat()),
         ),
-    isPanAndZoomInExtendedWallpaperEffectsEnabled: Boolean,
-) :
-    WeatherEffectBase(
-        foreground,
-        background,
-        initialSurfaceSize,
-        initialMatrix,
-        isPanAndZoomInExtendedWallpaperEffectsEnabled,
-    ) {
+) : WeatherEffectBase(foreground, background, initialSurfaceSize, initialMatrix) {
 
     private val cloudsPaint = Paint().also { it.shader = cloudsConfig.colorGradingShader }
 

@@ -83,8 +83,6 @@ class WeatherEngine(
     private var effectTargetIntensity: Float = 1f
     private var effectIntensity: Float = 0f
 
-    private val isPanAndZoomInExtendedWallpaperEffectsEnabled = false
-
     init {
         /* Load assets. */
         if (interactor.wallpaperImageModel.value == null) {
@@ -209,7 +207,6 @@ class WeatherEngine(
                         screenSize.toSizeF(),
                         context.mainExecutor,
                         initialMatrix,
-                        isPanAndZoomInExtendedWallpaperEffectsEnabled,
                     )
             }
             WallpaperInfoContract.WeatherEffect.FOG -> {
@@ -224,7 +221,6 @@ class WeatherEngine(
                         effectIntensity,
                         screenSize.toSizeF(),
                         initialMatrix,
-                        isPanAndZoomInExtendedWallpaperEffectsEnabled,
                     )
             }
 
@@ -240,7 +236,6 @@ class WeatherEngine(
                         effectIntensity,
                         screenSize.toSizeF(),
                         initialMatrix,
-                        isPanAndZoomInExtendedWallpaperEffectsEnabled,
                     )
             }
 
@@ -256,7 +251,6 @@ class WeatherEngine(
                         screenSize.toSizeF(),
                         context.mainExecutor,
                         initialMatrix,
-                        isPanAndZoomInExtendedWallpaperEffectsEnabled,
                     )
             }
             WallpaperInfoContract.WeatherEffect.SUN -> {
@@ -270,7 +264,6 @@ class WeatherEngine(
                         effectIntensity,
                         screenSize.toSizeF(),
                         initialMatrix,
-                        isPanAndZoomInExtendedWallpaperEffectsEnabled,
                     )
             }
             else -> {

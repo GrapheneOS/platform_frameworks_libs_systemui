@@ -49,15 +49,7 @@ class RainEffect(
             initialSurfaceSize,
             SizeF(background.width.toFloat(), background.height.toFloat()),
         ),
-    isPanAndZoomInExtendedWallpaperEffectsEnabled: Boolean,
-) :
-    WeatherEffectBase(
-        foreground,
-        background,
-        initialSurfaceSize,
-        initialMatrix,
-        isPanAndZoomInExtendedWallpaperEffectsEnabled,
-    ) {
+) : WeatherEffectBase(foreground, background, initialSurfaceSize, initialMatrix) {
 
     private val rainPaint = Paint().also { it.shader = rainConfig.colorGradingShader }
     // Outline buffer is set with bitmap size, so we need to multiply blur radius by scale to get

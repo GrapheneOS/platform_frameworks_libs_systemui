@@ -17,7 +17,6 @@
 // `foregroundOutline`: Original size bitmap with blurred foreground outline
 uniform shader foregroundOutline;
 uniform shader noise;
-uniform mat3 transformMatrixBitmapScaleOnly;
 
 #include "shaders/simplex2d.agsl"
 #include "shaders/utils.agsl"
@@ -33,14 +32,12 @@ uniform mat3 transformMatrixBitmapScaleOnly;
  */
 vec4 main(float2 fragCoord) {
     vec4 color = vec4(0, 0, 0, 1.0);
-    // Apply transform matrix to fragCoord to scale down output
-    float2 adjustedUv = transformPoint(transformMatrixBitmapScaleOnly, fragCoord);
     // Load noise texture to give "fluffiness" to the snow. Displace the sampling of the noise.
-    vec3 cloudsNoise = noise.eval(adjustedUv * 7000 + vec2(fragCoord.y, -fragCoord.x)).rgb;
+    vec3 cloudsNoise = noise.eval(fragCoord * 7000.0 + vec2(fragCoord.y, -fragCoord.x)).rgb;
     // Add dither to give texture to the snow and ruffle the edges.
     float dither = abs(triangleNoise(fragCoord * 0.01));
     // Get the accumulated snow buffer. r contains its mask, g contains some random noise.
-    vec2 accSnow = foregroundOutline.eval(adjustedUv).rg;
+    vec2 accSnow = foregroundOutline.eval(fragCoord).rg;
     //  R channel as intensity threshold
     color.r = accSnow.r;
     // Sharpen the mask of the accumulated snow, but not in excess.

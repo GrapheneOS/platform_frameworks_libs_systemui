@@ -120,13 +120,6 @@ flag {
 }
 
 flag {
-    name: "pan_and_zoom_in_extended_wallpaper_effects"
-    namespace: "systemui"
-    description: "Support pan & zoom for extended wallpaper effects"
-    bug: "417165168"
-}
-
-flag {
     name: "photo_shuffle_flag"
     namespace: "systemui"
     description: "Flag for enabling the photo shuffle feature"
