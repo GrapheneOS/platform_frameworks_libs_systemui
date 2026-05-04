@@ -98,6 +98,7 @@ public class TrackTracer(
          */
         @JvmStatic
         public fun instantForGroup(groupName: String, trackName: String, i: Int) {
+            if (!Trace.isEnabled()) return
             Trace.traceCounter(Trace.TRACE_TAG_APP, trackGroup(groupName, trackName), i)
         }
 
