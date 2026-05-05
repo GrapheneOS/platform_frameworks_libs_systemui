@@ -19,7 +19,6 @@ package com.android.personalcontext.ace.client.prototype
 
 import android.service.personalcontext.hint.BundleHint
 import android.service.personalcontext.hint.ContextHint
-import com.android.personalcontext.ace.client.prototype.PrototypeHintId.AACardHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.ClientSignalHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.ContactHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.CrossDeviceIntentHintId
@@ -27,24 +26,25 @@ import com.android.personalcontext.ace.client.prototype.PrototypeHintId.DialerCl
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.DoNotRepublishHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.EntityTypeHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.ExampleEmbeddedHintId
+import com.android.personalcontext.ace.client.prototype.PrototypeHintId.GboardHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.LookupHintId
+import com.android.personalcontext.ace.client.prototype.PrototypeHintId.MessageMetadataHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.RenderTokenHintId
-import com.android.personalcontext.ace.client.prototype.PrototypeHintId.RichCardHintId
-import com.android.personalcontext.ace.client.prototype.PrototypeHintId.RichCardLiveDataHintId
+import com.android.personalcontext.ace.client.prototype.PrototypeHintId.ThemeHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.VisualMetadataHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.WeatherHintId
-import com.android.personalcontext.ace.client.prototype.aacard.AACardHint
 import com.android.personalcontext.ace.client.prototype.clientsignal.ClientSignalHint
 import com.android.personalcontext.ace.client.prototype.contact.ContactHint
 import com.android.personalcontext.ace.client.prototype.crossdevice.CrossDeviceIntentHint
 import com.android.personalcontext.ace.client.prototype.entitytype.EntityTypeHint
 import com.android.personalcontext.ace.client.prototype.example.ExampleEmbeddedHint
+import com.android.personalcontext.ace.client.prototype.gboard.GboardHint
 import com.android.personalcontext.ace.client.prototype.lookup.LookupHint
+import com.android.personalcontext.ace.client.prototype.message.MessageMetadataHint
 import com.android.personalcontext.ace.client.prototype.metadata.VisualMetadataHint
 import com.android.personalcontext.ace.client.prototype.rendertoken.RenderTokenHint
 import com.android.personalcontext.ace.client.prototype.republish.DoNotRepublishHint
-import com.android.personalcontext.ace.client.prototype.richcard.RichCardHint
-import com.android.personalcontext.ace.client.prototype.richcard.RichCardLiveDataHint
+import com.android.personalcontext.ace.client.prototype.theme.ThemeHint
 import com.android.personalcontext.ace.client.prototype.weather.WeatherHint
 import com.android.personalcontext.ace.common.builders.HintFilterKt
 import com.android.personalcontext.ace.common.builders.HintFilterKt.HintFilterDslMarker
@@ -58,11 +58,10 @@ object PrototypeHintUtils {
   fun <T : PrototypeHint> T.toContextHint(): ContextHint {
     val prototype = this
 
-    return bundleHint { this.hintTypeName = prototype.id.typeName }
-      .apply {
-        prototype.exportDataToBundle(dataBundle)
-        dataBundle.putInt(PROTOTYPE_HINT_ID_KEY, prototype.id.uid)
-      }
+    return bundleHint(prototype.id.typeName).apply {
+      prototype.exportDataToBundle(dataBundle)
+      dataBundle.putInt(PROTOTYPE_HINT_ID_KEY, prototype.id.uid)
+    }
   }
 
   /** Converts a [ContextHint] back into a [PrototypeHint], if possible. */
@@ -76,11 +75,8 @@ object PrototypeHintUtils {
       when (id) {
         ExampleEmbeddedHintId -> ExampleEmbeddedHint
         WeatherHintId -> WeatherHint
-        AACardHintId -> AACardHint
         @Suppress("DEPRECATION_ERROR") DialerClickEventHintId -> null
         CrossDeviceIntentHintId -> CrossDeviceIntentHint
-        RichCardHintId -> RichCardHint
-        RichCardLiveDataHintId -> RichCardLiveDataHint
         ContactHintId -> ContactHint
         EntityTypeHintId -> EntityTypeHint
         ClientSignalHintId -> ClientSignalHint
@@ -88,6 +84,11 @@ object PrototypeHintUtils {
         RenderTokenHintId -> RenderTokenHint
         DoNotRepublishHintId -> DoNotRepublishHint
         LookupHintId -> LookupHint
+        ThemeHintId -> ThemeHint
+        MessageMetadataHintId -> MessageMetadataHint
+        GboardHintId -> GboardHint
+
+      else -> null
       }
 
     return creator?.create(dataBundle)

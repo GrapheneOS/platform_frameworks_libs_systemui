@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.toColorLong
 import androidx.compose.ui.unit.Constraints
 import androidx.core.graphics.toColor
 import androidx.core.view.ViewCompat.ScrollAxis
+import com.android.personalcontext.ace.client.clientlib.AceEmbeddedInputs
 import com.android.personalcontext.ace.client.clientlib.atMost
 import com.android.personalcontext.ace.client.clientlib.exactly
 import com.android.personalcontext.ace.client.clientlib.unspecified
@@ -66,14 +67,16 @@ internal fun AceEmbeddedInputsUpdateEffect(
         "AceEmbeddedInputsUpdateEffect hints: $hints, constraints: $constraints, backgroundColor: $backgroundColor, nestedScrollAxes: $nestedScrollAxes, nestedScrollAxisLocked: $nestedScrollAxisLocked,  shouldBlur: $shouldBlur, themeResourceId: $themeResourceId",
       )
       sessionState.update(
-        hints = hints,
-        width = constraints.widthMeasureSpec,
-        height = constraints.heightMeasureSpec,
-        backgroundColor = backgroundColor.toColorLong().toColor(),
-        nestedScrollAxes = nestedScrollAxes,
-        nestedScrollAxisLocked = nestedScrollAxisLocked,
-        shouldBlur = shouldBlur,
-        themeResourceId = themeResourceId,
+        AceEmbeddedInputs(
+          hints = hints,
+          width = constraints.widthMeasureSpec,
+          height = constraints.heightMeasureSpec,
+          backgroundColor = backgroundColor.toColorLong().toColor(),
+          nestedScrollAxes = nestedScrollAxes,
+          nestedScrollAxisLocked = nestedScrollAxisLocked,
+          shouldBlur = shouldBlur,
+          themeResourceId = themeResourceId,
+        )
       )
       onInputsUpdated()
     }

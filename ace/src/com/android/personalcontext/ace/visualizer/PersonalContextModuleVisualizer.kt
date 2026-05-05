@@ -21,16 +21,15 @@ import com.android.personalcontext.ace.visualizer.connector.VisualizerServiceCon
 import com.android.personalcontext.ace.visualizer.connector.VisualizerServiceConnectorImpl
 import com.android.personalcontext.ace.visualizer.session.VisualizerSessionFactory
 import com.android.personalcontext.ace.visualizer.session.VisualizerSessionFactoryImpl
-import com.android.personalcontext.ace.visualizer.templates.VisualizerTemplate
-import com.android.personalcontext.ace.visualizer.templates.call.CallVisualizerTemplate
-import com.android.personalcontext.ace.visualizer.templates.message.MessageVisualizerTemplate
 import dagger.Lazy
 import dagger.Module
 import dagger.Provides
-import dagger.multibindings.IntoSet
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
 
 /** Dagger module for platform dependencies. */
-@Module
+@Module(includes = [PersonalContextVisualizerTemplatesModule::class])
+@InstallIn(SingletonComponent::class)
 interface PersonalContextModuleVisualizer {
   companion object {
 
@@ -50,20 +49,6 @@ interface PersonalContextModuleVisualizer {
 
     @Provides
     fun provideComposeViewFactory(impl: Lazy<ComposeViewFactoryImpl>): ComposeViewFactory {
-      return impl.get()
-    }
-
-    @Provides
-    @IntoSet
-    fun provideCallVisualizerTemplate(impl: Lazy<CallVisualizerTemplate>): VisualizerTemplate {
-      return impl.get()
-    }
-
-    @Provides
-    @IntoSet
-    fun provideMessageVisualizerTemplate(
-      impl: Lazy<MessageVisualizerTemplate>
-    ): VisualizerTemplate {
       return impl.get()
     }
   }

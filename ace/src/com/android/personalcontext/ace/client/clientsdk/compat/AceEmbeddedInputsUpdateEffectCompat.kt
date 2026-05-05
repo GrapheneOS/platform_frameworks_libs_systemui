@@ -20,6 +20,7 @@ import android.view.View
 import android.view.View.MeasureSpec
 import androidx.core.graphics.toColor
 import androidx.core.view.doOnAttach
+import com.android.personalcontext.ace.client.clientlib.AceEmbeddedInputs
 import com.android.personalcontext.ace.client.clientlib.wrapMeasureSpec
 import com.android.personalcontext.ace.client.clientsdk.compat.AceEmbeddedSurfaceViewCompat.Companion.TAG
 import com.android.personalcontext.ace.client.clientsdk.compat.launchedeffect.LaunchedEffectCompat
@@ -95,14 +96,16 @@ internal class AceEmbeddedInputsUpdateEffectCompat(
         )
 
         view.sessionState.update(
-          hints = view.hints,
-          width = widthMeasureSpec.wrapMeasureSpec(),
-          height = heightMeasureSpec.wrapMeasureSpec(),
-          backgroundColor = view.backgroundSurfaceColor.toColor(),
-          nestedScrollAxes = view.clientNestedScrollAxes,
-          nestedScrollAxisLocked = view.clientNestedScrollAxisLocked,
-          shouldBlur = view.shouldBlur,
-          themeResourceId = view.themeResourceId,
+          AceEmbeddedInputs(
+            hints = view.hints,
+            width = widthMeasureSpec.wrapMeasureSpec(),
+            height = heightMeasureSpec.wrapMeasureSpec(),
+            backgroundColor = view.backgroundSurfaceColor.toColor(),
+            nestedScrollAxes = view.clientNestedScrollAxes,
+            nestedScrollAxisLocked = view.clientNestedScrollAxisLocked,
+            shouldBlur = view.shouldBlur,
+            themeResourceId = view.themeResourceId,
+          )
         )
 
         // Trigger the SurfaceView's updateSurface(), which eventually triggers

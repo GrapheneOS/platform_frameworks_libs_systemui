@@ -33,6 +33,9 @@ sealed interface IPublishedContextHint {
   /** @see PublishedContextHint.contextHint */
   val contextHint: ContextHint
 
+  /** @see PublishedContextHint.originatingPackage */
+  val originatingPackage: String
+
   /** @see PublishedContextHint.renderTokens */
   val renderTokens: Set<IRenderToken>
 }
@@ -47,6 +50,9 @@ private class PublishedContextHintWrapper(private val original: PublishedContext
   override val contextHint
     get() = original.contextHint
 
+  override val originatingPackage
+    get() = original.originatingPackage
+
   override val renderTokens
     get() = original.renderTokens.map { it.wrap() }.toSet()
 }
@@ -54,6 +60,7 @@ private class PublishedContextHintWrapper(private val original: PublishedContext
 @VisibleForTesting
 class PublishedContextHintForTesting(
   override val contextHint: ContextHint,
+  override val originatingPackage: String = "",
   override val renderTokens: Set<IRenderToken> = emptySet(),
 ) : IPublishedContextHint {
   override fun unwrap() = null

@@ -21,7 +21,7 @@ import android.service.personalcontext.hint.ContextHint
 import android.service.personalcontext.hint.HintFilter
 
 /** Creates a [HintFilter] using an idiomatic Kotlin DSL. */
-inline fun hintFilter(block: HintFilterKt.Dsl.() -> Unit = {}): HintFilter =
+inline fun hintFilter(block: HintFilterKt.Dsl.() -> Unit): HintFilter =
   HintFilterKt.Dsl(HintFilter.Builder()).apply(block).build()
 
 /** Creates an empty [HintFilter]. */
@@ -54,12 +54,14 @@ object HintFilterKt {
     @PublishedApi internal val filterType: Int,
   ) {
 
-    /**
-     * Adds a filter that matches on a [ContextHint] subclass type using an idiomatic reified type
-     * parameter. Example: `hintType<MyContextHint>()`
-     */
+    /** Adds a filter that matches on a [ContextHint] subclass type. */
     inline fun <reified T : ContextHint> contextHint() {
       val unused = builder.addHintType(T::class.java, filterType)
+    }
+
+    /** Adds a filter that matches on a [ContextHint] subclass type. */
+    fun contextHint(hintClass: Class<out ContextHint>) {
+      val unused = builder.addHintType(hintClass, filterType)
     }
 
     /** Adds a filter that matches based on the hint type name specified on a `BundleHint`. */

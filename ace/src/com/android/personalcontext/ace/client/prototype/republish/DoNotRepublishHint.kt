@@ -20,11 +20,13 @@ import com.android.personalcontext.ace.client.prototype.PrototypeHint
 import com.android.personalcontext.ace.client.prototype.PrototypeHint.Creator
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.DoNotRepublishHintId
 
-object DoNotRepublishHint : PrototypeHint(DoNotRepublishHintId, DoNotRepublishHint), Creator {
+class DoNotRepublishHint() : PrototypeHint(DoNotRepublishHintId, this) {
 
   override fun exportDataToBundle(bundle: Bundle) {
     // No-op.
   }
 
-  override fun create(bundle: Bundle): PrototypeHint = DoNotRepublishHint
+  companion object : Creator {
+    override fun create(bundle: Bundle): PrototypeHint = DoNotRepublishHint()
+  }
 }

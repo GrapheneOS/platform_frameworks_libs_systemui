@@ -16,9 +16,17 @@
 package com.android.personalcontext.ace.visualizer.templates.call
 
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.graphics.Color
 import com.android.personalcontext.ace.visualizer.compat.InsightGridCompat
 
 val LocalInsightGridCompat =
   compositionLocalOf<InsightGridCompat> {
     error("[CallEmbedded] #LocalInsightGridCompat InsightGridCompat not provided")
   }
+
+data class CallWidgetBackgrounds(
+  val widgetBackground: Color = Color.Unspecified,
+  val cardBackground: Color = Color.Unspecified,
+)
+
+val LocalCallWidgetBackgrounds = compositionLocalOf { CallWidgetBackgrounds() }

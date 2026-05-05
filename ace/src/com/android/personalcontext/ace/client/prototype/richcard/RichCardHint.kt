@@ -30,31 +30,40 @@ import kotlinx.parcelize.Parcelize
  * @property clientSessionId The DAG client session ID for generating the card preview chip that is
  *   clicked.
  * @property cardIds A list of card IDs within that DAG session that will be rendered as rich cards.
+ * @property cardClientSessionId The DAG client session ID for generating the card UI. If this is
+ *   not null, the card UI will be rendered with this client session ID. Otherwise, the card UI will
+ *   be rendered with the client session ID from the DAG chip session.
  * @property error An error representing unexpected errors in the client app that caused failure to
  *   render the card UI. If this is not null, the card UI will show an error state.
  */
 data class RichCardHint(
   val clientSessionId: String,
   val cardIds: List<String>,
+  val cardClientSessionId: String? = null,
   val error: RichCardError? = null,
 ) : PrototypeHint(RichCardHintId, this) {
   override fun exportDataToBundle(bundle: Bundle) {
     bundle.putString(CLIENT_SESSION_ID_KEY, clientSessionId)
     bundle.putStringArrayList(CARD_IDS_KEY, ArrayList(cardIds))
+    bundle.putString(CARD_CLIENT_SESSION_ID_KEY, cardClientSessionId)
     bundle.putParcelable(ERROR_KEY, error)
   }
 
   companion object : Creator {
     private const val CLIENT_SESSION_ID_KEY = "clientSessionId"
     private const val CARD_IDS_KEY = "cardIds"
+    private const val CARD_CLIENT_SESSION_ID_KEY = "cardClientSessionId"
     private const val ERROR_KEY = "error"
 
-    override fun create(bundle: Bundle): PrototypeHint =
-      RichCardHint(
+    override fun create(bundle: Bundle): PrototypeHint {
+      bundle.classLoader = RichCardError::class.java.classLoader
+      return RichCardHint(
         bundle.getString(CLIENT_SESSION_ID_KEY) ?: "",
         bundle.getStringArrayList(CARD_IDS_KEY) ?: emptyList(),
+        bundle.getString(CARD_CLIENT_SESSION_ID_KEY),
         BundleCompat.getParcelable(bundle, ERROR_KEY, RichCardError::class.java),
       )
+    }
   }
 }
 

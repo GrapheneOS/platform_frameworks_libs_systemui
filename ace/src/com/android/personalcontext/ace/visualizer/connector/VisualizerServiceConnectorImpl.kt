@@ -68,7 +68,6 @@ import javax.inject.Inject
  * This class is responsible for handling the insights and constructing a View by rendering from a
  * suitable template.
  */
-// TODO: b/451432561 - Remove the requiredApi and suppress warning once the API is available.
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @SuppressWarnings("FlaggedApi", "NewApi")
 class VisualizerServiceConnectorImpl
@@ -272,7 +271,6 @@ constructor(
       TAG,
       "Visualizer: onClientUpdated(${newClientInfo.id}): ${diff(oldClientInfo,newClientInfo)} [$ACE_EMBEDDED_TAG]",
     )
-    // TODO: b/480157529 - No longer need this once the id becomes invariant across updates.
     val state = clientInfoStates[newClientInfo.id]
     if (state != null) {
       state.value = newClientInfo

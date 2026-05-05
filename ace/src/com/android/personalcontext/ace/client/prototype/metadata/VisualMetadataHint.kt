@@ -20,11 +20,19 @@ import com.android.personalcontext.ace.client.prototype.PrototypeHint
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.VisualMetadataHintId
 
 /** A hint saving metadata for an insight allowing visualizers to customize rendering. */
-class VisualMetadataHint : PrototypeHint(VisualMetadataHintId, this) {
+class VisualMetadataHint(val visualStyle: VisualStyle) : PrototypeHint(VisualMetadataHintId, this) {
 
-  override fun exportDataToBundle(bundle: Bundle) {}
+  override fun exportDataToBundle(bundle: Bundle) {
+    bundle.putInt(VISUAL_STYLE_KEY, visualStyle.ordinal)
+  }
 
   companion object : Creator {
-    override fun create(bundle: Bundle): PrototypeHint = VisualMetadataHint()
+    const val VISUAL_STYLE_KEY = "VISUAL_METADATA_HINT__VISUAL_STYLE_KEY"
+
+    override fun create(bundle: Bundle): PrototypeHint {
+      val visualStyle = VisualStyle.entries[bundle.getInt(VISUAL_STYLE_KEY)]
+
+      return VisualMetadataHint(visualStyle = visualStyle)
+    }
   }
 }

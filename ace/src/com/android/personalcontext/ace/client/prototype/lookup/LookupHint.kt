@@ -19,17 +19,28 @@ import android.os.Bundle
 import com.android.personalcontext.ace.client.prototype.PrototypeHint
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.LookupHintId
 
-/** A hint for generic lookup. */
-data class LookupHint(val lookupId: String) : PrototypeHint(LookupHintId, this) {
+/**
+ * A hint for generic lookup.
+ *
+ * @param lookupId The id used for the lookup.
+ * @param type An optional type to differentiate between different lookup usages.
+ */
+data class LookupHint(val lookupId: String, val type: String? = null) :
+  PrototypeHint(LookupHintId, this) {
 
   override fun exportDataToBundle(bundle: Bundle) {
     bundle.putString(KEY_LOOKUP_ID, lookupId)
+    bundle.putString(KEY_LOOKUP_TYPE, type)
   }
 
   companion object : Creator {
     private const val KEY_LOOKUP_ID = "lookup_id"
+    private const val KEY_LOOKUP_TYPE = "lookup_type"
 
     override fun create(bundle: Bundle): PrototypeHint =
-      LookupHint(lookupId = bundle.getString(KEY_LOOKUP_ID) ?: "")
+      LookupHint(
+        lookupId = bundle.getString(KEY_LOOKUP_ID) ?: "",
+        type = bundle.getString(KEY_LOOKUP_TYPE),
+      )
   }
 }

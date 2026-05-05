@@ -23,7 +23,7 @@ import com.android.personalcontext.ace.common.wrappers.IPublishedContextInsight
 import com.android.personalcontext.ace.common.wrappers.IRenderToken
 
 /**
- * Connector for [com.google.android.apps.pixel.psi.ace.PsiVisualizerService] to make it testable.
+ * Connector for VisualizerService.
  *
  * This interface defines the contract for a service that visualizes insights and outputs a View.
  */

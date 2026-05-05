@@ -69,14 +69,19 @@ data class WeatherInsight(
     val eventTitle: String? = null, // Title shows in the detailed description page.
   ) {
 
-    // TODO: b/498026468 - egress original insight upon click in weather app
     fun toContextInsight(originHints: Set<PublishedContextHint> = emptySet()): ContextInsight {
       val bundle = Bundle()
       toBundle(bundle, listOf(this))
-      return bundleInsight(originHints) { dataBundle = bundle }
+      return bundleInsight(
+        insightTypeName = WEATHER_CHIP_INSIGHT_TYPE_NAME,
+        originHints = originHints,
+      ) {
+        dataBundle = bundle
+      }
     }
 
     companion object {
+      private const val WEATHER_CHIP_INSIGHT_TYPE_NAME = "WeatherChipInsight"
       private const val KEY_TITLES = "titles"
       private const val KEY_SUBTITLES = "sub_titles"
       private const val KEY_LOCATION_NAMES = "location_names"

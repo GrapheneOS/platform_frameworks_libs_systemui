@@ -22,9 +22,11 @@ import android.os.Bundle
 import android.os.Parcelable
 import android.service.personalcontext.hint.PublishedContextHint
 import android.service.personalcontext.insight.InsightDisplayDetails
+import android.util.Log
 import androidx.annotation.Keep // Used for parcelables so that they're the same module between APKs
 import com.android.personalcontext.ace.client.prototype.PrototypeContextInsight
 import com.android.personalcontext.ace.client.prototype.PrototypeInsightId.ClientActionInsightId
+import com.android.personalcontext.ace.common.builders.insightDisplayDetails
 import kotlin.jvm.java
 import kotlinx.parcelize.Parcelize
 
@@ -44,9 +46,6 @@ data class ClientActionInsight(
   override fun exportDataToBundle(bundle: Bundle) {
     bundle.putParcelable(CLIENT_ACTION_PARAMS_KEY, clientActionParams)
 
-    // This overwrites the previous putParcelable. Putting in nested bundle is a deprecated
-    // approach, but necessary to prevent 1P crashes. Remove after 2026-04-24 cut
-    // TODO: b/500154018 - Remove putBundle after 2026-04-24 cut
     bundle.putBundle(
       CLIENT_ACTION_PARAMS_KEY,
       Bundle().apply { putParcelable(CLIENT_ACTION_PARAMS_KEY, clientActionParams) },
@@ -58,32 +57,59 @@ data class ClientActionInsight(
   companion object : PrototypeContextInsightCreator() {
     const val CLIENT_ACTION_PARAMS_KEY = "CLIENT_ACTION_PARAMS_KEY"
     const val INSIGHT_DISPLAY_DETAILS_KEY = "INSIGHT_DISPLAY_DETAILS_KEY"
+    private const val TAG = "ClientActionInsight"
 
     override fun create(
       bundle: Bundle,
       originHints: Set<PublishedContextHint>,
     ): PrototypeContextInsight {
       bundle.classLoader = ClientActionParams::class.java.classLoader
-      // TODO: b/500154018 - Simply getParcelable after 2026-04-24 cut
-      val rawValue = bundle.get(CLIENT_ACTION_PARAMS_KEY)
       val clientActionParams =
-        when (rawValue) {
-          is Bundle -> {
-            rawValue.classLoader = ClientActionParams::class.java.classLoader
-            rawValue.getParcelable(CLIENT_ACTION_PARAMS_KEY, ClientActionParams::class.java)
-          }
-          is ClientActionParams -> rawValue
-          else -> null
-        }
+        runCatching<ClientActionParams> {
+            val rawValue = bundle.get(CLIENT_ACTION_PARAMS_KEY)
+            val _clientActionParams =
+              when (rawValue) {
+                is Bundle -> {
+                  rawValue.classLoader = ClientActionParams::class.java.classLoader
+                  rawValue.getParcelable(CLIENT_ACTION_PARAMS_KEY, ClientActionParams::class.java)
+                }
+                is ClientActionParams -> rawValue
+                else -> null
+              }
 
-      requireNotNull(clientActionParams) { "bundle.get(CLIENT_ACTION_PARAMS_KEY) is null" }
+            requireNotNull(_clientActionParams) { "bundle.get(CLIENT_ACTION_PARAMS_KEY) is null" }
+          }
+          .fold(
+            onSuccess = { it },
+            onFailure = { e ->
+              Log.e(
+                TAG,
+                "Failed to get ClientActionParams. The most common reason is due to building SENDER and RECEIVER APKs from different source-control snapshots.",
+                e,
+              )
+              UnknownParams()
+            },
+          )
 
       val insightDisplayDetails =
-        requireNotNull(
-          bundle.getParcelable(INSIGHT_DISPLAY_DETAILS_KEY, InsightDisplayDetails::class.java)
-        ) {
-          "bundle.get(INSIGHT_DISPLAY_DETAILS_KEY) is null"
-        }
+        runCatching<InsightDisplayDetails> {
+            requireNotNull(
+              bundle.getParcelable(INSIGHT_DISPLAY_DETAILS_KEY, InsightDisplayDetails::class.java)
+            ) {
+              "bundle.get(INSIGHT_DISPLAY_DETAILS_KEY) is null"
+            }
+          }
+          .fold(
+            onSuccess = { it },
+            onFailure = { e ->
+              Log.e(
+                TAG,
+                "Failed to get InsightDisplayDetails. Common reasons: 1. Check that the SENDER sent insightDisplayDetails. 2. (Unlikely) Check that SENDER and RECEIVER APKs are built from the same source-control snapshot.",
+                e,
+              )
+              insightDisplayDetails("")
+            },
+          )
 
       return ClientActionInsight(
         clientActionParams = clientActionParams,
@@ -96,6 +122,9 @@ data class ClientActionInsight(
 
 /** Base interface for parameters specific to different types of client actions. */
 sealed interface ClientActionParams : Parcelable
+
+/** Unknown client action parameters. */
+@Keep @Parcelize class UnknownParams : ClientActionParams
 
 /**
  * Parameters for the SHARE_PHOTO client action.
@@ -113,13 +142,16 @@ sealed interface ClientActionParams : Parcelable
  *
  * @property clientSessionId The DAG client session ID of the request in PSI.
  * @property selectedCardIds A list of card IDs that are selected by the user.
- * @property liveDataQueryIntent An optional pending intent to fetch the live data from GMSCore.
+ * @property liveDataQueryBundle The live data query bundle for the selected cards.
+ * @property liveDataQueryIntent An optional pending intent to fetch the live data. This will be
+ *   deprecated in favor of liveInfoRequest.
  */
 @Keep
 @Parcelize
 data class ShowCardsParams(
   val clientSessionId: String,
   val selectedCardIds: List<String>,
+  val liveDataQueryBundle: Bundle?,
   val liveDataQueryIntent: PendingIntent?,
 ) : ClientActionParams
 
@@ -132,3 +164,6 @@ data class ShowCardsParams(
  * @property text The text to be pasted.
  */
 @Keep @Parcelize data class TextPasteParams(val text: String) : ClientActionParams
+
+/** Parameters for the share live location action. */
+@Keep @Parcelize class ShareLiveLocationParams : ClientActionParams

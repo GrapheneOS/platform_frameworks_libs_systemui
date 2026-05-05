@@ -19,6 +19,8 @@ import android.os.Bundle
 import android.service.personalcontext.insight.ContextInsight
 import com.android.personalcontext.ace.client.prototype.PrototypeInsightCollection
 import com.android.personalcontext.ace.client.prototype.PrototypeInsightId.CardInsightId
+import com.android.personalcontext.ace.common.LabeledContextInsight
+import com.android.personalcontext.ace.common.labeled
 
 data class CardInsight(
   val title: ContextInsight?,
@@ -37,8 +39,14 @@ data class CardInsight(
     bundle.putString(KEY_CARD_TYPE, cardType)
   }
 
-  override fun exportInsightsToList(): List<ContextInsight?> =
-    listOf(title, header, body, footer, actions)
+  override fun exportInsightsToList(): List<LabeledContextInsight> =
+    listOf(
+      title labeled "title",
+      header labeled "header",
+      body labeled "body",
+      footer labeled "footer",
+      actions labeled "actions",
+    )
 
   companion object : PrototypeInsightCollectionCreator() {
     private const val KEY_CARD_TYPE = "cardType"

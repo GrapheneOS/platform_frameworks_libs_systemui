@@ -18,18 +18,19 @@ package com.android.personalcontext.ace.visualizer.compat
 import android.service.personalcontext.hint.ContextHint
 import android.service.personalcontext.insight.ContextInsight
 import android.service.personalcontext.insight.InsightCollection
+import com.android.personalcontext.ace.common.LabeledContextInsight
 
 interface PrototypeTransformCompat {
 
-  /** Transforms the [ContextHint] into a prototype instance, if possible. */
-  fun transform(hint: ContextHint): Any? = null
+  /** Transforms the [ContextHint] into a special type name, if possible. */
+  fun transform(hint: ContextHint): String? = null
 
-  /** Transforms the [ContextInsight] into a prototype instance, if possible. */
-  fun transform(insight: ContextInsight): Any? = null
+  /** Transforms the [ContextInsight] into a special type name, if possible. */
+  fun transform(insight: ContextInsight): String? = null
 
   /**
    * Transforms the [InsightCollection] into a prototype instance, if possible, and return its
    * [ContextInsight] children.
    */
-  fun transformChildren(insight: InsightCollection): List<ContextInsight>? = null
+  fun transformChildren(insight: ContextInsight): List<LabeledContextInsight>? = null
 }
