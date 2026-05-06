@@ -30,6 +30,7 @@ import java.io.PrintWriter
 import java.io.StringWriter
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.CoroutineContext
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -201,7 +202,7 @@ abstract class TestBase {
      */
     protected suspend fun expectD(vararg expectedOpenTraceSections: String) {
         expect(*expectedOpenTraceSections)
-        delay(1)
+        delay(1.milliseconds)
         expect(*expectedOpenTraceSections)
     }
 

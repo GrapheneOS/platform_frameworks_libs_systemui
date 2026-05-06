@@ -22,6 +22,7 @@ import com.android.app.tracing.coroutines.TraceContextElement
 import com.android.app.tracing.coroutines.launchTraced
 import com.android.app.tracing.coroutines.traceCoroutine
 import kotlin.coroutines.CoroutineContext
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -50,7 +51,7 @@ class NestedCoroutineTracingTest : TestBase() {
                         expect(*expectedBeforeDelay.toTypedArray())
                     }
                     recursivelyLaunch(n + 1)
-                    delay(1)
+                    delay(1.milliseconds)
                     expect("launch#$n", "a")
                 }
             }

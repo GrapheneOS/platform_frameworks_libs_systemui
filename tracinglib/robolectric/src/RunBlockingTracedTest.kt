@@ -23,6 +23,7 @@ import com.android.app.tracing.traceSection
 import com.android.test.tracing.coroutines.util.FakeTraceState
 import com.android.test.tracing.coroutines.util.ShadowTrace
 import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import org.junit.Assert.assertTrue
@@ -39,7 +40,7 @@ class RunBlockingTracedTest : TestBase() {
 
             val result =
                 runBlockingTraced({ "hello" }) {
-                    delay(1)
+                    delay(1.milliseconds)
                     expect(2, "1^", "runBlocking:hello")
                     true
                 }
@@ -54,7 +55,7 @@ class RunBlockingTracedTest : TestBase() {
 
             val result =
                 runBlockingTraced(spanName = "hello", context = EmptyCoroutineContext) {
-                    delay(1)
+                    delay(1.milliseconds)
                     expect(2, "1^", "runBlocking:hello")
                     true
                 }
@@ -69,7 +70,7 @@ class RunBlockingTracedTest : TestBase() {
 
             val result =
                 runBlockingTraced(spanName = null, context = EmptyCoroutineContext) {
-                    delay(1)
+                    delay(1.milliseconds)
                     expect(
                         2,
                         "1^",
@@ -88,7 +89,7 @@ class RunBlockingTracedTest : TestBase() {
             val result =
                 runBlockingTraced(spanName = { "OuterSpan" }) {
                     traceSection("InnerSpan") {
-                        delay(1)
+                        delay(1.milliseconds)
                         expect(2, "1^", "runBlocking:OuterSpan", "InnerSpan")
                         true
                     }
@@ -105,7 +106,7 @@ class RunBlockingTracedTest : TestBase() {
 
             val result =
                 runBlockingTraced(spanName = { "NoTraceSpan" }) {
-                    delay(1)
+                    delay(1.milliseconds)
                     expect(2, "1^")
                     true
                 }

@@ -32,6 +32,7 @@ import com.android.app.tracing.coroutines.flow.traceAs
 import com.android.app.tracing.coroutines.launchInTraced
 import com.android.app.tracing.coroutines.launchTraced
 import com.android.app.tracing.coroutines.traceCoroutine
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -221,7 +222,7 @@ class FlowTracingTest : TestBase() {
                     .onEach { expect("1^:3^launchIn-for-hot", "shareIn-name#collect", "emit") }
                     .launchInTraced("launchIn-for-hot", this)
             expect("1^")
-            delay(10)
+            delay(10.milliseconds)
             job.cancel()
         }
     }
@@ -573,7 +574,7 @@ class FlowTracingTest : TestBase() {
             traceCoroutine("AAA") {
                 coldFlow.collectLatest {
                     traceCoroutine("BBB") {
-                        delay(50)
+                        delay(50.milliseconds)
                         assertEquals(42, it)
                         expect("1^:1^:3^", "BBB")
                     }
@@ -675,7 +676,7 @@ class FlowTracingTest : TestBase() {
                         arrayOf("1^:1^", "AAA#mapLatest#collect", "emit", "1^:1^:2^", "AAA"),
                         arrayOf("1^:1^", "AAA#mapLatest#collect", "emit", "1^:1^:3^", "AAA"),
                     )
-                    delay(10)
+                    delay(10.milliseconds)
                     expect("1^:1^:3^", "AAA")
                 }
                 .collect()
@@ -694,7 +695,7 @@ class FlowTracingTest : TestBase() {
                     arrayOf("1^:1^", "collectLatest#collect", "emit", "1^:1^:2^", "CCC"),
                     arrayOf("1^:1^", "collectLatest#collect", "emit", "1^:1^:3^", "CCC"),
                 )
-                delay(10)
+                delay(10.milliseconds)
                 expect("1^:1^:3^", "CCC")
             }
             expect("1^")
@@ -713,7 +714,7 @@ class FlowTracingTest : TestBase() {
                         arrayOf("1^:1^:1^", "AAA#mapLatest#collect", "emit", "1^:1^:1^:2^", "AAA"),
                         arrayOf("1^:1^:1^", "AAA#mapLatest#collect", "emit", "1^:1^:1^:3^", "AAA"),
                     )
-                    delay(10)
+                    delay(10.milliseconds)
                     expect("1^:1^:1^:3^", "AAA")
                 }
                 .collectLatestTraced("CCC") {
@@ -734,7 +735,7 @@ class FlowTracingTest : TestBase() {
         val coldFlow =
             flowOf(1, 2)
                 .onEach {
-                    delay(2)
+                    delay(2.milliseconds)
                     expectAny(arrayOf("1^STATE_1"), arrayOf("2^STATE_2"))
                 }
                 .flowOn(bgThread2)
@@ -745,7 +746,7 @@ class FlowTracingTest : TestBase() {
             val state1 = coldFlow.stateInTraced("STATE_1", otherScope.plus(bgThread2))
             val state2 = coldFlow.stateInTraced("STATE_2", otherScope, SharingStarted.Lazily, 42)
 
-            delay(20)
+            delay(20.milliseconds)
 
             val job1 =
                 state1
@@ -757,10 +758,10 @@ class FlowTracingTest : TestBase() {
                     .onEach { expect("1^:2^LAUNCH_2", "STATE_2#collect", "emit") }
                     .launchInTraced("LAUNCH_2", this)
 
-            delay(10)
+            delay(10.milliseconds)
             expect("1^")
 
-            delay(10)
+            delay(10.milliseconds)
 
             job1.cancel()
             job2.cancel()
@@ -774,14 +775,14 @@ class FlowTracingTest : TestBase() {
         runTest(totalEvents = 3) {
             expect("1^")
             launchTraced("LAUNCH") {
-                delay(10)
+                delay(10.milliseconds)
                 state.value = 2
             }
             val job =
                 launchTraced("LAUNCH_FOR_COLLECT") {
                     state.collect { expect("1^:2^LAUNCH_FOR_COLLECT", "NAME#collect", "emit") }
                 }
-            delay(100)
+            delay(100.milliseconds)
             job.cancel()
         }
     }

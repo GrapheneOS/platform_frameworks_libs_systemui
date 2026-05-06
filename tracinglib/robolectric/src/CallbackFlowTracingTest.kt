@@ -20,6 +20,7 @@ import com.android.app.tracing.coroutines.TraceContextElement
 import com.android.app.tracing.coroutines.flow.stateInTraced
 import com.android.app.tracing.coroutines.launchTraced
 import java.util.concurrent.Executor
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.asExecutor
@@ -147,23 +148,23 @@ class CallbackFlowTracingTest : TestBase() {
                     expect("1^:1^collectCombined", "combinedState#collect", "emit")
                 }
             }
-            delay(10)
+            delay(10.milliseconds)
             expect("1^")
-            delay(10)
+            delay(10.milliseconds)
             exampleTracker.forceUpdate(1, false, "A") // <-- no change
-            delay(10)
+            delay(10.milliseconds)
             repository.otherState.value = true // <-- no change
-            delay(10)
+            delay(10.milliseconds)
             exampleTracker.forceUpdate(2, true, "B") // <-- should update `combinedState`
-            delay(10)
+            delay(10.milliseconds)
             repository.otherState.value = false // <-- should update `combinedState`
-            delay(10)
+            delay(10.milliseconds)
             exampleTracker.forceUpdate(3, false, "C") // <-- no change
-            delay(10)
+            delay(10.milliseconds)
             exampleTracker.forceUpdate(4, true, "D") // <-- no change
-            delay(10)
+            delay(10.milliseconds)
             repository.otherState.value = true // <-- should update `combinedState`
-            delay(10)
+            delay(10.milliseconds)
             expect("1^")
             cancel("Cancelled normally for test")
         }

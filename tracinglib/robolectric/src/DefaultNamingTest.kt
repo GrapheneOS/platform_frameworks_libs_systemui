@@ -27,6 +27,7 @@ import com.android.app.tracing.coroutines.flow.transformTraced
 import com.android.app.tracing.coroutines.launchTraced
 import com.android.app.tracing.coroutines.withContextTraced
 import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -97,7 +98,7 @@ class DefaultNamingTest : TestBase() {
             expect(1, "1^") // top-level scope
             coldFlow.collectLatestTraced {
                 expectEvent(listOf(5, 9))
-                delay(50)
+                delay(50.milliseconds)
                 assertEquals(42, it) // 21 * 2 = 42
                 expect(11, "1^:1^:2^", "DefaultNamingTest\$collectTraced2$1$1")
             }
@@ -113,13 +114,13 @@ class DefaultNamingTest : TestBase() {
             val sharedFlow =
                 flow {
                         expect(2, "1^:1^")
-                        delay(1)
+                        delay(1.milliseconds)
                         emit(22)
                         expect(3, "1^:1^")
-                        delay(1)
+                        delay(1.milliseconds)
                         emit(32)
                         expect(4, "1^:1^")
-                        delay(1)
+                        delay(1.milliseconds)
                         emit(42)
                         expect(5, "1^:1^")
                     } // there is no API for passing a custom context to the new shared flow, so we
@@ -128,19 +129,19 @@ class DefaultNamingTest : TestBase() {
 
             launchTraced("AAAA") {
                 sharedFlow.collectLatestTraced {
-                    delay(10)
+                    delay(10.milliseconds)
                     expect(6, "1^:2^AAAA:1^:3^", "DefaultNamingTest\$collectTraced3$1$1$1")
                 }
             }
             launchTraced("BBBB") {
                 sharedFlow.collectLatestTraced {
-                    delay(40)
+                    delay(40.milliseconds)
                     assertEquals(42, it)
                     expect(7, "1^:3^BBBB:1^:3^", "DefaultNamingTest\$collectTraced3$1$2$1")
                 }
             }
 
-            delay(70)
+            delay(70.milliseconds)
             expect(8, "1^")
             coroutineContext.job.cancelChildren()
         }
