@@ -22,11 +22,14 @@ import android.service.personalcontext.Token
 import android.service.personalcontext.hint.BundleHint
 
 /** Creates a [BundleHint] using an idiomatic Kotlin DSL. */
-inline fun bundleHint(block: BundleHintKt.Dsl.() -> Unit): BundleHint =
-  BundleHintKt.Dsl(BundleHint.Builder()).apply(block).build()
+inline fun bundleHint(hintTypeName: String, block: BundleHintKt.Dsl.() -> Unit = {}): BundleHint =
+  BundleHintKt.Dsl(BundleHint.Builder())
+    .apply { this.hintTypeName = hintTypeName }
+    .apply(block)
+    .build()
 
 /** Creates an empty [BundleHint]. */
-fun emptyBundleHint(): BundleHint = bundleHint {}
+fun emptyBundleHint(hintTypeName: String): BundleHint = bundleHint(hintTypeName) {}
 
 object BundleHintKt {
 

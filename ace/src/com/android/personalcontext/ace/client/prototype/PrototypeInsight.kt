@@ -22,8 +22,7 @@ import android.service.personalcontext.Token
 import android.service.personalcontext.hint.PublishedContextHint
 import android.service.personalcontext.insight.ContextInsight
 import androidx.annotation.IntRange
-import com.android.personalcontext.ace.client.prototype.PrototypeInsight.Creator
-import com.android.personalcontext.ace.client.prototype.PrototypeInsightCollection.PrototypeInsightCollectionCreator
+import com.android.personalcontext.ace.common.LabeledContextInsight
 
 /**
  * The [PrototypeInsight] pattern enables the creation of custom [ContextInsight] types for
@@ -52,6 +51,9 @@ sealed class PrototypeInsight(val id: PrototypeInsightId, val creator: Creator) 
 
   /** @see [ContextInsight.getTokens] */
   open val tokens: List<Token> = emptyList()
+
+  /** @see [ContextInsight.getChildren] */
+  abstract val children: List<LabeledContextInsight>
 
   /**
    * Exports the primitive data for this insight into the given [Bundle].
@@ -110,6 +112,9 @@ abstract class PrototypeContextInsight(
   creator: PrototypeContextInsightCreator,
 ) : PrototypeInsight(id, creator) {
 
+  final override val children: List<LabeledContextInsight>
+    get() = emptyList()
+
   /** A specialized [Creator] for [PrototypeContextInsight]. */
   abstract class PrototypeContextInsightCreator : Creator {
 
@@ -149,14 +154,17 @@ abstract class PrototypeInsightCollection(
 
   /** Insight collections origin hints are derived from its child elements. */
   final override val originHints: Set<PublishedContextHint>
-    get() = exportInsightsToList().flatMap { it?.originHints ?: emptySet() }.toSet()
+    get() = exportInsightsToList().flatMap { it.insight?.originHints ?: emptySet() }.toSet()
+
+  final override val children: List<LabeledContextInsight>
+    get() = exportInsightsToList()
 
   /**
    * Exports the child [ContextInsight]s for this collection into a list.
    *
    * @return A list of child insights contained within this collection.
    */
-  abstract fun exportInsightsToList(): List<ContextInsight?>
+  abstract fun exportInsightsToList(): List<LabeledContextInsight>
 
   /** A specialized [Creator] for [PrototypeInsightCollection]. */
   abstract class PrototypeInsightCollectionCreator : Creator {

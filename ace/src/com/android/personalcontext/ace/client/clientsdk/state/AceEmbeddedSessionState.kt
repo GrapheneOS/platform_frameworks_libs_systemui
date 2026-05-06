@@ -18,14 +18,9 @@
 package com.android.personalcontext.ace.client.clientsdk.state
 
 import android.content.Context
-import android.graphics.Color
-import android.service.personalcontext.hint.ContextHint
 import android.service.personalcontext.insight.ContextInsight
 import android.util.Log
-import androidx.annotation.StyleRes
-import androidx.core.view.ViewCompat.ScrollAxis
 import com.android.personalcontext.ace.client.clientlib.AceEmbeddedInputs
-import com.android.personalcontext.ace.client.clientlib.AceEmbeddedMeasureSpec
 import com.android.personalcontext.ace.client.clientlib.AceEmbeddedProvider
 import com.android.personalcontext.ace.client.clientlib.AceEmbeddedUiSize
 import com.android.personalcontext.ace.client.clientlib.ServerSideCloseException
@@ -53,7 +48,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -83,8 +77,16 @@ interface AceEmbeddedSessionState {
    * `Pending.Connecting`, then `Shown.Available` and `Shown.Connected`, but can also sometimes
    * change to `Shown.ClientCancelled`, `Error.ServerCancelled` or `Retryable.ServerError` in
    * exceptional cases.
+   *
+   * @param initialInputs A lambda providing the initial inputs, only used if [update] has not been
+   *   called yet to provide initial inputs.
    */
-  fun connect(context: Context)
+  fun connect(
+    context: Context,
+    initialInputs: () -> AceEmbeddedInputs = {
+      error("Missing inputs from update(), and you did not provide initialInputs.")
+    },
+  )
 
   /**
    * This is typically called by [AceEmbeddedSurfaceView] when its parameters update. Only call this
@@ -95,16 +97,7 @@ interface AceEmbeddedSessionState {
    * Generally, external callers should prefer to pass inputs into the [AceEmbeddedSurfaceView]
    * composable directly instead.
    */
-  fun update(
-    hints: Set<ContextHint>,
-    width: AceEmbeddedMeasureSpec,
-    height: AceEmbeddedMeasureSpec,
-    backgroundColor: Color,
-    @ScrollAxis nestedScrollAxes: Int,
-    nestedScrollAxisLocked: Boolean,
-    shouldBlur: Boolean,
-    @StyleRes themeResourceId: Int,
-  )
+  fun update(inputs: AceEmbeddedInputs)
 
   /**
    * This is typically called by [AceEmbeddedSurfaceView] when its SurfaceView leaves the
@@ -157,7 +150,7 @@ class AceEmbeddedSessionStateImpl(
 
   private var job: Job? = null
 
-  override fun connect(context: Context) {
+  override fun connect(context: Context, initialInputs: () -> AceEmbeddedInputs) {
     when (_uiStateFlow.value.visibility) {
       is Hidden -> {}
       is Pending -> return
@@ -178,7 +171,7 @@ class AceEmbeddedSessionStateImpl(
     job =
       coroutineScope.launch(CoroutineName("prepareDelegatedUiSession()")) {
         try {
-          val inputs = inputsFlow.first()
+          val inputs = inputsFlow.replayCache.firstOrNull() ?: initialInputs()
 
           _uiStateFlow.update { state -> state.copy(visibility = Pending.Connecting) }
 
@@ -275,7 +268,10 @@ class AceEmbeddedSessionStateImpl(
             }
           }
 
-          if (_uiStateFlow.value.visibility is Error) {
+          if (
+            _uiStateFlow.value.visibility is Error ||
+              _uiStateFlow.value.visibility is Suspended.ClientCancelled
+          ) {
             _uiStateFlow.update { state -> state.copy(size = AceEmbeddedUiSize(0, 0)) }
           }
 
@@ -288,31 +284,10 @@ class AceEmbeddedSessionStateImpl(
       }
   }
 
-  override fun update(
-    hints: Set<ContextHint>,
-    width: AceEmbeddedMeasureSpec,
-    height: AceEmbeddedMeasureSpec,
-    backgroundColor: Color,
-    @ScrollAxis nestedScrollAxes: Int,
-    nestedScrollAxisLocked: Boolean,
-    shouldBlur: Boolean,
-    @StyleRes themeResourceId: Int,
-  ) {
+  override fun update(inputs: AceEmbeddedInputs) {
     Log.i(TAG, "Client-sdk running update() [$ACE_EMBEDDED_TAG]")
 
-    val unused =
-      inputsFlow.tryEmit(
-        AceEmbeddedInputs(
-          hints = hints,
-          width = width,
-          height = height,
-          backgroundColor = backgroundColor,
-          nestedScrollAxes = nestedScrollAxes,
-          nestedScrollAxisLocked = nestedScrollAxisLocked,
-          shouldBlur = shouldBlur,
-          themeResourceId = themeResourceId,
-        )
-      )
+    val unused = inputsFlow.tryEmit(inputs)
   }
 
   override fun cancel(onCancelled: () -> Unit) {

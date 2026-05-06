@@ -57,7 +57,8 @@ data class CallVisualizerGeneralCard(
   val date: String,
   val detailedText: String? = null,
   val detailedTextIcon: Icon? = null,
-  val dataSource: RemoteAction? = null,
+  @Deprecated("Use originalDataSource instead.") val dataSource: RemoteAction? = null,
+  val originalDataSource: DataSource? = null,
   val cardExpandButtonAccessibilityContentDescription: String,
   val listUuid: String,
   val originalInsight: ContextInsight,
@@ -78,7 +79,8 @@ data class CallVisualizerDetailedCard(
   val title: DisplayInsight,
   val items: List<InsightGridItem>,
   val feedback: DisplayInsight? = null,
-  val deeplink: ActionableInsight? = null,
+  @Deprecated("Use originalDataSource instead.") val deeplink: ActionableInsight? = null,
+  val originalDataSource: DataSource? = null,
   val originalInsight: ContextInsight,
   val listUuid: String,
 )
@@ -126,5 +128,13 @@ data class CtaDisplayMoreResults(
   val title: String,
   val contentDescription: String?,
   val icon: Icon?,
+  val originalInsight: ContextInsight,
+)
+
+data class DataSource(
+  val title: String,
+  val appName: String,
+  val appIcon: Icon,
+  val remoteAction: RemoteAction,
   val originalInsight: ContextInsight,
 )

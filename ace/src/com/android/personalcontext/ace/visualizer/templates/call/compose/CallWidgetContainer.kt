@@ -20,23 +20,20 @@ package com.android.personalcontext.ace.visualizer.templates.call.compose
 import android.annotation.SuppressLint
 import android.graphics.drawable.Icon
 import android.service.personalcontext.PersonalContextManager
-import android.service.personalcontext.insight.DisplayInsight
 import android.service.personalcontext.insight.interaction.InsightEvent
 import android.util.Log
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,23 +42,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
-import com.android.personalcontext.ace.visualizer.R
 import com.android.personalcontext.ace.visualizer.templates.LocalInsightEventReporter
 import com.android.personalcontext.ace.visualizer.templates.LocalInsightSurfaceClientInfo
 import com.android.personalcontext.ace.visualizer.templates.LocalPublishedContextInsight
 import com.android.personalcontext.ace.visualizer.templates.LocalRenderToken
+import com.android.personalcontext.ace.visualizer.templates.call.LocalCallWidgetBackgrounds
 import com.android.personalcontext.ace.visualizer.templates.call.compose.CallWidgetConstants.DEFAULT_MAX_GENERAL_CARDS_TO_DISPLAY
-import com.android.personalcontext.ace.visualizer.templates.call.compose.CallWidgetConstants.IconSizeMedium
 import com.android.personalcontext.ace.visualizer.templates.call.data.CallVisualizerDetailedCard
 import com.android.personalcontext.ace.visualizer.templates.call.data.CallVisualizerWidget
 import com.android.personalcontext.ace.visualizer.templates.call.data.CtaDisplayMoreResults
@@ -83,13 +81,31 @@ fun CallWidgetContainer(widget: CallVisualizerWidget) {
 
   val numGeneralCardsPerSource = getNumGeneralCardsPerSource(detailedCards, isDisplayingMoreResults)
 
-  LazyColumn {
+  val widgetBackground = LocalCallWidgetBackgrounds.current.widgetBackground
+
+  val lazyListState = rememberLazyListState()
+
+  LazyColumn(
+    state = lazyListState,
+    modifier =
+      Modifier.fillMaxWidth()
+        .thenIfNotNull(widgetBackground.takeIf { it != Color.Unspecified }) {
+          Modifier.background(it)
+        }
+        .fadeEdge(
+          shouldFadeTop = false,
+          shouldFadeBottom = lazyListState.canScrollForward,
+          color = MaterialTheme.colorScheme.surfaceContainerHighest,
+          height = 48.dp,
+        ),
+  ) {
     // Custom spacing must be used instead of Arrangement.spacedBy because GeneralCards need to have
     // less spacing between each card
 
     itemsIndexed(detailedCards, key = { _, card -> card.listUuid }) { index, detailedCard ->
       val isFirstCard = index == 0
       if (!isFirstCard) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
         Spacer(modifier = Modifier.height(8.dp))
       }
       CallDetailedCardContainer(card = detailedCard)
@@ -100,20 +116,16 @@ fun CallWidgetContainer(widget: CallVisualizerWidget) {
     ) {
       // Add spacing between Detailed Cards and General Cards. This can only happen if both lists
       // have cards and user has clicked on "Show more results" button.
-      item { Spacer(modifier = Modifier.height(8.dp)) }
+      item {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
+        Spacer(modifier = Modifier.height(8.dp))
+      }
     }
 
     CallGeneralCardsContainer(
       cards = generalCards,
       numGeneralCardsPerSource = numGeneralCardsPerSource,
     )
-
-    widget.aiDisclaimer?.let { aiDisclaimer ->
-      item {
-        Spacer(modifier = Modifier.height(8.dp))
-        WidgetAiDisclaimer(aiDisclaimer)
-      }
-    }
 
     if (widget.ctaDisplayMoreResults != null && !isDisplayingMoreResults) {
       item {
@@ -128,24 +140,13 @@ fun CallWidgetContainer(widget: CallVisualizerWidget) {
         )
       }
     }
-  }
-}
 
-@Composable
-private fun WidgetAiDisclaimer(aiDisclaimer: DisplayInsight) {
-  Row(verticalAlignment = Alignment.CenterVertically) {
-    Icon(
-      modifier = Modifier.size(16.dp),
-      painter = painterResource(R.drawable.gs_call_info_vd_theme_24),
-      tint = MaterialTheme.colorScheme.onSurface,
-      contentDescription = null,
-    )
-    Spacer(modifier = Modifier.width(8.dp))
-    Text(
-      text = aiDisclaimer.details.title.toString(),
-      style = MaterialTheme.typography.labelSmall,
-      color = MaterialTheme.colorScheme.onSurface,
-    )
+    widget.aiDisclaimer?.let { aiDisclaimer ->
+      item {
+        Spacer(modifier = Modifier.height(8.dp))
+        AiDisclaimer(aiDisclaimer)
+      }
+    }
   }
 }
 
@@ -182,31 +183,18 @@ private fun WidgetShowAllResultsButton(
         Modifier.clearAndSetSemantics { contentDescription = it }
       },
     onClick = {
+      Log.v(TAG, "[CallEmbedded] WidgetShowAllResultsButton clicked")
       reportEvent(InsightEvent.EVENT_USER_TAP)
       onClick()
     },
     colors =
       ButtonDefaults.buttonColors(
-        containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
       ),
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    contentPadding =
-      PaddingValues(
-        horizontal =
-          ButtonDefaults.ContentPadding.calculateLeftPadding(
-            LayoutDirection.Ltr
-          ), // Keep the horizontal defaults of ButtonDefaults
-        vertical = 10.dp,
-      ),
+    contentPadding = PaddingValues(vertical = 10.dp),
   ) {
-    Row(
-      horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      ctaDisplayMoreResults.icon?.let { icon -> ShowAllResultsIcon(icon) }
-      Text(text = ctaDisplayMoreResults.title, style = MaterialTheme.typography.labelLarge)
-    }
+    Text(text = ctaDisplayMoreResults.title, style = MaterialTheme.typography.labelLarge)
   }
 }
 
@@ -218,7 +206,7 @@ private fun ShowAllResultsIcon(icon: Icon) {
     remember(icon) { icon.loadDrawable(context)?.toBitmap()?.asTintableIcon(true) }
 
   if (tintableIcon != null) {
-    IconOrImage(modifier = Modifier.size(IconSizeMedium), icon = tintableIcon)
+    IconOrImage(modifier = Modifier.size(16.dp), icon = tintableIcon)
   }
 }
 
@@ -251,3 +239,50 @@ private fun <T> Modifier.thenIfNotNull(value: T?, modify: (T) -> Modifier): Modi
   } else {
     this
   }
+
+/**
+ * Applies a fading edge effect to this modifier.
+ *
+ * This draws a vertical gradient that fades from transparent to the specified color at the top
+ * and/or bottom of the content, based on scroll flags.
+ *
+ * @param shouldFadeTop Whether to fade the top edge.
+ * @param shouldFadeBottom Whether to fade the bottom edge.
+ * @param color The color to fade to at the edges.
+ * @param height The height of the fading edge.
+ */
+private fun Modifier.fadeEdge(
+  shouldFadeTop: Boolean,
+  shouldFadeBottom: Boolean,
+  color: Color,
+  height: Dp,
+) = drawWithContent {
+  val heightValue = height.toPx()
+
+  drawContent()
+
+  if (shouldFadeTop) {
+    drawRect(
+      brush =
+        Brush.verticalGradient(
+          colors = listOf(color, color.copy(alpha = 0f)),
+          startY = 0f,
+          endY = heightValue,
+        ),
+      size = Size(this.size.width, heightValue),
+    )
+  }
+
+  if (shouldFadeBottom) {
+    drawRect(
+      brush =
+        Brush.verticalGradient(
+          colors = listOf(color.copy(alpha = 0f), color),
+          startY = size.height - heightValue,
+          endY = size.height,
+        ),
+      topLeft = Offset(x = 0f, y = size.height - heightValue),
+      size = Size(this.size.width, heightValue),
+    )
+  }
+}

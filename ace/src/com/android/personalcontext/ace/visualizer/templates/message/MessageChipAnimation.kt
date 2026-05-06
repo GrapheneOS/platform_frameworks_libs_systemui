@@ -50,16 +50,20 @@ import kotlinx.coroutines.launch
 /**
  * Messages chip border with animation.
  *
+ * @param cornerRadius The corner radius of the animated border.
+ * @param strokeColor The stroke color of the animated border.
+ * @param backgroundColor The background color of the chip.
  * @param strokeWidth The width of the animated border.
  * @param innerGlowStrokeWidth The width of the inner glow effect. If null or 0, no glow is drawn.
  * @param innerGlowBlurRadius The blur radius for the inner glow effect.
  */
 @Composable
 fun Modifier.animatedActionBorder(
-  strokeWidth: Dp,
   cornerRadius: CornerRadius,
-  solidColor: Color,
-  innerGlowStrokeWidth: Dp? = null,
+  strokeColor: Color,
+  backgroundColor: Color = Color.Transparent,
+  strokeWidth: Dp = MessageConstants.BorderStrokeWidth,
+  innerGlowStrokeWidth: Dp? = MessageConstants.InnerBorderStrokeWidth,
   innerGlowBlurRadius: Dp = MessageConstants.InnerBorderBlurRadius,
 ): Modifier {
   val rotationAngle = remember { Animatable(MessageConstants.INITIAL_ROTATION_DEGREES) }
@@ -121,6 +125,10 @@ fun Modifier.animatedActionBorder(
     val solidOutlineFadeIn = fadeProgress.value
     val gradientOutlineFadeOut = (1f - solidOutlineFadeIn)
 
+    if (backgroundColor != Color.Transparent) {
+      drawRoundRect(color = backgroundColor, cornerRadius = cornerRadius)
+    }
+
     if (innerGlowStrokeWidth != null && innerGlowStrokeWidth > 0.dp) {
       drawInnerGlow(glowWidthPx, blurRadiusPx, gradientBrush, cornerRadius, gradientOutlineFadeOut)
     }
@@ -130,7 +138,7 @@ fun Modifier.animatedActionBorder(
       gradientBrush,
       cornerRadius,
       gradientOutlineFadeOut,
-      solidColor,
+      strokeColor,
       solidOutlineFadeIn,
     )
   }
@@ -170,7 +178,7 @@ private fun DrawScope.drawMainBorder(
   gradientBrush: Brush,
   cornerRadius: CornerRadius,
   gradientOutlineFadeOut: Float,
-  solidColor: Color,
+  strokeColor: Color,
   solidOutlineFadeIn: Float,
 ) {
   val halfStroke = strokeWidthPx / 2f
@@ -188,7 +196,7 @@ private fun DrawScope.drawMainBorder(
   )
 
   drawRoundRect(
-    color = solidColor,
+    color = strokeColor,
     topLeft = topLeft,
     size = borderSize,
     cornerRadius = cornerRadius,

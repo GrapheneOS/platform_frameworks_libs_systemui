@@ -24,13 +24,24 @@ import android.service.personalcontext.insight.BundleInsight
 
 /** Creates a [BundleInsight] using an idiomatic Kotlin DSL. */
 inline fun bundleInsight(
+  insightTypeName: String,
   originHints: Collection<PublishedContextHint>,
   block: BundleInsightKt.Dsl.() -> Unit = {},
 ): BundleInsight =
   BundleInsightKt.Dsl(BundleInsight.Builder())
-    .apply { this.originHints += originHints }
+    .apply {
+      this.insightTypeName = insightTypeName
+      this.originHints += originHints
+    }
     .apply(block)
     .build()
+
+/** Creates a [BundleInsight] using an idiomatic Kotlin DSL. */
+inline fun bundleInsight(
+  insightTypeName: String,
+  vararg originHints: PublishedContextHint,
+  block: BundleInsightKt.Dsl.() -> Unit = {},
+): BundleInsight = bundleInsight(insightTypeName, originHints.asList(), block)
 
 object BundleInsightKt {
 

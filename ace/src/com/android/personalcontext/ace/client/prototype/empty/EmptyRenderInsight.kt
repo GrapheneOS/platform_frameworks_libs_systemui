@@ -37,3 +37,6 @@ data class EmptyRenderInsight(override val originHints: Set<PublishedContextHint
 
 /** [EmptyRenderInsight] builder function. */
 fun EmptyRenderInsight(hints: Collection<PublishedContextHint>) = EmptyRenderInsight(hints.toSet())
+
+/** [EmptyRenderInsight] builder function. */
+fun EmptyRenderInsight(vararg hints: PublishedContextHint) = EmptyRenderInsight(hints.toSet())

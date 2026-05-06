@@ -78,8 +78,10 @@ object PrototypeInsightUtils {
     val prototype = this
 
     val header =
-      bundleInsight(originHints = prototype.originHintsToSerialize) {
-          insightTypeName = prototype.id.typeName
+      bundleInsight(
+          insightTypeName = prototype.id.typeName,
+          originHints = prototype.originHintsToSerialize,
+        ) {
           this.tokens += prototype.tokens
         }
         .apply {
@@ -108,7 +110,7 @@ object PrototypeInsightUtils {
     get() =
       when (this) {
         is PrototypeContextInsight -> emptyList()
-        is PrototypeInsightCollection -> exportInsightsToList()
+        is PrototypeInsightCollection -> exportInsightsToList().map { it.insight }
       }
 
   /**

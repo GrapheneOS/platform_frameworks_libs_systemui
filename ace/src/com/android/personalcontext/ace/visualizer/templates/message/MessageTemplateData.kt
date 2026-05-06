@@ -77,6 +77,7 @@ data class MessageTemplateData(val messageChipList: List<MessageChip>) {
 /** A sealed interface for chips that can be displayed in the message template. */
 sealed interface MessageChip {
   val title: String
+  val subtitle: String?
   val contentDescription: String
   val icon: Icon?
   val insight: ContextInsight
@@ -84,7 +85,7 @@ sealed interface MessageChip {
 
 data class SuggestionChip(
   override val title: String,
-  val subtitle: String,
+  override val subtitle: String,
   override val contentDescription: String,
   override val icon: Icon?,
   override val insight: ContextInsight,
@@ -107,6 +108,7 @@ data class SuggestionChip(
 
 data class RemoteActionChip(
   override val title: String,
+  override val subtitle: String?,
   override val contentDescription: String,
   override val icon: Icon,
   override val insight: ContextInsight,
@@ -124,6 +126,7 @@ data class RemoteActionChip(
         Log.d(TAG, "[MessagesEmbedded] actionableInsight title: ${remoteAction.title}")
         RemoteActionChip(
           title = displayDetails.title.toString(),
+          subtitle = displayDetails.subtitle?.toString(),
           contentDescription = displayDetails.contentDescription.toString(),
           icon = remoteAction.icon,
           insight = this,
@@ -136,6 +139,7 @@ data class RemoteActionChip(
 
 data class ClientActionChip(
   override val title: String,
+  override val subtitle: String?,
   override val contentDescription: String,
   override val icon: Icon?,
   override val insight: ContextInsight,
@@ -150,6 +154,7 @@ data class ClientActionChip(
         val insightDisplayDetails = clientActionInsight.insightDisplayDetails
         ClientActionChip(
           title = insightDisplayDetails.title.toString(),
+          subtitle = insightDisplayDetails.subtitle?.toString(),
           contentDescription = insightDisplayDetails.contentDescription.toString(),
           icon = insightDisplayDetails.icon,
           insight = this,

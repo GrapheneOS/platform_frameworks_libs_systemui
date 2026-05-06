@@ -28,12 +28,15 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.android.personalcontext.ace.common.FindHintUtils.findContextHint
 import com.android.personalcontext.ace.common.wrappers.IPublishedContextInsight
 import com.android.personalcontext.ace.visualizer.compat.InsightGridCompat
+import com.android.personalcontext.ace.visualizer.compat.VisualMetadataCompat
 import com.android.personalcontext.ace.visualizer.templates.VisualizerTemplate
 import com.android.personalcontext.ace.visualizer.templates.call.compose.CallWidgetContainer
+import com.android.personalcontext.ace.visualizer.templates.call.compose.FullScreenCallWidget
 import com.android.personalcontext.ace.visualizer.templates.call.data.CallInsightConverter
 import com.android.personalcontext.ace.visualizer.templates.call.data.CallVisualizerWidget
 import javax.inject.Inject
@@ -44,6 +47,7 @@ class CallVisualizerTemplate
 internal constructor(
   private val callInsightConverter: CallInsightConverter,
   private val insightGridCompat: InsightGridCompat,
+  private val visualMetadataCompat: VisualMetadataCompat,
 ) : VisualizerTemplate {
 
   override fun handleInsight(
@@ -57,8 +61,17 @@ internal constructor(
     }
     Log.i(TAG, "[CallEmbedded] CallHint found, converting to widget")
     val widget: CallVisualizerWidget = callInsightConverter.convert(insight)
+
+    val isFullScreen = with(visualMetadataCompat) { insight.isVariant() }
+
     Log.i(TAG, "[CallEmbedded] Returning CallTemplate")
-    return { CallTemplate(widget, insightGridCompat) }
+    return {
+      CallTemplate(
+        widget = widget,
+        insightGridCompat = insightGridCompat,
+        isFullScreen = isFullScreen,
+      )
+    }
   }
 
   companion object {
@@ -67,9 +80,34 @@ internal constructor(
 }
 
 @Composable
-private fun CallTemplate(widget: CallVisualizerWidget, insightGridCompat: InsightGridCompat) {
+private fun CallTemplate(
+  widget: CallVisualizerWidget,
+  insightGridCompat: InsightGridCompat,
+  isFullScreen: Boolean,
+) {
   CompositionLocalProvider(LocalInsightGridCompat provides insightGridCompat) {
-    CallTheme { CallWidgetContainer(widget) }
+    CallTheme {
+      val backgrounds =
+        if (isFullScreen) {
+          CallWidgetBackgrounds(
+            widgetBackground = MaterialTheme.colorScheme.surfaceContainer,
+            cardBackground = MaterialTheme.colorScheme.surfaceContainerHighest,
+          )
+        } else {
+          CallWidgetBackgrounds(
+            widgetBackground = MaterialTheme.colorScheme.surfaceContainerHighest,
+            cardBackground = Color.Unspecified,
+          )
+        }
+
+      CompositionLocalProvider(LocalCallWidgetBackgrounds provides backgrounds) {
+        if (isFullScreen) {
+          FullScreenCallWidget(widget)
+        } else {
+          CallWidgetContainer(widget)
+        }
+      }
+    }
   }
 }
 

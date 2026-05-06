@@ -26,8 +26,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.android.personalcontext.ace.common.InsightGridItem
-import com.android.personalcontext.ace.common.InsightGridItem.Span.Companion.plus
 
 /**
  * A layout that arranges [items] in rows, wrapping to a new line when the cumulative span of items
@@ -39,6 +37,8 @@ import com.android.personalcontext.ace.common.InsightGridItem.Span.Companion.plu
  *
  * @param items The list of items to render.
  * @param totalSpanCapacity The maximum span capacity of each row.
+ * @param spanSelector A lambda to extract the span value from [T]. This allows the caller to
+ *   provide any object type for [items]
  * @param justifyLastItemOnly The strategy to use for justifying the items in each row. If true, the
  *   last item in each row will expand to fill the remaining space. If false, the items will expand
  *   proportionally to fill the remaining space.
@@ -47,21 +47,23 @@ import com.android.personalcontext.ace.common.InsightGridItem.Span.Companion.plu
  * @param renderItem The Composable function to render each item.
  */
 @Composable
-fun JustifiedWrapLayout(
-  items: List<InsightGridItem>,
+fun <T> JustifiedWrapLayout(
+  items: List<T>,
   totalSpanCapacity: Int,
+  spanSelector: (T) -> Int,
   justifyLastItemOnly: Boolean = true,
   horizontalArrangement: Arrangement.Horizontal = Arrangement.spacedBy(4.dp),
   verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(4.dp),
-  renderItem: @Composable (item: InsightGridItem) -> Unit,
+  renderItem: @Composable (item: T) -> Unit,
 ) {
-  val lines = items.chunkBySpan(totalSpanCapacity)
+  val lines = items.chunkBySpan(totalSpanCapacity, spanSelector)
 
   Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = verticalArrangement) {
     for (items in lines) {
       LayoutRow(
         items = items,
         totalSpanCapacity = totalSpanCapacity,
+        spanSelector = spanSelector,
         justifyLastItemOnly = justifyLastItemOnly,
         horizontalArrangement = horizontalArrangement,
         renderItem = renderItem,
@@ -75,33 +77,36 @@ fun JustifiedWrapLayout(
  *
  * @param items The list of items to render.
  * @param totalSpanCapacity The maximum span capacity of each row.
+ * @param spanSelector A lambda to extract the span value from [T].
  * @param justifyLastItemOnly If true, the last item in each row will expand to fill the remaining
  *   space. If false, the items will expand proportionally to fill the remaining space.
  * @param horizontalArrangement The horizontal arrangement of items in the row.
  * @param renderItem The Composable function to render each item.
  */
 @Composable
-private fun LayoutRow(
-  items: List<InsightGridItem>,
+private fun <T> LayoutRow(
+  items: List<T>,
   totalSpanCapacity: Int,
+  spanSelector: (T) -> Int,
   justifyLastItemOnly: Boolean,
   horizontalArrangement: Arrangement.Horizontal,
-  renderItem: @Composable (item: InsightGridItem) -> Unit,
+  renderItem: @Composable (item: T) -> Unit,
 ) {
   Row(
     modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
     horizontalArrangement = horizontalArrangement,
   ) {
-    val totalRowSpan = items.sumOf { it.span.value }.coerceAtLeast(0)
+    val totalRowSpan = items.sumOf { spanSelector(it) }.coerceAtLeast(0)
     val remainingSpan = totalSpanCapacity - totalRowSpan
 
     items.forEachIndexed { index, item ->
+      val itemSpan = spanSelector(item)
       val itemWeight =
         if (justifyLastItemOnly && index == items.lastIndex) {
           // Last item in the row expands to fill the remaining space
-          item.span + remainingSpan.coerceAtLeast(0)
+          itemSpan + remainingSpan.coerceAtLeast(0)
         } else {
-          item.span.value
+          itemSpan
         }
 
       Column(modifier = Modifier.weight(itemWeight.toFloat()).fillMaxHeight()) { renderItem(item) }
@@ -110,8 +115,8 @@ private fun LayoutRow(
 }
 
 /**
- * Chunks a list of [InsightGridItem] into nested lists (rows) based on [maximumSpanCapacity],
- * replicating the behavior of greedy line wrapping.
+ * Chunks a list of [T] into nested lists (rows) based on [maximumSpanCapacity], replicating the
+ * behavior of greedy line wrapping.
  *
  * Each resulting sub-list will contain items whose combined spans do not exceed
  * [maximumSpanCapacity].
@@ -124,15 +129,15 @@ private fun LayoutRow(
  * certain text-wrapping scenarios, rather than sizing each row independently.
  */
 @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
-fun List<InsightGridItem>.chunkBySpan(maximumSpanCapacity: Int): List<List<InsightGridItem>> {
+fun <T> List<T>.chunkBySpan(maximumSpanCapacity: Int, spanSelector: (T) -> Int): List<List<T>> {
   val gridItems = this@chunkBySpan
 
-  val lines = mutableListOf<List<InsightGridItem>>()
-  var currentRow = mutableListOf<InsightGridItem>()
+  val lines = mutableListOf<List<T>>()
+  var currentRow = mutableListOf<T>()
   var currentSpan = 0
 
   for (item in gridItems) {
-    val itemSpan = item.span
+    val itemSpan = spanSelector(item)
     if (currentSpan + itemSpan > maximumSpanCapacity) {
       // Finish the current row
       if (currentRow.isNotEmpty()) {
@@ -140,7 +145,7 @@ fun List<InsightGridItem>.chunkBySpan(maximumSpanCapacity: Int): List<List<Insig
       }
       // Start a new row
       currentRow = mutableListOf(item)
-      currentSpan = itemSpan.value
+      currentSpan = itemSpan
     } else {
       // Add to the current row
       currentRow.add(item)

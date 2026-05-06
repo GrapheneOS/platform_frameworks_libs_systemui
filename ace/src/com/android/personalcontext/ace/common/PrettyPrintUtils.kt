@@ -37,7 +37,7 @@ object PrettyPrintUtils {
    * Postfix with "*" if the hint is [transform]ed.
    */
   fun Collection<PublishedContextHint>.toPrettyPrint(
-    transform: (ContextHint) -> Any? = { null }
+    transform: (ContextHint) -> String? = { null }
   ): String = map { it.wrap() }.toPrettyPrint(transform)
 
   /**
@@ -48,16 +48,36 @@ object PrettyPrintUtils {
    *
    * Postfix with "*" if the hint is [transform]ed.
    */
-  @JvmName("toPrettyPrintWrapped")
+  @JvmName("toPrettyPrintIPublishedContextHint")
   fun Collection<IPublishedContextHint>.toPrettyPrint(
-    transform: (ContextHint) -> Any? = { null }
+    transform: (ContextHint) -> String? = { null }
   ): String {
     return joinToString(", ") {
       val hint = it.contextHint
       val transformed = transform(hint)
 
-      val name = (transformed ?: hint).javaClass.simpleName
+      val name = (transformed ?: hint.hintTypeName).substringAfterLast('.')
       val prefix = if (it.hasRendererToken()) "!" else ""
+      val postfix = if (transformed != null) "*" else ""
+
+      "$prefix$name$postfix"
+    }
+  }
+
+  /**
+   * Pretty prints the type(s) of the given hints in a human-readable string.
+   *
+   * Postfix with "*" if the hint is [transform]ed.
+   */
+  @JvmName("toPrettyPrintContextHint")
+  fun Collection<ContextHint>.toPrettyPrint(
+    transform: (ContextHint) -> String? = { null }
+  ): String {
+    return joinToString(", ") { hint ->
+      val transformed = transform(hint)
+
+      val name = (transformed ?: hint.hintTypeName).substringAfterLast('.')
+      val prefix = ""
       val postfix = if (transformed != null) "*" else ""
 
       "$prefix$name$postfix"
@@ -70,41 +90,86 @@ object PrettyPrintUtils {
    * Postfix with "*" if the insight is [transform]ed.
    *
    * @param maxDepth The number of nested collection levels to expand before truncating.
+   * @param formatting If true, formats the output with newlines and indentation.
    */
   fun ContextInsight.toPrettyPrint(
     maxDepth: Int = 1,
-    transform: (ContextInsight) -> Any? = { null },
-    children: (InsightCollection) -> List<ContextInsight>? = { it.insights },
+    formatting: Boolean = false,
+    transform: (ContextInsight) -> String? = { null },
+    children: (ContextInsight) -> List<LabeledContextInsight>? = {
+      (it as? InsightCollection)?.insights?.withIndexLabels()
+    },
   ): String {
-    return buildString { toPrettyPrintInternal(maxDepth, transform, children, this) }
+    return buildString {
+      toPrettyPrintInternal(
+        depth = 0,
+        maxDepth = maxDepth,
+        formatting = formatting,
+        transform = transform,
+        children = children,
+        builder = this,
+      )
+    }
   }
 
   private fun ContextInsight.toPrettyPrintInternal(
+    depth: Int,
     maxDepth: Int,
-    transform: (ContextInsight) -> Any?,
-    children: (InsightCollection) -> List<ContextInsight>?,
+    formatting: Boolean,
+    transform: (ContextInsight) -> String?,
+    children: (ContextInsight) -> List<LabeledContextInsight>?,
     builder: StringBuilder,
   ) {
     val insight = this
     val transformed = transform(insight)
 
-    val name = (transformed ?: insight).javaClass.simpleName
+    val name = (transformed ?: insight.insightTypeName).substringAfterLast('.')
     val postfix = if (transformed != null) "*" else ""
 
     builder.append(name)
     builder.append(postfix)
 
-    if (insight is InsightCollection && insights.isNotEmpty()) {
+    val transformedChildren =
+      children(insight)
+        ?: (insight as? InsightCollection)?.insights?.withIndexLabels()
+        ?: emptyList()
+    if (transformedChildren.isNotEmpty()) {
       builder.append("[")
       if (maxDepth <= 0) {
         builder.append("...")
       } else {
-        val actualChildren = children(insight) ?: emptyList()
-        for ((index, child) in actualChildren.withIndex()) {
-          child.toPrettyPrintInternal(maxDepth - 1, transform, children, builder)
-          if (index < actualChildren.size - 1) {
-            builder.append(", ")
+        if (formatting) builder.append("\n")
+
+        for ((index, child) in transformedChildren.withIndex()) {
+          if (formatting) {
+            builder.append("  ".repeat(depth + 1))
           }
+          builder.append("${child.label}: ")
+
+          val childInsight = child.insight
+          if (childInsight == null) {
+            builder.append("<null>")
+          } else {
+            childInsight.toPrettyPrintInternal(
+              depth = depth + 1,
+              maxDepth = maxDepth - 1,
+              formatting = formatting,
+              transform = transform,
+              children = children,
+              builder = builder,
+            )
+          }
+
+          if (index < transformedChildren.size - 1) {
+            builder.append(",")
+            if (formatting) builder.append("\n") else builder.append(" ")
+          } else {
+            if (formatting) builder.append("\n")
+          }
+        }
+
+        if (formatting) {
+          builder.append("  ".repeat(depth))
         }
       }
       builder.append("]")

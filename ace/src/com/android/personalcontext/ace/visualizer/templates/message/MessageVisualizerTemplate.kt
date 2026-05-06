@@ -28,7 +28,6 @@ import android.util.Log
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.scaleIn
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -72,6 +71,7 @@ import androidx.core.graphics.drawable.toBitmap
 import com.android.personalcontext.ace.common.FindHintUtils.findContextHint
 import com.android.personalcontext.ace.common.wrappers.IPublishedContextInsight
 import com.android.personalcontext.ace.visualizer.compat.ClientActionInsightCompat
+import com.android.personalcontext.ace.visualizer.compat.EnergyEffectsAnimationCompat
 import com.android.personalcontext.ace.visualizer.compat.FlexFontCompat
 import com.android.personalcontext.ace.visualizer.templates.LocalInsightEventReporter
 import com.android.personalcontext.ace.visualizer.templates.LocalInsightSurfaceClientInfo
@@ -86,12 +86,12 @@ import com.android.personalcontext.ace.visualizer.templates.utils.TintableIcon
 import com.android.personalcontext.ace.visualizer.templates.utils.asTintableIcon
 import javax.inject.Inject
 
-/** A [VisualizerTemplate] that renders a simple message template UI. */
 class MessageVisualizerTemplate
 @Inject
 internal constructor(
   val flexFontCompat: FlexFontCompat,
   private val clientActionInsightCompat: ClientActionInsightCompat,
+  private val energyEffectsAnimationCompat: EnergyEffectsAnimationCompat,
 ) : VisualizerTemplate {
 
   override fun handleInsight(
@@ -106,8 +106,6 @@ internal constructor(
 
   @Composable
   private fun MessageTemplate(messageTemplateData: MessageTemplateData) {
-    // TODO: b/469695123 - add blur effect
-    // TODO: b/469697415 - show pii hints
     MainTheme() { MergedChipsRow(messageTemplateData) }
   }
 
@@ -117,9 +115,8 @@ internal constructor(
       TAG,
       "[MessagesEmbedded] MergedChipsRow chip count: ${messageTemplateData.messageChipList.size}",
     )
-    // TODO: b/469699341 - isStandaloneRowEnabled
     Row(
-      modifier = Modifier.padding(vertical = 4.dp).wrapContentWidth().heightIn(48.dp),
+      modifier = Modifier.wrapContentWidth().heightIn(48.dp).padding(vertical = 4.dp),
       horizontalArrangement = Arrangement.spacedBy(8.dp, alignment = Alignment.End),
       verticalAlignment = Alignment.Bottom,
     ) {
@@ -161,6 +158,7 @@ internal constructor(
     ) {
       MessageRowContent(
         title = remoteActionChip.title,
+        subtitle = remoteActionChip.subtitle,
         contentDescription = remoteActionChip.contentDescription,
         icon = remoteActionChip.icon?.toBitmap(context)?.asTintableIcon(tintable = false),
       )
@@ -181,6 +179,7 @@ internal constructor(
     ) {
       MessageRowContent(
         title = clientActionChip.title,
+        subtitle = clientActionChip.subtitle,
         contentDescription = clientActionChip.contentDescription,
         icon = clientActionChip.icon?.toBitmap(context)?.asTintableIcon(tintable = false),
       )
@@ -240,17 +239,15 @@ internal constructor(
     val density = LocalDensity.current
     val cornerRadius = remember(shape, density) { shape.toCornerRadius(density) }
 
-    // TODO: b/469698749 - outer glow & inner glow
+    val strokeColor =
+      EmbeddedTheme.InlineSuggestion.colorScheme.stroke ?: MaterialTheme.colorScheme.outlineVariant
+    val backgroundColor =
+      EmbeddedTheme.InlineSuggestion.colorScheme.suggestionBackground ?: Color.Transparent
     Box(
       modifier =
         Modifier.clip(shape)
           .widthIn(min = 30.dp, max = 320.dp)
           .heightIn(min = 40.dp)
-          .background(
-            color =
-              EmbeddedTheme.InlineSuggestion.colorScheme.suggestionBackground ?: Color.Transparent,
-            shape = shape,
-          )
           .combinedClickable(
             onClick = {
               chipOnClick()
@@ -263,13 +260,19 @@ internal constructor(
             interactionSource = interactionSource,
             indication = ripple(color = MaterialTheme.colorScheme.onSurface),
           )
-          .animatedActionBorder(
-            strokeWidth = MessageConstants.BorderStrokeWidth,
-            cornerRadius = cornerRadius,
-            solidColor =
-              EmbeddedTheme.InlineSuggestion.colorScheme.stroke
-                ?: MaterialTheme.colorScheme.outlineVariant,
-            innerGlowStrokeWidth = MessageConstants.InnerBorderStrokeWidth,
+          .then(
+            energyEffectsAnimationCompat.applyEnergyEffectsAnimation(
+              cornerRadius = cornerRadius,
+              strokeColor = strokeColor,
+              style = EnergyEffectsAnimationCompat.AnimationStyle.CHIP,
+              fallback = {
+                animatedActionBorder(
+                  cornerRadius = cornerRadius,
+                  strokeColor = strokeColor,
+                  backgroundColor = backgroundColor,
+                )
+              },
+            )
           )
           .semantics { role = Role.Button },
       contentAlignment = Alignment.Center,
@@ -380,8 +383,6 @@ internal constructor(
 
   @Composable
   private fun MainTheme(content: @Composable () -> Unit) {
-    // TODO: b/481128881 - Switch to Delegated Rendering Theming once go/ace-delegated-theming is
-    // effective.
     val context = LocalContext.current
     val colorScheme =
       if (isSystemInDarkTheme()) dynamicDarkColorScheme(context)

@@ -120,30 +120,51 @@ constructor(
     cardInsightCompat.ifCardInsight(this) { cardInsight ->
       val detailedCardInsight = this@toSingleDetailedCard
 
-      val header = (cardInsight.header as? DisplayInsight) ?: return@ifCardInsight null
+      val header = (cardInsight.header as? DisplayInsight)
       val items =
         insightGridCompat.ifInsightGrid(cardInsight.body) { insightGrid -> insightGrid.items }
-          ?: run {
-            Log.e(
-              TAG,
-              "[CallEmbedded] #toSingleDetailedCard detailedCardInsight.body is not an InsightGrid",
-            )
-            return@ifCardInsight null
-          }
       val feedback = (cardInsight.footer as? DisplayInsight)
       val deeplink = (cardInsight.actions as? ActionableInsight)
+      val dataSource = deeplink?.actionDetails?.toDataSource(deeplink)
+
+      // Check required fields and disqualify if not present
+      if (header == null) {
+        Log.e(
+          TAG,
+          "[CallEmbedded] #toSingleDetailedCard detailedCardInsight.header is not a DisplayInsight",
+        )
+        return@ifCardInsight null
+      }
+      if (items == null) {
+        Log.e(
+          TAG,
+          "[CallEmbedded] #toSingleDetailedCard detailedCardInsight.body is not an InsightGrid",
+        )
+        return@ifCardInsight null
+      }
+      if (items.isEmpty()) {
+        Log.e(
+          TAG,
+          "[CallEmbedded] #toSingleDetailedCard detailedCardInsight.body is an empty InsightGrid",
+        )
+        return@ifCardInsight null
+      }
 
       CallVisualizerDetailedCard(
         title = header,
         items = items,
         feedback = feedback,
         deeplink = deeplink,
+        originalDataSource = dataSource,
         originalInsight = detailedCardInsight,
         listUuid = UUID.randomUUID().toString(),
       )
     }
       ?: run {
-        Log.e(TAG, "[CallEmbedded] #toSingleDetailedCard detailedCardInsight is not a CardInsight")
+        Log.e(
+          TAG,
+          "[CallEmbedded] #toSingleDetailedCard detailedCardInsight is not a CardInsight in the expected format",
+        )
         null
       }
 
@@ -186,16 +207,21 @@ constructor(
     this.insights.all { it is ActionableInsight || it is DisplayInsight }
 
   /** Converts an [ActionableInsight] to a [CallVisualizerGeneralCard]. */
-  private fun ActionableInsight.toCallVisualizerGeneralCard(): CallVisualizerGeneralCard {
+  private fun ActionableInsight.toCallVisualizerGeneralCard(): CallVisualizerGeneralCard? {
     val displayDetails = this.displayDetails
-    val actionDetails = this.actionDetails
+    val dataSource = this.actionDetails.toDataSource(this)
+    if (dataSource == null) {
+      Log.i(TAG, "[CallEmbedded] #toCallVisualizerGeneralCard No data source found")
+      return null
+    }
 
     return CallVisualizerGeneralCard(
       title = displayDetails.title?.toString() ?: "",
       date = displayDetails.subtitle?.toString() ?: "",
       detailedText = displayDetails.contentDescription?.toString() ?: "",
       detailedTextIcon = displayDetails.icon,
-      dataSource = actionDetails.toRemoteAction(),
+      dataSource = dataSource.remoteAction,
+      originalDataSource = dataSource,
       cardExpandButtonAccessibilityContentDescription = "",
       listUuid = UUID.randomUUID().toString(),
       originalInsight = this,
@@ -215,6 +241,7 @@ constructor(
       detailedText = displayDetails.contentDescription?.toString() ?: "",
       detailedTextIcon = displayDetails.icon,
       dataSource = null,
+      originalDataSource = null,
       cardExpandButtonAccessibilityContentDescription = "",
       listUuid = UUID.randomUUID().toString(),
       originalInsight = this,
@@ -270,6 +297,18 @@ constructor(
       title = title,
       contentDescription = contentDescription,
       icon = icon,
+      originalInsight = originalInsight,
+    )
+  }
+
+  private fun InsightActionDetails.toDataSource(originalInsight: ContextInsight): DataSource? {
+    val remoteAction = this.toRemoteAction() ?: return null
+
+    return DataSource(
+      title = remoteAction.title.toString(),
+      appName = remoteAction.contentDescription.toString(),
+      appIcon = remoteAction.icon,
+      remoteAction = remoteAction,
       originalInsight = originalInsight,
     )
   }

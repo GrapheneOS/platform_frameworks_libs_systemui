@@ -25,7 +25,6 @@ import android.service.personalcontext.insight.InsightDisplayDetails
 import android.service.personalcontext.insight.interaction.InsightEvent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ThumbDown
@@ -33,46 +32,19 @@ import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.android.personalcontext.ace.visualizer.templates.LocalInsightEventReporter
 import com.android.personalcontext.ace.visualizer.templates.LocalPublishedContextInsight
 import com.android.personalcontext.ace.visualizer.templates.LocalRenderToken
-import com.android.personalcontext.ace.visualizer.templates.call.compose.CallWidgetConstants.IconSizeLarge
 
 private const val TAG = "CallFeedback"
-
-/**
- * Contains the text label for the feedback buttons and the feedback buttons themselves.
- *
- * @param feedbackInsight The feedback insight to report the events for.
- * @param shouldReportEvent Whether to report the event when the buttons are shown. Defaults to
- *   false if the insight passed is not a `feedbackInsight`, but part of a larger card. Prevents
- *   double-logging. Should only be true iff feedbackInsight is a separate insight from the rest of
- *   the component it is a part of
- */
-@Composable
-fun CardFeedback(feedbackInsight: ContextInsight, shouldReportEvent: Boolean = false) {
-  Row(
-    modifier = Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.SpaceBetween,
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Text(
-      text = feedbackInsight.details?.title?.toString() ?: "",
-      style = MaterialTheme.typography.labelLarge,
-      color = MaterialTheme.colorScheme.onSurface,
-    )
-    FeedbackButtons(feedbackInsight = feedbackInsight, shouldReportEvent = shouldReportEvent)
-  }
-}
 
 /**
  * The feedback buttons (thumbs up and thumbs down) for a single card or entity.
@@ -84,7 +56,7 @@ fun CardFeedback(feedbackInsight: ContextInsight, shouldReportEvent: Boolean = f
  *   the component it is a part of
  */
 @Composable
-fun FeedbackButtons(feedbackInsight: ContextInsight, shouldReportEvent: Boolean = false) {
+internal fun FeedbackButtons(feedbackInsight: ContextInsight, shouldReportEvent: Boolean = false) {
   val context = LocalContext.current
   val insightEventReporter = LocalInsightEventReporter.current
   val publishedInsight = LocalPublishedContextInsight.current
@@ -113,10 +85,12 @@ fun FeedbackButtons(feedbackInsight: ContextInsight, shouldReportEvent: Boolean 
 
   Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     FeedbackButton(
+      modifier = Modifier.testTag("thumbs_up"),
       icon = Icons.Outlined.ThumbUp,
       onClick = { reportEvent(InsightEvent.EVENT_USER_FEEDBACK_POSITIVE) },
     )
     FeedbackButton(
+      modifier = Modifier.testTag("thumbs_down"),
       icon = Icons.Outlined.ThumbDown,
       onClick = { reportEvent(InsightEvent.EVENT_USER_FEEDBACK_NEGATIVE) },
     )
@@ -130,8 +104,8 @@ private fun FeedbackButton(modifier: Modifier = Modifier, icon: ImageVector, onC
     Icon(
       imageVector = icon,
       contentDescription = null,
-      modifier = Modifier.size(IconSizeLarge),
-      tint = MaterialTheme.colorScheme.onSurface,
+      modifier = Modifier.size(24.dp),
+      tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
   }
 }

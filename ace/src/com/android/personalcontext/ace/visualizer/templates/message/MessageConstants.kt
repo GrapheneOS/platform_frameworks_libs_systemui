@@ -46,7 +46,6 @@ object MessageConstants {
   const val ANIMATION_REVEAL_DURATION_MILLIS = 250
   const val ANIMATION_REVEAL_DELAY_MILLIS = 150
 
-  // TODO: b/480153908 - Remove this if it can be supported directly on the client-side.
   const val MESSAGE_DATA_IS_STANDALONE_ROW_ENABLED_KEY =
     "MESSAGE_DATA_IS_STANDALONE_ROW_ENABLED_KEY"
 }
