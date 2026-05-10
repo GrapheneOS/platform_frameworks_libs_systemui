@@ -61,6 +61,13 @@ flag {
 }
 
 flag {
+    name: "enable_lockscreen_shortcut_enablement_dialog_customization"
+    namespace: "note"
+    description: "Whether the enablement dialog for lockscreen shortcut is customizable with custom title, dismiss button text and styling."
+    bug: "502158129"
+}
+
+flag {
     name: "enable_lpp_assist_invocation_initial_rumble"
     namespace: "systemui"
     description: "Enables the initial rumble haptics on power button long press for launching assistant"
