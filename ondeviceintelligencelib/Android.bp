@@ -1,0 +1,104 @@
+// Copyright (C) 2026 The Android Open Source Project
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+    default_visibility: ["//visibility:public"],
+    default_team: "trendy_team_launcher",
+}
+
+// =============================================================================
+// ANNOTATION PROCESSOR (HOST)
+// =============================================================================
+java_plugin {
+    name: "systemui-safeparcel-processor",
+    processor_class: "com.android.systemui.ondeviceintelligence.safeparcel.SafeParcelProcessor",
+    static_libs: ["systemui-safeparcel-processor-lib"],
+    generates_api: true,
+    visibility: [
+        "//frameworks/libs/systemui/ondeviceintelligencelib:__subpackages__",
+        "//vendor:__subpackages__",
+        "//packages/apps/Launcher3:__subpackages__",
+    ],
+}
+
+java_library_host {
+    name: "systemui-safeparcel-processor-lib",
+    use_tools_jar: true,
+    srcs: ["safeparcel-processor/src/**/*.java"],
+    java_resource_dirs: ["safeparcel-processor/resources/"],
+    static_libs: [
+        "androidx.annotation_annotation",
+        "guava",
+        "javapoet",
+        "jsilver",
+    ],
+}
+
+android_library {
+    name: "ondeviceintelligence-client",
+    manifest: "AndroidManifest.xml",
+    platform_apis: true,
+    srcs: [
+        "src/**/*.java",
+        "src/**/*.kt",
+    ],
+    static_libs: [
+        "androidx.annotation_annotation",
+        "androidx.core_core",
+        "androidx.core_core-ktx",
+        "kotlin-stdlib",
+        "kotlinx-coroutines-android",
+        "kotlinx-coroutines-core",
+        "guava",
+    ],
+    plugins: [
+        "systemui-safeparcel-processor",
+    ],
+    kotlincflags: ["-Xjvm-default=all"],
+    visibility: ["//visibility:public"],
+}
+
+android_app {
+    name: "TestOnDeviceIntelligenceLibApp",
+    platform_apis: true,
+    static_libs: [
+        "ondeviceintelligence-client",
+    ],
+}
+
+android_robolectric_test {
+    name: "OnDeviceIntelligenceLibTests",
+    srcs: ["tests/src/**/*.kt"],
+    static_libs: [
+        "ondeviceintelligence-client",
+    ],
+    libs: [
+        "android.test.runner.impl",
+        "android.test.base.impl",
+        "androidx.test.core",
+        "androidx.test.ext.junit",
+        "androidx.test.runner",
+        "android.test.mock.impl",
+        "truth",
+        "kotlinx_coroutines_test",
+        "kotlin-test",
+    ],
+    kotlincflags: ["-Xjvm-default=all"],
+    associates: [
+        "ondeviceintelligence-client",
+    ],
+    instrumentation_for: "TestOnDeviceIntelligenceLibApp",
+    upstream: true,
+}
