@@ -31,25 +31,25 @@ import dagger.hilt.components.SingletonComponent
 @Module(includes = [PersonalContextVisualizerTemplatesModule::class])
 @InstallIn(SingletonComponent::class)
 interface PersonalContextModuleVisualizer {
-  companion object {
+    companion object {
 
-    @Provides
-    fun provideVisualizerServiceConnector(
-      impl: Lazy<VisualizerServiceConnectorImpl>
-    ): VisualizerServiceConnector {
-      return impl.get()
-    }
+        @Provides
+        fun provideVisualizerServiceConnector(
+            impl: Lazy<VisualizerServiceConnectorImpl>
+        ): VisualizerServiceConnector {
+            return impl.get()
+        }
 
-    @Provides
-    fun provideVisualizerSessionFactory(
-      impl: Lazy<VisualizerSessionFactoryImpl>
-    ): VisualizerSessionFactory {
-      return impl.get()
-    }
+        @Provides
+        fun provideVisualizerSessionFactory(
+            impl: Lazy<VisualizerSessionFactoryImpl>
+        ): VisualizerSessionFactory {
+            return impl.get()
+        }
 
-    @Provides
-    fun provideComposeViewFactory(impl: Lazy<ComposeViewFactoryImpl>): ComposeViewFactory {
-      return impl.get()
+        @Provides
+        fun provideComposeViewFactory(impl: Lazy<ComposeViewFactoryImpl>): ComposeViewFactory {
+            return impl.get()
+        }
     }
-  }
 }

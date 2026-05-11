@@ -33,33 +33,33 @@ import com.android.personalcontext.ace.common.EmbeddedScrollEventType
  *   [SCROLL_STOP], the fling velocity in the y direction.
  */
 data class EmbeddedScrollInsight(
-  val type: EmbeddedScrollEventType,
-  @property:ScrollAxis val axes: Int = 0,
-  val x: Float = 0f,
-  val y: Float = 0f,
-  override val originHints: Set<PublishedContextHint> = emptySet(),
+    val type: EmbeddedScrollEventType,
+    @property:ScrollAxis val axes: Int = 0,
+    val x: Float = 0f,
+    val y: Float = 0f,
+    override val originHints: Collection<PublishedContextHint> = emptySet(),
 ) : PrototypeContextInsight(EmbeddedScrollInsightId, this) {
 
-  override fun exportDataToBundle(bundle: Bundle) {
-    bundle.putString("type", type.name)
-    bundle.putInt("axes", axes)
-    bundle.putFloat("x", x)
-    bundle.putFloat("y", y)
-  }
+    override fun exportDataToBundle(bundle: Bundle) {
+        bundle.putString("type", type.name)
+        bundle.putInt("axes", axes)
+        bundle.putFloat("x", x)
+        bundle.putFloat("y", y)
+    }
 
-  companion object : PrototypeContextInsightCreator() {
+    companion object : PrototypeContextInsightCreator() {
 
-    override fun create(bundle: Bundle, originHints: Set<PublishedContextHint>) =
-      EmbeddedScrollInsight(
-        type = enumValueOf(bundle.getString("type")!!),
-        axes = bundle.getInt("axes"),
-        x = bundle.getFloat("x"),
-        y = bundle.getFloat("y"),
-        originHints = originHints,
-      )
+        override fun create(bundle: Bundle, originHints: Set<PublishedContextHint>) =
+            EmbeddedScrollInsight(
+                type = enumValueOf(bundle.getString("type")!!),
+                axes = bundle.getInt("axes"),
+                x = bundle.getFloat("x"),
+                y = bundle.getFloat("y"),
+                originHints = originHints,
+            )
 
-    /** Convert a [EmbeddedScrollEvent] to [EmbeddedScrollInsight]. */
-    fun EmbeddedScrollEvent.toEmbeddedScrollInsight() =
-      EmbeddedScrollInsight(type = this.type, axes = this.axes, x = this.x, y = this.y)
-  }
+        /** Convert a [EmbeddedScrollEvent] to [EmbeddedScrollInsight]. */
+        fun EmbeddedScrollEvent.toEmbeddedScrollInsight() =
+            EmbeddedScrollInsight(type = this.type, axes = this.axes, x = this.x, y = this.y)
+    }
 }

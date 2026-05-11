@@ -22,6 +22,8 @@ import android.graphics.drawable.Icon
 import android.service.personalcontext.PersonalContextManager
 import android.service.personalcontext.insight.interaction.InsightEvent
 import android.util.Log
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -38,6 +40,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,160 +76,183 @@ private const val TAG = "CallWidgetContainer"
 @SuppressLint("FlaggedApi", "NewApi")
 @Composable
 fun CallWidgetContainer(widget: CallVisualizerWidget) {
-  val info = LocalInsightSurfaceClientInfo.current
-  var isDisplayingMoreResults by remember { mutableStateOf(widget.ctaDisplayMoreResults == null) }
+    val info = LocalInsightSurfaceClientInfo.current
+    var isDisplayingMoreResults by remember { mutableStateOf(widget.ctaDisplayMoreResults == null) }
 
-  val detailedCards = widget.detailedCards
-  val generalCards = widget.generalCards
+    val detailedCards = widget.detailedCards
+    val generalCards = widget.generalCards
 
-  val numGeneralCardsPerSource = getNumGeneralCardsPerSource(detailedCards, isDisplayingMoreResults)
+    val numGeneralCardsPerSource =
+        getNumGeneralCardsPerSource(detailedCards, isDisplayingMoreResults)
 
-  val widgetBackground = LocalCallWidgetBackgrounds.current.widgetBackground
+    val widgetBackground = LocalCallWidgetBackgrounds.current.widgetBackground
 
-  val lazyListState = rememberLazyListState()
+    val lazyListState = rememberLazyListState()
 
-  LazyColumn(
-    state = lazyListState,
-    modifier =
-      Modifier.fillMaxWidth()
-        .thenIfNotNull(widgetBackground.takeIf { it != Color.Unspecified }) {
-          Modifier.background(it)
+    val isLastItemVisible by remember {
+        derivedStateOf {
+            val layoutInfo = lazyListState.layoutInfo
+            val visibleItems = layoutInfo.visibleItemsInfo
+            if (visibleItems.isEmpty()) {
+                false
+            } else {
+                visibleItems.last().index == layoutInfo.totalItemsCount - 1
+            }
         }
-        .fadeEdge(
-          shouldFadeTop = false,
-          shouldFadeBottom = lazyListState.canScrollForward,
-          color = MaterialTheme.colorScheme.surfaceContainerHighest,
-          height = 48.dp,
-        ),
-  ) {
-    // Custom spacing must be used instead of Arrangement.spacedBy because GeneralCards need to have
-    // less spacing between each card
-
-    itemsIndexed(detailedCards, key = { _, card -> card.listUuid }) { index, detailedCard ->
-      val isFirstCard = index == 0
-      if (!isFirstCard) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
-        Spacer(modifier = Modifier.height(8.dp))
-      }
-      CallDetailedCardContainer(card = detailedCard)
     }
 
-    if (
-      isDisplayingMoreResults && detailedCards.isNotEmpty() && generalCards.any { it.isNotEmpty() }
+    LazyColumn(
+        state = lazyListState,
+        modifier =
+            Modifier.fillMaxWidth()
+                .thenIfNotNull(widgetBackground.takeIf { it != Color.Unspecified }) {
+                    Modifier.background(it)
+                }
+                .fadeEdge(
+                    shouldFadeTop = false,
+                    shouldFadeBottom = lazyListState.canScrollForward && !isLastItemVisible,
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    height = 48.dp,
+                ),
     ) {
-      // Add spacing between Detailed Cards and General Cards. This can only happen if both lists
-      // have cards and user has clicked on "Show more results" button.
-      item {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
-        Spacer(modifier = Modifier.height(8.dp))
-      }
-    }
+        // Custom spacing must be used instead of Arrangement.spacedBy because GeneralCards need to
+        // have
+        // less spacing between each card
 
-    CallGeneralCardsContainer(
-      cards = generalCards,
-      numGeneralCardsPerSource = numGeneralCardsPerSource,
-    )
+        itemsIndexed(detailedCards, key = { _, card -> card.listUuid }) { index, detailedCard ->
+            val isFirstCard = index == 0
+            if (!isFirstCard) {
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    thickness = 1.dp,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+            CallDetailedCardContainer(card = detailedCard)
+        }
 
-    if (widget.ctaDisplayMoreResults != null && !isDisplayingMoreResults) {
-      item {
-        Spacer(modifier = Modifier.height(8.dp))
-        WidgetShowAllResultsButton(
-          widget.ctaDisplayMoreResults!!,
-          onClick = {
-            Log.i(TAG, "[CallEmbedded] WidgetShowAllResultsButton clicked")
-            isDisplayingMoreResults = true
-            info.onReceiveInsight(widget.ctaDisplayMoreResults!!.originalInsight)
-          },
+        if (
+            isDisplayingMoreResults &&
+                detailedCards.isNotEmpty() &&
+                generalCards.any { it.isNotEmpty() }
+        ) {
+            // Add spacing between Detailed Cards and General Cards. This can only happen if both
+            // lists
+            // have cards and user has clicked on "Show more results" button.
+            item {
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    thickness = 1.dp,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+        }
+
+        CallGeneralCardsContainer(
+            cards = generalCards,
+            numGeneralCardsPerSource = numGeneralCardsPerSource,
         )
-      }
-    }
 
-    widget.aiDisclaimer?.let { aiDisclaimer ->
-      item {
-        Spacer(modifier = Modifier.height(8.dp))
-        AiDisclaimer(aiDisclaimer)
-      }
+        if (widget.ctaDisplayMoreResults != null && !isDisplayingMoreResults) {
+            item {
+                Spacer(modifier = Modifier.height(8.dp))
+                WidgetShowAllResultsButton(
+                    widget.ctaDisplayMoreResults!!,
+                    onClick = {
+                        Log.i(TAG, "[CallEmbedded] WidgetShowAllResultsButton clicked")
+                        isDisplayingMoreResults = true
+                        info.onReceiveInsight(widget.ctaDisplayMoreResults!!.originalInsight)
+                    },
+                )
+            }
+        }
+
+        widget.aiDisclaimer?.let { aiDisclaimer ->
+            item {
+                Spacer(modifier = Modifier.height(8.dp))
+                AiDisclaimer(aiDisclaimer)
+            }
+        }
     }
-  }
 }
 
 @Composable
 private fun WidgetShowAllResultsButton(
-  ctaDisplayMoreResults: CtaDisplayMoreResults,
-  onClick: () -> Unit,
+    ctaDisplayMoreResults: CtaDisplayMoreResults,
+    onClick: () -> Unit,
 ) {
-  val context = LocalContext.current
-  val insightEventReporter = LocalInsightEventReporter.current
-  val publishedInsight = LocalPublishedContextInsight.current
-  val renderToken = LocalRenderToken.current
+    val context = LocalContext.current
+    val insightEventReporter = LocalInsightEventReporter.current
+    val publishedInsight = LocalPublishedContextInsight.current
+    val renderToken = LocalRenderToken.current
 
-  val personalContextManager = remember {
-    context.getSystemService(PersonalContextManager::class.java)
-  }
-
-  fun reportEvent(event: Int) {
-    with(insightEventReporter) {
-      personalContextManager?.reportChildInsightEvent(
-        publishedInsight,
-        ctaDisplayMoreResults.originalInsight,
-        event,
-        renderToken,
-      )
+    val personalContextManager = remember {
+        context.getSystemService(PersonalContextManager::class.java)
     }
-  }
 
-  LaunchedEffect(Unit) { reportEvent(InsightEvent.EVENT_SHOW) }
+    fun reportEvent(event: Int) {
+        with(insightEventReporter) {
+            personalContextManager?.reportChildInsightEvent(
+                publishedInsight,
+                ctaDisplayMoreResults.originalInsight,
+                event,
+                renderToken,
+            )
+        }
+    }
 
-  Button(
-    modifier =
-      Modifier.fillMaxWidth().thenIfNotNull(ctaDisplayMoreResults.contentDescription) {
-        Modifier.clearAndSetSemantics { contentDescription = it }
-      },
-    onClick = {
-      Log.v(TAG, "[CallEmbedded] WidgetShowAllResultsButton clicked")
-      reportEvent(InsightEvent.EVENT_USER_TAP)
-      onClick()
-    },
-    colors =
-      ButtonDefaults.buttonColors(
-        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-      ),
-    contentPadding = PaddingValues(vertical = 10.dp),
-  ) {
-    Text(text = ctaDisplayMoreResults.title, style = MaterialTheme.typography.labelLarge)
-  }
+    LaunchedEffect(Unit) { reportEvent(InsightEvent.EVENT_SHOW) }
+
+    Button(
+        modifier =
+            Modifier.fillMaxWidth().thenIfNotNull(ctaDisplayMoreResults.contentDescription) {
+                Modifier.clearAndSetSemantics { contentDescription = it }
+            },
+        onClick = {
+            Log.v(TAG, "[CallEmbedded] WidgetShowAllResultsButton clicked")
+            reportEvent(InsightEvent.EVENT_USER_TAP)
+            onClick()
+        },
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            ),
+        contentPadding = PaddingValues(vertical = 10.dp),
+    ) {
+        Text(text = ctaDisplayMoreResults.title, style = MaterialTheme.typography.labelLarge)
+    }
 }
 
 /** Icon for the "Show all results" button. */
 @Composable
 private fun ShowAllResultsIcon(icon: Icon) {
-  val context = LocalContext.current
-  val tintableIcon: TintableIcon? =
-    remember(icon) { icon.loadDrawable(context)?.toBitmap()?.asTintableIcon(true) }
+    val context = LocalContext.current
+    val tintableIcon: TintableIcon? =
+        remember(icon) { icon.loadDrawable(context)?.toBitmap()?.asTintableIcon(true) }
 
-  if (tintableIcon != null) {
-    IconOrImage(modifier = Modifier.size(16.dp), icon = tintableIcon)
-  }
+    if (tintableIcon != null) {
+        IconOrImage(modifier = Modifier.size(16.dp), icon = tintableIcon)
+    }
 }
 
 /** Returns the number of general cards to display per source. */
 private fun getNumGeneralCardsPerSource(
-  detailedCards: List<CallVisualizerDetailedCard>,
-  isDisplayingMoreResults: Boolean,
+    detailedCards: List<CallVisualizerDetailedCard>,
+    isDisplayingMoreResults: Boolean,
 ): Int {
-  return if (isDisplayingMoreResults) {
-    // Always display all general cards if user has clicked the "Show more results" button
-    Int.MAX_VALUE
-  } else if (detailedCards.isEmpty()) {
-    // If there are no detailed cards, initially display the default number of general cards per
-    // source
-    DEFAULT_MAX_GENERAL_CARDS_TO_DISPLAY
-  } else {
-    // If there are detailed cards (and implied the user has not clicked the "Show more results"
-    // button), do not display any general cards by default
-    0
-  }
+    return if (isDisplayingMoreResults) {
+        // Always display all general cards if user has clicked the "Show more results" button
+        Int.MAX_VALUE
+    } else if (detailedCards.isEmpty()) {
+        // If there are no detailed cards, initially display the default number of general cards per
+        // source
+        DEFAULT_MAX_GENERAL_CARDS_TO_DISPLAY
+    } else {
+        // If there are detailed cards (and implied the user has not clicked the "Show more results"
+        // button), do not display any general cards by default
+        0
+    }
 }
 
 /**
@@ -234,11 +260,11 @@ private fun getNumGeneralCardsPerSource(
  * argument to the [modify] lambda.
  */
 private fun <T> Modifier.thenIfNotNull(value: T?, modify: (T) -> Modifier): Modifier =
-  if (value != null) {
-    this.then(modify(value))
-  } else {
-    this
-  }
+    if (value != null) {
+        this.then(modify(value))
+    } else {
+        this
+    }
 
 /**
  * Applies a fading edge effect to this modifier.
@@ -251,38 +277,56 @@ private fun <T> Modifier.thenIfNotNull(value: T?, modify: (T) -> Modifier): Modi
  * @param color The color to fade to at the edges.
  * @param height The height of the fading edge.
  */
+@Composable
 private fun Modifier.fadeEdge(
-  shouldFadeTop: Boolean,
-  shouldFadeBottom: Boolean,
-  color: Color,
-  height: Dp,
-) = drawWithContent {
-  val heightValue = height.toPx()
+    shouldFadeTop: Boolean,
+    shouldFadeBottom: Boolean,
+    color: Color,
+    height: Dp,
+): Modifier {
+    val topFadeFraction by
+        animateFloatAsState(
+            targetValue = if (shouldFadeTop) 1f else 0f,
+            animationSpec = tween(durationMillis = 300),
+            label = "topFade",
+        )
+    val bottomFadeFraction by
+        animateFloatAsState(
+            targetValue = if (shouldFadeBottom) 1f else 0f,
+            animationSpec = tween(durationMillis = 300),
+            label = "bottomFade",
+        )
 
-  drawContent()
+    return drawWithContent {
+        val heightValue = height.toPx()
 
-  if (shouldFadeTop) {
-    drawRect(
-      brush =
-        Brush.verticalGradient(
-          colors = listOf(color, color.copy(alpha = 0f)),
-          startY = 0f,
-          endY = heightValue,
-        ),
-      size = Size(this.size.width, heightValue),
-    )
-  }
+        drawContent()
 
-  if (shouldFadeBottom) {
-    drawRect(
-      brush =
-        Brush.verticalGradient(
-          colors = listOf(color.copy(alpha = 0f), color),
-          startY = size.height - heightValue,
-          endY = size.height,
-        ),
-      topLeft = Offset(x = 0f, y = size.height - heightValue),
-      size = Size(this.size.width, heightValue),
-    )
-  }
+        if (topFadeFraction > 0f) {
+            val currentHeight = heightValue * topFadeFraction
+            drawRect(
+                brush =
+                    Brush.verticalGradient(
+                        colors = listOf(color, color.copy(alpha = 0f)),
+                        startY = 0f,
+                        endY = currentHeight,
+                    ),
+                size = Size(this.size.width, currentHeight),
+            )
+        }
+
+        if (bottomFadeFraction > 0f) {
+            val currentHeight = heightValue * bottomFadeFraction
+            drawRect(
+                brush =
+                    Brush.verticalGradient(
+                        colors = listOf(color.copy(alpha = 0f), color),
+                        startY = size.height - currentHeight,
+                        endY = size.height,
+                    ),
+                topLeft = Offset(x = 0f, y = size.height - currentHeight),
+                size = Size(this.size.width, currentHeight),
+            )
+        }
+    }
 }

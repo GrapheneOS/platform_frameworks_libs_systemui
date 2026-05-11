@@ -27,7 +27,6 @@ import androidx.annotation.Keep // Used for parcelables so that they're the same
 import com.android.personalcontext.ace.client.prototype.PrototypeContextInsight
 import com.android.personalcontext.ace.client.prototype.PrototypeInsightId.ClientActionInsightId
 import com.android.personalcontext.ace.common.builders.insightDisplayDetails
-import kotlin.jvm.java
 import kotlinx.parcelize.Parcelize
 
 /**
@@ -38,86 +37,95 @@ import kotlinx.parcelize.Parcelize
  * @property originHints The origin hints of the insight.
  */
 data class ClientActionInsight(
-  val clientActionParams: ClientActionParams,
-  val insightDisplayDetails: InsightDisplayDetails,
-  override val originHints: Set<PublishedContextHint>,
+    val clientActionParams: ClientActionParams,
+    val insightDisplayDetails: InsightDisplayDetails,
+    override val originHints: Collection<PublishedContextHint>,
 ) : PrototypeContextInsight(ClientActionInsightId, this) {
 
-  override fun exportDataToBundle(bundle: Bundle) {
-    bundle.putParcelable(CLIENT_ACTION_PARAMS_KEY, clientActionParams)
+    override fun exportDataToBundle(bundle: Bundle) {
+        bundle.putParcelable(CLIENT_ACTION_PARAMS_KEY, clientActionParams)
 
-    bundle.putBundle(
-      CLIENT_ACTION_PARAMS_KEY,
-      Bundle().apply { putParcelable(CLIENT_ACTION_PARAMS_KEY, clientActionParams) },
-    )
+        bundle.putBundle(
+            CLIENT_ACTION_PARAMS_KEY,
+            Bundle().apply { putParcelable(CLIENT_ACTION_PARAMS_KEY, clientActionParams) },
+        )
 
-    bundle.putParcelable(INSIGHT_DISPLAY_DETAILS_KEY, insightDisplayDetails)
-  }
-
-  companion object : PrototypeContextInsightCreator() {
-    const val CLIENT_ACTION_PARAMS_KEY = "CLIENT_ACTION_PARAMS_KEY"
-    const val INSIGHT_DISPLAY_DETAILS_KEY = "INSIGHT_DISPLAY_DETAILS_KEY"
-    private const val TAG = "ClientActionInsight"
-
-    override fun create(
-      bundle: Bundle,
-      originHints: Set<PublishedContextHint>,
-    ): PrototypeContextInsight {
-      bundle.classLoader = ClientActionParams::class.java.classLoader
-      val clientActionParams =
-        runCatching<ClientActionParams> {
-            val rawValue = bundle.get(CLIENT_ACTION_PARAMS_KEY)
-            val _clientActionParams =
-              when (rawValue) {
-                is Bundle -> {
-                  rawValue.classLoader = ClientActionParams::class.java.classLoader
-                  rawValue.getParcelable(CLIENT_ACTION_PARAMS_KEY, ClientActionParams::class.java)
-                }
-                is ClientActionParams -> rawValue
-                else -> null
-              }
-
-            requireNotNull(_clientActionParams) { "bundle.get(CLIENT_ACTION_PARAMS_KEY) is null" }
-          }
-          .fold(
-            onSuccess = { it },
-            onFailure = { e ->
-              Log.e(
-                TAG,
-                "Failed to get ClientActionParams. The most common reason is due to building SENDER and RECEIVER APKs from different source-control snapshots.",
-                e,
-              )
-              UnknownParams()
-            },
-          )
-
-      val insightDisplayDetails =
-        runCatching<InsightDisplayDetails> {
-            requireNotNull(
-              bundle.getParcelable(INSIGHT_DISPLAY_DETAILS_KEY, InsightDisplayDetails::class.java)
-            ) {
-              "bundle.get(INSIGHT_DISPLAY_DETAILS_KEY) is null"
-            }
-          }
-          .fold(
-            onSuccess = { it },
-            onFailure = { e ->
-              Log.e(
-                TAG,
-                "Failed to get InsightDisplayDetails. Common reasons: 1. Check that the SENDER sent insightDisplayDetails. 2. (Unlikely) Check that SENDER and RECEIVER APKs are built from the same source-control snapshot.",
-                e,
-              )
-              insightDisplayDetails("")
-            },
-          )
-
-      return ClientActionInsight(
-        clientActionParams = clientActionParams,
-        insightDisplayDetails = insightDisplayDetails,
-        originHints = originHints,
-      )
+        bundle.putParcelable(INSIGHT_DISPLAY_DETAILS_KEY, insightDisplayDetails)
     }
-  }
+
+    companion object : PrototypeContextInsightCreator() {
+        const val CLIENT_ACTION_PARAMS_KEY = "CLIENT_ACTION_PARAMS_KEY"
+        const val INSIGHT_DISPLAY_DETAILS_KEY = "INSIGHT_DISPLAY_DETAILS_KEY"
+        private const val TAG = "ClientActionInsight"
+
+        override fun create(
+            bundle: Bundle,
+            originHints: Set<PublishedContextHint>,
+        ): PrototypeContextInsight {
+            bundle.classLoader = ClientActionParams::class.java.classLoader
+            val clientActionParams =
+                runCatching<ClientActionParams> {
+                        val rawValue = bundle.get(CLIENT_ACTION_PARAMS_KEY)
+                        val _clientActionParams =
+                            when (rawValue) {
+                                is Bundle -> {
+                                    rawValue.classLoader =
+                                        ClientActionParams::class.java.classLoader
+                                    rawValue.getParcelable(
+                                        CLIENT_ACTION_PARAMS_KEY,
+                                        ClientActionParams::class.java,
+                                    )
+                                }
+                                is ClientActionParams -> rawValue
+                                else -> null
+                            }
+
+                        requireNotNull(_clientActionParams) {
+                            "bundle.get(CLIENT_ACTION_PARAMS_KEY) is null"
+                        }
+                    }
+                    .fold(
+                        onSuccess = { it },
+                        onFailure = { e ->
+                            Log.e(
+                                TAG,
+                                "Failed to get ClientActionParams. The most common reason is due to building SENDER and RECEIVER APKs from different source-control snapshots.",
+                                e,
+                            )
+                            UnknownParams()
+                        },
+                    )
+
+            val insightDisplayDetails =
+                runCatching<InsightDisplayDetails> {
+                        requireNotNull(
+                            bundle.getParcelable(
+                                INSIGHT_DISPLAY_DETAILS_KEY,
+                                InsightDisplayDetails::class.java,
+                            )
+                        ) {
+                            "bundle.get(INSIGHT_DISPLAY_DETAILS_KEY) is null"
+                        }
+                    }
+                    .fold(
+                        onSuccess = { it },
+                        onFailure = { e ->
+                            Log.e(
+                                TAG,
+                                "Failed to get InsightDisplayDetails. Common reasons: 1. Check that the SENDER sent insightDisplayDetails. 2. (Unlikely) Check that SENDER and RECEIVER APKs are built from the same source-control snapshot.",
+                                e,
+                            )
+                            insightDisplayDetails("")
+                        },
+                    )
+
+            return ClientActionInsight(
+                clientActionParams = clientActionParams,
+                insightDisplayDetails = insightDisplayDetails,
+                originHints = originHints,
+            )
+        }
+    }
 }
 
 /** Base interface for parameters specific to different types of client actions. */
@@ -149,10 +157,10 @@ sealed interface ClientActionParams : Parcelable
 @Keep
 @Parcelize
 data class ShowCardsParams(
-  val clientSessionId: String,
-  val selectedCardIds: List<String>,
-  val liveDataQueryBundle: Bundle?,
-  val liveDataQueryIntent: PendingIntent?,
+    val clientSessionId: String,
+    val selectedCardIds: List<String>,
+    val liveDataQueryBundle: Bundle?,
+    val liveDataQueryIntent: PendingIntent?,
 ) : ClientActionParams
 
 /** A FULL_SCREEN request client action. */
