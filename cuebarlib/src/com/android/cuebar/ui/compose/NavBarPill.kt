@@ -34,7 +34,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,6 +72,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -86,16 +86,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
 import androidx.compose.ui.util.lerp
 import com.android.compose.ui.graphics.painter.rememberDrawablePainter
-import com.android.cuebar.ui.viewmodel.ActionType
-import com.android.cuebar.ui.viewmodel.ActionViewModel
 import com.android.cuebar.ui.compose.modifier.DefaultEnergyEffectsProvider
 import com.android.cuebar.ui.compose.modifier.EnergyEffects
-import com.android.cuebar.ui.compose.modifier.energyEffects
-import com.android.cuebarlib.R
 import com.android.cuebar.ui.compose.modifier.animatedActionBorder
+import com.android.cuebar.ui.compose.modifier.energyEffects
 import com.android.cuebar.ui.utils.AmbientCueAnimationState
 import com.android.cuebar.ui.utils.FilterUtils
-import androidx.compose.ui.layout.boundsInWindow
+import com.android.cuebar.ui.viewmodel.ActionType
+import com.android.cuebar.ui.viewmodel.ActionViewModel
+import com.android.cuebarlib.R
 import kotlinx.coroutines.delay
 
 @Composable
@@ -107,13 +106,13 @@ fun NavBarPill(
     expanded: Boolean = false,
     showEducation: Boolean = false,
     onInteractiveBoundsMeasured: (Rect) -> Unit,
-    onClick: () -> Unit = {},
+    onClick: (Boolean) -> Unit = {},
     onLongClick: () -> Unit = {},
     onCloseClick: () -> Unit = {},
     onCloseEducation: () -> Unit = {},
     onAnimationStateChange: (Int, AmbientCueAnimationState) -> Unit = { _, _ -> },
 ) {
-    val maxPillWidth = 248.dp
+    val maxPillWidth = MAX_PILL_WIDTH
     val smartScrimColor = MaterialTheme.colorScheme.primaryFixedDim
 
     val density = LocalDensity.current
@@ -312,20 +311,29 @@ fun NavBarPill(
                                 else
                                     Modifier.combinedClickable(
                                         // Set expand action when the action is not one-tap action.
+                                        // onGloballyPositioned measures content size after padding,
+                                        // so max content width is MAX_PILL_WIDTH - 2 *
+                                        // PILL_PADDING.
                                         onClickLabel =
                                             if (
                                                 filteredActions.size == 1 &&
                                                     filteredActions[0].actionType ==
                                                         ActionType.MA &&
-                                                    filteredActions[0].oneTapEnabled
+                                                    filteredActions[0].oneTapEnabled &&
+                                                    with(density) { expandedSize.width.toDp() } <
+                                                        MAX_PILL_WIDTH - (PILL_PADDING * 2)
                                             )
                                                 null
                                             else expandActionLabel,
-                                        onClick = onClick,
+                                        onClick = {
+                                            val widthDp =
+                                                with(density) { expandedSize.width.toDp() }
+                                            onClick(widthDp < MAX_PILL_WIDTH - (PILL_PADDING * 2))
+                                        },
                                         onLongClick = onLongClick,
                                     )
                             )
-                            .padding(2.dp)
+                            .padding(PILL_PADDING)
                             .onGloballyPositioned { expandedSize = it.size },
                 ) {
                     // Should have at most 1 expanded chip
@@ -493,3 +501,5 @@ fun NavBarPill(
 
 private const val BLUR_DURATION_MILLIS = 1500L
 private const val BLUR_FADE_DURATION_MILLIS = 500
+private val MAX_PILL_WIDTH = 248.dp
+private val PILL_PADDING = 2.dp
