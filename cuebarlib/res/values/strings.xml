@@ -41,4 +41,6 @@
     </string>
     <!-- Description for the Ambient Cue accessibility action label for autofilling. [CHAR LIMIT=NONE] -->
     <string name="ambient_cue_autofill_action">autofill</string>
+    <!-- Text for the error state when the Ambient Cue failed to load. [CHAR LIMIT=NONE]   -->
+    <string name="ambient_cue_loading_failure">Something went wrong</string>
 </resources>
