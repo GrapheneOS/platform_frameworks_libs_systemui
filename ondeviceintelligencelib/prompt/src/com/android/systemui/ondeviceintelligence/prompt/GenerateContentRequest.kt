@@ -20,6 +20,7 @@ import android.os.Parcel
 import android.os.Parcelable
 import com.android.systemui.ondeviceintelligence.safeparcel.AbstractSafeParcelable
 import com.android.systemui.ondeviceintelligence.safeparcel.SafeParcelable
+import com.android.systemui.ondeviceintelligence.core.ModelRequest
 import java.util.Locale
 
 /**
@@ -64,7 +65,7 @@ constructor(
     @field:SafeParcelable.Field(id = 15, getter = "getSeed")
     @param:SafeParcelable.Param(id = 15)
     val seed: Int = 123,
-) : AbstractSafeParcelable() {
+) : AbstractSafeParcelable(), ModelRequest {
 
     override fun writeToParcel(dest: Parcel, flags: Int) {
         GenerateContentRequestParcelableCreator.writeToParcel(this, dest, flags)

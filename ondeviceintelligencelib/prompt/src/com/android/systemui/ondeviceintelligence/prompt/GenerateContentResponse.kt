@@ -19,6 +19,7 @@ import android.os.Parcel
 import android.os.Parcelable
 import com.android.systemui.ondeviceintelligence.safeparcel.AbstractSafeParcelable
 import com.android.systemui.ondeviceintelligence.safeparcel.SafeParcelable
+import com.android.systemui.ondeviceintelligence.core.ModelResponse
 
 /**
  * The response from the [GenerativeModel] API.
@@ -32,7 +33,7 @@ constructor(
     @field:SafeParcelable.Field(id = 1, getter = "getCandidates")
     @param:SafeParcelable.Param(id = 1)
     val candidates: List<Candidate>
-) : AbstractSafeParcelable() {
+) : AbstractSafeParcelable(), ModelResponse {
 
     override fun writeToParcel(dest: Parcel, flags: Int) {
         GenerateContentResponseParcelableCreator.writeToParcel(this, dest, flags)

@@ -33,26 +33,35 @@ java_plugin {
     ],
 }
 
+java_plugin {
+    name: "systemui-safeparcel-ksp-processor",
+    static_libs: ["systemui-safeparcel-processor-lib"],
+    generates_api: true,
+    visibility: ["//visibility:public"],
+}
+
 java_library_host {
     name: "systemui-safeparcel-processor-lib",
     use_tools_jar: true,
-    srcs: ["safeparcel-processor/src/**/*.java"],
+    srcs: [
+        "safeparcel-processor/src/**/*.java",
+        "safeparcel-processor/src/**/*.kt",
+    ],
     java_resource_dirs: ["safeparcel-processor/resources/"],
     static_libs: [
         "androidx.annotation_annotation",
         "guava",
         "javapoet",
         "jsilver",
+        "kotlin_symbol_processing_api",
     ],
 }
 
-android_library {
-    name: "ondeviceintelligence-client",
-    manifest: "AndroidManifest.xml",
-    platform_apis: true,
+java_library {
+    name: "ondeviceintelligence-core",
     srcs: [
-        "src/**/*.java",
-        "src/**/*.kt",
+        "core/src/**/*.kt",
+        "core/src/**/*.java",
     ],
     static_libs: [
         "androidx.annotation_annotation",
@@ -66,6 +75,30 @@ android_library {
     plugins: [
         "systemui-safeparcel-processor",
     ],
+    enable_ksp: true,
+    kotlincflags: ["-Xjvm-default=all"],
+    visibility: ["//visibility:public"],
+}
+
+java_library {
+    name: "ondeviceintelligence-prompt",
+    srcs: [
+        "prompt/src/**/*.kt",
+    ],
+    static_libs: [
+        "ondeviceintelligence-core",
+        "androidx.annotation_annotation",
+        "androidx.core_core",
+        "androidx.core_core-ktx",
+        "kotlin-stdlib",
+        "kotlinx-coroutines-android",
+        "kotlinx-coroutines-core",
+        "guava",
+    ],
+    plugins: [
+        "systemui-safeparcel-ksp-processor",
+    ],
+    enable_ksp: true,
     kotlincflags: ["-Xjvm-default=all"],
     visibility: ["//visibility:public"],
 }
@@ -74,7 +107,7 @@ android_app {
     name: "TestOnDeviceIntelligenceLibApp",
     platform_apis: true,
     static_libs: [
-        "ondeviceintelligence-client",
+        "ondeviceintelligence-prompt",
     ],
 }
 
@@ -82,7 +115,7 @@ android_robolectric_test {
     name: "OnDeviceIntelligenceLibTests",
     srcs: ["tests/src/**/*.kt"],
     static_libs: [
-        "ondeviceintelligence-client",
+        "ondeviceintelligence-prompt",
     ],
     libs: [
         "android.test.runner.impl",
@@ -96,9 +129,6 @@ android_robolectric_test {
         "kotlin-test",
     ],
     kotlincflags: ["-Xjvm-default=all"],
-    associates: [
-        "ondeviceintelligence-client",
-    ],
     instrumentation_for: "TestOnDeviceIntelligenceLibApp",
     upstream: true,
 }
