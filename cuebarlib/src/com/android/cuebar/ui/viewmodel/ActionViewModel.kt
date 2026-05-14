@@ -17,6 +17,7 @@
 package com.android.cuebar.ui.viewmodel
 
 import android.graphics.drawable.Drawable
+import android.service.personalcontext.hint.ContextHint
 
 data class ActionViewModel(
     val icon: IconViewModel,
@@ -28,8 +29,7 @@ data class ActionViewModel(
     val actionType: ActionType,
     val oneTapEnabled: Boolean = false,
     val oneTapDelayMs: Long = 0L,
-    val clientSessionId: String? = null,
-    val cardIds: List<String>? = null,
+    val richCardContextHint: ContextHint? = null,
 )
 
 enum class ActionType {
