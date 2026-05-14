@@ -323,6 +323,10 @@ constructor(
                 obj?.let { loadFallbackTitle(it, entry, cachingLogic, user) }
             }
         }
+
+        if (entry.bitmap.isLowRes && !lookupFlags.useLowRes()) {
+            entry.bitmap = getDefaultIcon(user)
+        }
         return entry
     }
 
