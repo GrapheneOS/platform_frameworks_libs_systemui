@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+/*
+* Copyright (C) 2026 The Android Open Source Project
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*      http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+ -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="ambientcue_first_time_edu_icon_description" msgid="8682130412386617196">"نماد"</string>
+    <string name="ambientcue_first_time_edu_title" msgid="1256537396470965403">"دریافت کردن پیشنهادهای مفید"</string>
+    <string name="ambientcue_first_time_edu_text" msgid="177878590058989805">"ما از هوش مصنوعی استفاده می‌کنیم تا به‌طور پیش‌نگرانه اطلاعات و کنش‌هایی مربوط به کاری که در صفحه‌نمایش انجام می‌دهید پیشنهاد دهیم"</string>
+    <string name="underlay_close_button_content_description" msgid="209791443717956183">"بستن"</string>
+    <string name="ambient_cue_expand_action" msgid="8508490254751708583">"ازهم باز کردن"</string>
+    <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"نماد پیشنهادهای محیطی"</string>
+    <string name="ambientcue_long_press_edu_text" msgid="4563136281225158169">"لمس کنید و نگه دارید تا نحوه تولید پیشنهادها را ببینید"</string>
+    <string name="ambient_cue_autofill_action" msgid="785096378962859438">"تکمیل خودکار"</string>
+    <!-- no translation found for ambient_cue_loading_failure (4854941039607226009) -->
+    <skip />
+</resources>
