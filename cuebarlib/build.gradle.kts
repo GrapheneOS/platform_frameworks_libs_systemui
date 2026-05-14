@@ -10,7 +10,12 @@ android {
 
     sourceSets {
         named("main") {
-            java.setSrcDirs(listOf("src"))
+            java.setSrcDirs(
+                listOf(
+                    "src",
+                    "../../../../frameworks/base/packages/SystemUI/plugin_core/annotations/src"
+                )
+            )
             manifest.srcFile("AndroidManifest.xml")
             res.setSrcDirs(listOf("res"))
         }
@@ -24,4 +29,5 @@ dependencies {
     implementation(libs.compose.foundation)
     implementation(libs.compose.material3)
     implementation(project(":ComposeCoreLib"))
+    implementation(project(":frameworks:libs:systemui:ace:common"))
 }
