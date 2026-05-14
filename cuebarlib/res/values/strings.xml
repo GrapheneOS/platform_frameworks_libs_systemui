@@ -27,7 +27,7 @@
     </string>
     <!-- Text of the first time usage tooltip of the "ambientcue" area. [CHAR LIMIT=NONE] -->
     <string name="ambientcue_first_time_edu_text">
-        We use AI to proactively suggest info and actions relevant to what you’re doing on screen
+        Magic Cue shows you time-saving suggestions based on what you’re doing on your screen
     </string>
     <!-- Description for the Underlay close button. The Underlay view appears on the bottom of the screen and shows some AI hints. The button will dismiss the underlay view. [CHAR LIMIT=NONE] -->
     <string name="underlay_close_button_content_description">Close</string>
