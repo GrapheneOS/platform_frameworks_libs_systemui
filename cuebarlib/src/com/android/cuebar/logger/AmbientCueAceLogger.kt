@@ -28,30 +28,30 @@ import com.android.personalcontext.ace.common.wrappers.wrap
 
 /** Logger for Ambient Cue Ace insights. */
 class AmbientCueAceLogger(private val personalContextManager: PersonalContextManager?) {
-    var lastPublishedInsight: PublishedContextInsight? = null
-        private set
 
-    var lastRenderToken: RenderToken? = null
-        private set
-
-    fun onInsightReceived(insight: PublishedContextInsight, token: RenderToken) {
-        lastPublishedInsight = insight
-        lastRenderToken = token
-    }
-
-    fun reportCloseEvent() {
-        reportInsightEvent(InsightEvent.EVENT_USER_DISMISS)
-    }
-
-    fun reportInsightEvent(event: Int, childInsight: ContextInsight? = null) {
-        val publishedInsight = lastPublishedInsight
-        val token = lastRenderToken
+    /**
+     * Reports an insight event.
+     *
+     * @param event The type of event from [InsightEvent].
+     * @param publishedInsight The specific PublishedContextInsight this event pertains to.
+     * @param token The RenderToken associated with the UI state when the event occurred.
+     * @param childInsight Optional specific child insight within the collection if the event
+     *   targets a sub-element.
+     */
+    fun reportInsightEvent(
+        event: Int,
+        publishedInsight: PublishedContextInsight?,
+        token: RenderToken?,
+        childInsight: ContextInsight? = null,
+    ) {
         if (publishedInsight != null && token != null) {
             val flatIndex =
                 if (childInsight != null) publishedInsight.wrap().flatIndexOf(childInsight) else 0
             Log.d(TAG, "reportInsightEvent: $event, index: $flatIndex")
             val packedEvent = event.packValue(flatIndex)
             personalContextManager?.reportInsightEvent(publishedInsight, packedEvent, token)
+        } else {
+            Log.w(TAG, "reportInsightEvent skipped: publishedInsight or token is null")
         }
     }
 
