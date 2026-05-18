@@ -21,12 +21,12 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ambientcue_first_time_edu_icon_description" msgid="8682130412386617196">"Ícone"</string>
     <string name="ambientcue_first_time_edu_title" msgid="1256537396470965403">"Receba sugestões úteis"</string>
-    <string name="ambientcue_first_time_edu_text" msgid="177878590058989805">"Usamos a IA para sugerir proativamente informações e ações relevantes para o que está a fazer no ecrã"</string>
+    <!-- no translation found for ambientcue_first_time_edu_text (931703965689311118) -->
+    <skip />
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"Fechar"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"expandir"</string>
     <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"Ícone de sugestões de ambiente"</string>
     <string name="ambientcue_long_press_edu_text" msgid="4563136281225158169">"Toque sem soltar para ver como são geradas as sugestões"</string>
     <string name="ambient_cue_autofill_action" msgid="785096378962859438">"preencher automaticamente"</string>
-    <!-- no translation found for ambient_cue_loading_failure (4854941039607226009) -->
-    <skip />
+    <string name="ambient_cue_loading_failure" msgid="4854941039607226009">"Algo correu mal"</string>
 </resources>

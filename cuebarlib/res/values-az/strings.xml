@@ -21,7 +21,8 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ambientcue_first_time_edu_icon_description" msgid="8682130412386617196">"İkona"</string>
     <string name="ambientcue_first_time_edu_title" msgid="1256537396470965403">"Faydalı təkliflər əldə edin"</string>
-    <string name="ambientcue_first_time_edu_text" msgid="177878590058989805">"Ekranda etdiklərinizə uyğun məlumat və əməliyyatları qabaqcadan təklif etmək üçün Sİ-dən istifadə edirik"</string>
+    <!-- no translation found for ambientcue_first_time_edu_text (931703965689311118) -->
+    <skip />
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"Bağlayın"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"genişləndirin"</string>
     <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"Ətraf mühit təklifləri ikonası"</string>

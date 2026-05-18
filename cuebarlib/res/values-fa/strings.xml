@@ -21,7 +21,8 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ambientcue_first_time_edu_icon_description" msgid="8682130412386617196">"نماد"</string>
     <string name="ambientcue_first_time_edu_title" msgid="1256537396470965403">"دریافت کردن پیشنهادهای مفید"</string>
-    <string name="ambientcue_first_time_edu_text" msgid="177878590058989805">"ما از هوش مصنوعی استفاده می‌کنیم تا به‌طور پیش‌نگرانه اطلاعات و کنش‌هایی مربوط به کاری که در صفحه‌نمایش انجام می‌دهید پیشنهاد دهیم"</string>
+    <!-- no translation found for ambientcue_first_time_edu_text (931703965689311118) -->
+    <skip />
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"بستن"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"ازهم باز کردن"</string>
     <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"نماد پیشنهادهای محیطی"</string>
