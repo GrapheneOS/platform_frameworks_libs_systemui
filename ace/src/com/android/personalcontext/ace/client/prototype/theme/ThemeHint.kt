@@ -27,19 +27,19 @@ import com.android.personalcontext.ace.client.prototype.PrototypeHintId.ThemeHin
  */
 data class ThemeHint(val type: ThemeType, val data: Boolean) : PrototypeHint(ThemeHintId, this) {
 
-    override fun exportDataToBundle(bundle: Bundle) {
-        bundle.putInt(TYPE_KEY, type.ordinal)
-        bundle.putBoolean(DATA_KEY, data)
-    }
+  override fun exportDataToBundle(bundle: Bundle) {
+    bundle.putInt(TYPE_KEY, type.ordinal)
+    bundle.putBoolean(DATA_KEY, data)
+  }
 
-    companion object : Creator {
-        const val TYPE_KEY = "TYPE_KEY"
-        const val DATA_KEY = "DATA_KEY"
+  companion object : Creator {
+    const val TYPE_KEY = "TYPE_KEY"
+    const val DATA_KEY = "DATA_KEY"
 
-        override fun create(bundle: Bundle): PrototypeHint =
-            ThemeHint(
-                type = ThemeType.entries[bundle.getInt(TYPE_KEY)],
-                data = bundle.getBoolean(DATA_KEY),
-            )
-    }
+    override fun create(bundle: Bundle): PrototypeHint =
+      ThemeHint(
+        type = ThemeType.entries[bundle.getInt(TYPE_KEY)],
+        data = bundle.getBoolean(DATA_KEY),
+      )
+  }
 }

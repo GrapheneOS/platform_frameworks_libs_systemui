@@ -246,7 +246,7 @@ internal constructor(
     Box(
       modifier =
         Modifier.clip(shape)
-          .widthIn(min = 30.dp, max = 320.dp)
+          .widthIn(min = 30.dp, max = 264.dp)
           .heightIn(min = 40.dp)
           .combinedClickable(
             onClick = {

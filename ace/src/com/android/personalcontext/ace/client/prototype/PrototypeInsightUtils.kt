@@ -68,125 +68,123 @@ private const val PROTOTYPE_INSIGHT_ID_KEY = "prototype_insight_id_key"
  */
 object PrototypeInsightUtils {
 
-    /**
-     * Serializes this [PrototypeInsight] into a generic [ContextInsight] for transport.
-     *
-     * The resulting insight is always an [InsightCollection] where the first element is a
-     * [BundleInsight] containing the prototype's ID and data, followed by any child insights.
-     */
-    fun PrototypeInsight.toContextInsight(): ContextInsight {
-        val prototype = this
+  /**
+   * Serializes this [PrototypeInsight] into a generic [ContextInsight] for transport.
+   *
+   * The resulting insight is always an [InsightCollection] where the first element is a
+   * [BundleInsight] containing the prototype's ID and data, followed by any child insights.
+   */
+  fun PrototypeInsight.toContextInsight(): ContextInsight {
+    val prototype = this
 
-        val header =
-            bundleInsight(
-                    insightTypeName = prototype.id.typeName,
-                    originHints = prototype.originHintsToSerialize,
-                ) {
-                    this.tokens += prototype.tokens
-                }
-                .apply {
-                    prototype.exportDataToBundle(dataBundle)
-                    dataBundle.putInt(PROTOTYPE_INSIGHT_ID_KEY, prototype.id.uid)
-                }
-        val children =
-            prototype.insightsToSerialize.map {
-                it ?: EmptyRenderInsight(emptySet()).toContextInsight()
-            }
+    val header =
+      bundleInsight(
+          insightTypeName = prototype.id.typeName,
+          originHints = prototype.originHintsToSerialize,
+        ) {
+          this.tokens += prototype.tokens
+        }
+        .apply {
+          prototype.exportDataToBundle(dataBundle)
+          dataBundle.putInt(PROTOTYPE_INSIGHT_ID_KEY, prototype.id.uid)
+        }
+    val children =
+      prototype.insightsToSerialize.map { it ?: EmptyRenderInsight(emptySet()).toContextInsight() }
 
-        return insightCollection(listOf(header) + children)
-    }
+    return insightCollection(listOf(header) + children)
+  }
 
-    /**
-     * Insight collections do not have their own origin hints, only those derived from its child
-     * elements.
-     */
-    private val PrototypeInsight.originHintsToSerialize: Collection<PublishedContextHint>
-        get() =
-            when (this) {
-                is PrototypeContextInsight -> originHints
-                is PrototypeInsightCollection -> emptySet()
-            }
+  /**
+   * Insight collections do not have their own origin hints, only those derived from its child
+   * elements.
+   */
+  private val PrototypeInsight.originHintsToSerialize: Collection<PublishedContextHint>
+    get() =
+      when (this) {
+        is PrototypeContextInsight -> originHints
+        is PrototypeInsightCollection -> emptySet()
+      }
 
-    /** Only insight collections can have child insights. */
-    private val PrototypeInsight.insightsToSerialize: List<ContextInsight?>
-        get() =
-            when (this) {
-                is PrototypeContextInsight -> emptyList()
-                is PrototypeInsightCollection -> exportInsightsToList().map { it.insight }
-            }
+  /** Only insight collections can have child insights. */
+  private val PrototypeInsight.insightsToSerialize: List<ContextInsight?>
+    get() =
+      when (this) {
+        is PrototypeContextInsight -> emptyList()
+        is PrototypeInsightCollection -> exportInsightsToList().map { it.insight }
+      }
 
-    /**
-     * Deserializes a [ContextInsight] back into a specific [PrototypeInsight] implementation.
-     *
-     * This function inspects the first element of the [InsightCollection] to determine the
-     * [PrototypeInsightId] and uses the corresponding factory to reconstruct the object.
-     *
-     * @return The reconstructed [PrototypeInsight], or `null` if the input is not a valid prototype
-     *   collection or the ID is unrecognized.
-     */
-    fun ContextInsight.toPrototypeInsight(): PrototypeInsight? {
-        if (this !is InsightCollection || !this.isPrototypeInsight()) return null
+  /**
+   * Deserializes a [ContextInsight] back into a specific [PrototypeInsight] implementation.
+   *
+   * This function inspects the first element of the [InsightCollection] to determine the
+   * [PrototypeInsightId] and uses the corresponding factory to reconstruct the object.
+   *
+   * @return The reconstructed [PrototypeInsight], or `null` if the input is not a valid prototype
+   *   collection or the ID is unrecognized.
+   */
+  fun ContextInsight.toPrototypeInsight(): PrototypeInsight? {
+    if (this !is InsightCollection || !this.isPrototypeInsight()) return null
 
-        val data = insights.first() as BundleInsight
-        val children =
-            insights.drop(1).map { if (it.isPrototypeInsight<EmptyRenderInsight>()) null else it }
+    val data = insights.first() as BundleInsight
+    val children =
+      insights.drop(1).map { if (it.isPrototypeInsight<EmptyRenderInsight>()) null else it }
 
-        val uid = data.dataBundle.getInt(PROTOTYPE_INSIGHT_ID_KEY)
-        val id = PrototypeInsightId.entries.find { it.uid == uid } ?: return null
+    val uid = data.dataBundle.getInt(PROTOTYPE_INSIGHT_ID_KEY)
+    val id = PrototypeInsightId.entries.find { it.uid == uid } ?: return null
 
-        val creator =
-            when (id) {
-                ExampleEmbeddedInsightId -> ExampleEmbeddedInsight
-                EmbeddedScrollInsightId -> EmbeddedScrollInsight
-                ClientActionInsightId -> ClientActionInsight
-                WeatherInsightId -> WeatherInsight
-                EmptyRenderInsightId -> EmptyRenderInsight
-                CardInsightId -> CardInsight
-                InsightGridId -> InsightGrid
-                ServerSideCloseInsightId -> ServerSideCloseInsight
-                RenderTokenInsightId -> RenderTokenInsight
-                ClientSignalInsightId -> ClientSignalInsight
-            }
+    val creator =
+      when (id) {
+        ExampleEmbeddedInsightId -> ExampleEmbeddedInsight
+        EmbeddedScrollInsightId -> EmbeddedScrollInsight
+        ClientActionInsightId -> ClientActionInsight
+        WeatherInsightId -> WeatherInsight
+        EmptyRenderInsightId -> EmptyRenderInsight
+        CardInsightId -> CardInsight
+        InsightGridId -> InsightGrid
+        ServerSideCloseInsightId -> ServerSideCloseInsight
+        RenderTokenInsightId -> RenderTokenInsight
+        ClientSignalInsightId -> ClientSignalInsight
+      }
 
-        return creator.create(data.dataBundle, children, originHints)
-    }
+    return creator.create(data.dataBundle, children, originHints)
+  }
 
-    /** Deserialize a [ContextInsight] back into a [PrototypeInsight] as [T], if possible. */
-    @JvmName("toTypedPrototypeInsight")
-    inline fun <reified T : PrototypeInsight> ContextInsight.toPrototypeInsight(): T? {
-        return toPrototypeInsight() as? T
-    }
+  /** Deserialize a [ContextInsight] back into a [PrototypeInsight] as [T], if possible. */
+  @JvmName("toTypedPrototypeInsight")
+  inline fun <reified T : PrototypeInsight> ContextInsight.toPrototypeInsight(): T? {
+    return toPrototypeInsight() as? T
+  }
 
-    /** Deserialize a [ContextInsight] back into a [PrototypeInsightCollection], if possible. */
-    fun ContextInsight.toPrototypeInsightCollection(): PrototypeInsightCollection? {
-        return toPrototypeInsight() as? PrototypeInsightCollection
-    }
+  /** Deserialize a [ContextInsight] back into a [PrototypeInsightCollection], if possible. */
+  fun ContextInsight.toPrototypeInsightCollection(): PrototypeInsightCollection? {
+    return toPrototypeInsight() as? PrototypeInsightCollection
+  }
 
-    /**
-     * Deserialize a [ContextInsight] back into a [PrototypeInsightCollection] as [T], if possible.
-     */
-    @JvmName("toTypedPrototypeInsightCollection")
-    inline fun <reified T : PrototypeInsightCollection> ContextInsight
-        .toPrototypeInsightCollection(): T? {
-        return toPrototypeInsight() as? T
-    }
+  /**
+   * Deserialize a [ContextInsight] back into a [PrototypeInsightCollection] as [T], if possible.
+   */
+  @JvmName("toTypedPrototypeInsightCollection")
+  inline fun <reified T : PrototypeInsightCollection> ContextInsight.toPrototypeInsightCollection():
+    T? {
+    return toPrototypeInsight() as? T
+  }
 
-    /**
-     * Returns whether a [ContextInsight] is a [PrototypeInsight] of type [T] by attempting to
-     * deserialize it.
-     */
-    @JvmName("toTypedPrototypeInsight")
-    inline fun <reified T : PrototypeInsight> ContextInsight.isPrototypeInsight(): Boolean {
-        return toPrototypeInsight() is T
-    }
+  /**
+   * Returns whether a [ContextInsight] is a [PrototypeInsight] of type [T] by attempting to
+   * deserialize it.
+   */
+  @JvmName("toTypedPrototypeInsight")
+  inline fun <reified T : PrototypeInsight> ContextInsight.isPrototypeInsight(): Boolean {
+    return toPrototypeInsight() is T
+  }
 
-    /**
-     * Return whether a [InsightCollection] is a wrapped [PrototypeInsight], without deserializing
-     * it. There are other legitimate use cases for [InsightCollection] which may fail to
-     * deserialize into a [PrototypeInsight].
-     */
-    fun InsightCollection.isPrototypeInsight(): Boolean {
-        val data = insights.firstOrNull()
-        return data is BundleInsight && data.dataBundle.getInt(PROTOTYPE_INSIGHT_ID_KEY) > 0
-    }
+  /**
+   * Return whether a [InsightCollection] is a wrapped [PrototypeInsight], without deserializing it.
+   * There are other legitimate use cases for [InsightCollection] which may fail to deserialize into
+   * a [PrototypeInsight].
+   */
+  fun InsightCollection.isPrototypeInsight(): Boolean {
+    val data = insights.firstOrNull()
+    return data is BundleInsight && data.dataBundle.getInt(PROTOTYPE_INSIGHT_ID_KEY) > 0
+  }
 }

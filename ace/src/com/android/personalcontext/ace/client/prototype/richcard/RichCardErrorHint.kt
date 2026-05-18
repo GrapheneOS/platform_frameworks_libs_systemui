@@ -30,31 +30,31 @@ import com.android.personalcontext.ace.client.prototype.PrototypeHintId.RichCard
  * @property exceptionName The name of the exception that was thrown, if any.
  */
 data class RichCardErrorHint(
-    val clientSessionId: String,
-    val cardIds: List<String>,
-    val message: String,
-    val exceptionName: String? = null,
+  val clientSessionId: String,
+  val cardIds: List<String>,
+  val message: String,
+  val exceptionName: String? = null,
 ) : PrototypeHint(RichCardErrorHintId, this) {
-    override fun exportDataToBundle(bundle: Bundle) {
-        bundle.putString(CLIENT_SESSION_ID_KEY, clientSessionId)
-        bundle.putStringArrayList(CARD_IDS_KEY, ArrayList(cardIds))
-        bundle.putString(MESSAGE_KEY, message)
-        bundle.putString(EXCEPTION_NAME_KEY, exceptionName)
-    }
+  override fun exportDataToBundle(bundle: Bundle) {
+    bundle.putString(CLIENT_SESSION_ID_KEY, clientSessionId)
+    bundle.putStringArrayList(CARD_IDS_KEY, ArrayList(cardIds))
+    bundle.putString(MESSAGE_KEY, message)
+    bundle.putString(EXCEPTION_NAME_KEY, exceptionName)
+  }
 
-    companion object : Creator {
-        private const val CLIENT_SESSION_ID_KEY = "clientSessionId"
-        private const val CARD_IDS_KEY = "cardIds"
-        private const val MESSAGE_KEY = "message"
-        private const val EXCEPTION_NAME_KEY = "exceptionName"
+  companion object : Creator {
+    private const val CLIENT_SESSION_ID_KEY = "clientSessionId"
+    private const val CARD_IDS_KEY = "cardIds"
+    private const val MESSAGE_KEY = "message"
+    private const val EXCEPTION_NAME_KEY = "exceptionName"
 
-        override fun create(bundle: Bundle): PrototypeHint {
-            return RichCardErrorHint(
-                bundle.getString(CLIENT_SESSION_ID_KEY) ?: "",
-                bundle.getStringArrayList(CARD_IDS_KEY) ?: emptyList(),
-                bundle.getString(MESSAGE_KEY) ?: "",
-                bundle.getString(EXCEPTION_NAME_KEY),
-            )
-        }
+    override fun create(bundle: Bundle): PrototypeHint {
+      return RichCardErrorHint(
+        bundle.getString(CLIENT_SESSION_ID_KEY) ?: "",
+        bundle.getStringArrayList(CARD_IDS_KEY) ?: emptyList(),
+        bundle.getString(MESSAGE_KEY) ?: "",
+        bundle.getString(EXCEPTION_NAME_KEY),
+      )
     }
+  }
 }

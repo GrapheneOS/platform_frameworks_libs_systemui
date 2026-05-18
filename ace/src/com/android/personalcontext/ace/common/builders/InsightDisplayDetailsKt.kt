@@ -24,52 +24,52 @@ import android.service.personalcontext.insight.InsightDisplayDetails
 @JvmSynthetic
 @JvmName("insightDisplayDetailsWithTitle")
 inline fun insightDisplayDetails(
-    title: CharSequence,
-    icon: Icon? = null,
-    block: InsightDisplayDetailsKt.Dsl.() -> Unit = {},
+  title: CharSequence,
+  icon: Icon? = null,
+  block: InsightDisplayDetailsKt.Dsl.() -> Unit = {},
 ): InsightDisplayDetails =
-    if (icon == null) {
-        InsightDisplayDetailsKt.Dsl(InsightDisplayDetails.Builder(title)).apply(block).build()
-    } else {
-        InsightDisplayDetailsKt.Dsl(InsightDisplayDetails.Builder(title, icon)).apply(block).build()
-    }
+  if (icon == null) {
+    InsightDisplayDetailsKt.Dsl(InsightDisplayDetails.Builder(title)).apply(block).build()
+  } else {
+    InsightDisplayDetailsKt.Dsl(InsightDisplayDetails.Builder(title, icon)).apply(block).build()
+  }
 
 /** Creates an [InsightDisplayDetails] using an icon and optional title. */
 @JvmSynthetic
 @JvmName("insightDisplayDetailsWithIcon")
 inline fun insightDisplayDetails(
-    icon: Icon,
-    title: CharSequence? = null,
-    block: InsightDisplayDetailsKt.Dsl.() -> Unit = {},
+  icon: Icon,
+  title: CharSequence? = null,
+  block: InsightDisplayDetailsKt.Dsl.() -> Unit = {},
 ): InsightDisplayDetails =
-    if (title == null) {
-        InsightDisplayDetailsKt.Dsl(InsightDisplayDetails.Builder(icon)).apply(block).build()
-    } else {
-        InsightDisplayDetailsKt.Dsl(InsightDisplayDetails.Builder(title, icon)).apply(block).build()
-    }
+  if (title == null) {
+    InsightDisplayDetailsKt.Dsl(InsightDisplayDetails.Builder(icon)).apply(block).build()
+  } else {
+    InsightDisplayDetailsKt.Dsl(InsightDisplayDetails.Builder(title, icon)).apply(block).build()
+  }
 
 /** Creates an [InsightDisplayDetails] using an icon and optional title. */
 @JvmSynthetic
 inline fun insightDisplayDetails(
-    title: CharSequence,
-    icon: Icon,
-    block: InsightDisplayDetailsKt.Dsl.() -> Unit = {},
+  title: CharSequence,
+  icon: Icon,
+  block: InsightDisplayDetailsKt.Dsl.() -> Unit = {},
 ): InsightDisplayDetails =
-    InsightDisplayDetailsKt.Dsl(InsightDisplayDetails.Builder(title, icon)).apply(block).build()
+  InsightDisplayDetailsKt.Dsl(InsightDisplayDetails.Builder(title, icon)).apply(block).build()
 
 object InsightDisplayDetailsKt {
 
-    @DslMarker annotation class InsightDisplayDetailsDslMarker
+  @DslMarker annotation class InsightDisplayDetailsDslMarker
 
-    @InsightDisplayDetailsDslMarker
-    class Dsl(@PublishedApi internal val builder: InsightDisplayDetails.Builder) {
+  @InsightDisplayDetailsDslMarker
+  class Dsl(@PublishedApi internal val builder: InsightDisplayDetails.Builder) {
 
-        /** Sets the content description. */
-        var contentDescription: CharSequence? by DslProperty { builder.setContentDescription(it) }
+    /** Sets the content description. */
+    var contentDescription: CharSequence? by DslProperty { builder.setContentDescription(it) }
 
-        /** Sets the subtitle. */
-        var subtitle: CharSequence? by DslProperty { builder.setSubtitle(it) }
+    /** Sets the subtitle. */
+    var subtitle: CharSequence? by DslProperty { builder.setSubtitle(it) }
 
-        @PublishedApi internal fun build(): InsightDisplayDetails = builder.build()
-    }
+    @PublishedApi internal fun build(): InsightDisplayDetails = builder.build()
+  }
 }

@@ -24,32 +24,29 @@ import com.android.personalcontext.ace.visualizer.session.VisualizerSessionFacto
 import dagger.Lazy
 import dagger.Module
 import dagger.Provides
-import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
 
 /** Dagger module for platform dependencies. */
-@Module(includes = [PersonalContextVisualizerTemplatesModule::class])
-@InstallIn(SingletonComponent::class)
+@Module
 interface PersonalContextModuleVisualizer {
-    companion object {
+  companion object {
 
-        @Provides
-        fun provideVisualizerServiceConnector(
-            impl: Lazy<VisualizerServiceConnectorImpl>
-        ): VisualizerServiceConnector {
-            return impl.get()
-        }
-
-        @Provides
-        fun provideVisualizerSessionFactory(
-            impl: Lazy<VisualizerSessionFactoryImpl>
-        ): VisualizerSessionFactory {
-            return impl.get()
-        }
-
-        @Provides
-        fun provideComposeViewFactory(impl: Lazy<ComposeViewFactoryImpl>): ComposeViewFactory {
-            return impl.get()
-        }
+    @Provides
+    fun provideVisualizerServiceConnector(
+      impl: Lazy<VisualizerServiceConnectorImpl>
+    ): VisualizerServiceConnector {
+      return impl.get()
     }
+
+    @Provides
+    fun provideVisualizerSessionFactory(
+      impl: Lazy<VisualizerSessionFactoryImpl>
+    ): VisualizerSessionFactory {
+      return impl.get()
+    }
+
+    @Provides
+    fun provideComposeViewFactory(impl: Lazy<ComposeViewFactoryImpl>): ComposeViewFactory {
+      return impl.get()
+    }
+  }
 }

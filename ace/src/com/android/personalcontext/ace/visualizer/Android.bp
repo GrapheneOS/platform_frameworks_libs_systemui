@@ -12,7 +12,6 @@ android_library {
     enable_ksp: true,
     resource_dirs: ["res"],
     static_libs: [
-	"hilt_android",
         "personalcontext_ace_common",
         "personalcontext_ace_client",
         "androidx.compose.runtime_runtime",

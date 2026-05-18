@@ -25,13 +25,13 @@ import com.android.personalcontext.ace.common.DisplayableInsight
  * [DisplayableInsight].
  */
 fun ServerSideCloseInsight.asDisplayableInsight(): DisplayableInsight? {
-    val insightDisplayDetails = insightDisplayDetails ?: return null
+  val insightDisplayDetails = insightDisplayDetails ?: return null
 
-    return object : DisplayableInsight {
-        override val displayDetails: InsightDisplayDetails
-            get() = insightDisplayDetails
+  return object : DisplayableInsight {
+    override val displayDetails: InsightDisplayDetails
+      get() = insightDisplayDetails
 
-        override val originalInsight: ContextInsight
-            get() = this@asDisplayableInsight.toContextInsight()
-    }
+    override val originalInsight: ContextInsight
+      get() = this@asDisplayableInsight.toContextInsight()
+  }
 }
