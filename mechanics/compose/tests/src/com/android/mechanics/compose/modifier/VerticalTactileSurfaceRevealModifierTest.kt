@@ -29,10 +29,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.swipeWithVelocity
@@ -55,7 +60,6 @@ import com.android.mechanics.debug.LocalMotionValueDebugController
 import com.android.mechanics.debug.MotionValueDebugController
 import com.android.mechanics.spec.builder.MotionBuilderContext
 import com.android.mechanics.testing.FakeMotionSpecBuilderContext
-import kotlin.test.assertFails
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import org.junit.Rule
@@ -99,10 +103,12 @@ class VerticalTactileSurfaceRevealModifierTest(private val useOverlays: Boolean)
             @Composable
             fun ContentScope.TestContent(modifier: Modifier = Modifier) {
                 Box(modifier = modifier.fillMaxSize()) {
+                    var containerHeight by remember { mutableFloatStateOf(Float.NaN) }
                     Column(
                         modifier =
                             Modifier.element(ContainerElement)
-                                .motionDriver(contentScope = this@TestContent)
+                                .onSizeChanged { containerHeight = it.height.toFloat() }
+                                .motionDriver(rememberMotionDriverState({ containerHeight }))
                                 .verticalScroll(rememberScrollState())
                                 .background(Color.LightGray)
                                 .padding(4.dp),
@@ -315,33 +321,31 @@ class VerticalTactileSurfaceRevealModifierTest(private val useOverlays: Boolean)
 
     @Test
     fun verticalTactileSurfaceReveal_triggered_close_noIntrinsicDirection() {
-        assertFails {
-            assertVerticalTactileSurfaceRevealMotion(
-                // We are using the same golden for scene-to-scene and scene-to-overlay transition.
-                goldenName = "verticalTactileSurfaceReveal_triggered_close",
-                TestController(
-                    startScene = if (useOverlays) CollapsedScene else ExpandedScene,
-                    startOverlays = if (useOverlays) setOf(ExpandedOverlay) else emptySet(),
-                    onRecord = {
-                        motionRule.toolkit.composeContentTestRule.runOnUiThread {
-                            if (useOverlays) {
-                                stlState.hideOverlay(
-                                    overlay = ExpandedOverlay,
-                                    animationScope = animationScope,
-                                    transitionKey = NoIntrinsicDirection,
-                                )
-                            } else {
-                                stlState.setTargetScene(
-                                    targetScene = CollapsedScene,
-                                    animationScope = animationScope,
-                                    transitionKey = NoIntrinsicDirection,
-                                )
-                            }
+        assertVerticalTactileSurfaceRevealMotion(
+            // We are using the same golden for scene-to-scene and scene-to-overlay transition.
+            goldenName = "verticalTactileSurfaceReveal_triggered_close",
+            TestController(
+                startScene = if (useOverlays) CollapsedScene else ExpandedScene,
+                startOverlays = if (useOverlays) setOf(ExpandedOverlay) else emptySet(),
+                onRecord = {
+                    motionRule.toolkit.composeContentTestRule.runOnUiThread {
+                        if (useOverlays) {
+                            stlState.hideOverlay(
+                                overlay = ExpandedOverlay,
+                                animationScope = animationScope,
+                                transitionKey = NoIntrinsicDirection,
+                            )
+                        } else {
+                            stlState.setTargetScene(
+                                targetScene = CollapsedScene,
+                                animationScope = animationScope,
+                                transitionKey = NoIntrinsicDirection,
+                            )
                         }
-                    },
-                ),
-            )
-        }
+                    }
+                },
+            ),
+        )
     }
 
     @Test

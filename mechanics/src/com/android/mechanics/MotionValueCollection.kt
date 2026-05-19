@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.util.fastIsFinite
 import com.android.mechanics.debug.DebugInspector
 import com.android.mechanics.debug.FrameData
 import com.android.mechanics.impl.Computations
@@ -67,6 +68,12 @@ class MotionValueCollection(
      * [MotionValueCollection] is kept active.
      */
     fun create(spec: () -> MotionSpec, label: String? = null): ManagedMotionValue {
+        if (currentInput.isNaN() && spec() != MotionSpec.InitiallyUndefined) {
+            currentInput = input.invoke()
+            check(currentInput.fastIsFinite()) {
+                "create started without a valid input: $currentInput"
+            }
+        }
         return ManagedMotionComputation(this, spec, label).also {
             if (isActive) {
                 it.onActivate()
@@ -89,6 +96,10 @@ class MotionValueCollection(
             isActive = true
 
             currentInput = input.invoke()
+            require(currentInput.fastIsFinite()) {
+                "keepRunning started without a valid input: $currentInput"
+            }
+            lastInput = currentInput
             currentGestureDragOffset = gestureContext.dragOffset
             currentDirection = gestureContext.direction
 
@@ -115,6 +126,10 @@ class MotionValueCollection(
 
                         currentAnimationTimeNanos = frameTimeNanos
                         currentInput = input.invoke()
+                        check(currentInput.fastIsFinite()) {
+                            "keepRunning requires always a valid input: $currentInput"
+                        }
+
                         currentDirection = gestureContext.direction
                         currentGestureDragOffset = gestureContext.dragOffset
 
@@ -171,7 +186,7 @@ class MotionValueCollection(
         private set
 
     @VisibleForTesting
-    var currentInput: Float = input.invoke()
+    var currentInput: Float = Float.NaN
         private set
 
     @VisibleForTesting
@@ -357,8 +372,9 @@ internal class ManagedMotionComputation(
     fun onFrameStart(isAnimatingUninterrupted: Boolean): Boolean {
         spec = specProvider.invoke()
         if (isSameSegmentAndAtRest) {
-            outputTarget = lastSegment.mapping.map(currentInput)
-            output = outputTarget
+            val newOutputTarget = lastSegment.mapping.map(currentInput)
+            outputTarget = newOutputTarget
+            output = newOutputTarget
             isStable = true
         } else {
             lastComputedValues = capturedComputedValues
@@ -367,8 +383,9 @@ internal class ManagedMotionComputation(
             capturedComputedValues = currentComputedValues
             capturedSpringState = currentSpringState
 
-            outputTarget = capturedComputedValues.segment.mapping.map(currentInput)
-            output = outputTarget + capturedSpringState.displacement
+            val newOutputTarget = capturedComputedValues.segment.mapping.map(currentInput)
+            outputTarget = newOutputTarget
+            output = newOutputTarget + capturedSpringState.displacement
             isStable = capturedSpringState == SpringState.AtRest
         }
 
