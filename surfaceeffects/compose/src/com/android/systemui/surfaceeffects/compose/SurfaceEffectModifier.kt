@@ -114,17 +114,23 @@ fun Modifier.fractalNoiseEffect(
  *   color of the ripple.
  * @param isEnabled When `true`, the ripple animation will start. The caller is responsible for
  *   setting this to `false` in preparation for a subsequent trigger.
+ * @property onAnimationStarted A callback executed before the start of the animation.
+ * @property onAnimationCanceled A callback executed before the cancellation of the animation.
  * @param onAnimationFinished A callback that will be invoked when the animation is finished. This
  *   can be used to reset [isEnabled] to `false`.
  */
 fun Modifier.rippleCircleEffect(
     shaderConfig: RippleAnimationConfig,
     isEnabled: Boolean = true,
+    onAnimationStarted: () -> Unit = {},
+    onAnimationCanceled: () -> Unit = {},
     onAnimationFinished: () -> Unit = {},
 ): Modifier {
     return rippleEffectImpl(
         shaderConfig = shaderConfig,
         isEnabled = isEnabled,
+        onAnimationStarted = onAnimationStarted,
+        onAnimationCanceled = onAnimationCanceled,
         onAnimationFinished = onAnimationFinished,
     )
 }
@@ -136,17 +142,23 @@ fun Modifier.rippleCircleEffect(
  *   color of the ripple.
  * @param isEnabled When `true`, the ripple animation will start. The caller is responsible for
  *   setting this to `false` in preparation for a subsequent trigger.
+ * @property onAnimationStarted A callback executed before the start of the animation.
+ * @property onAnimationCanceled A callback executed before the cancellation of the animation.
  * @param onAnimationFinished A callback that will be invoked when the animation is finished. This
  *   can be used to reset [isEnabled] to `false`.
  */
 fun Modifier.rippleRoundedBoxEffect(
     shaderConfig: RippleAnimationConfig,
     isEnabled: Boolean = true,
+    onAnimationStarted: () -> Unit = {},
+    onAnimationCanceled: () -> Unit = {},
     onAnimationFinished: () -> Unit = {},
 ): Modifier {
     return rippleEffectImpl(
         shaderConfig = shaderConfig,
         isEnabled = isEnabled,
+        onAnimationStarted = onAnimationStarted,
+        onAnimationCanceled = onAnimationCanceled,
         onAnimationFinished = onAnimationFinished,
     )
 }
@@ -158,17 +170,23 @@ fun Modifier.rippleRoundedBoxEffect(
  *   color of the ripple.
  * @param isEnabled When `true`, the ripple animation will start. The caller is responsible for
  *   setting this to `false` in preparation for a subsequent trigger.
+ * @property onAnimationStarted A callback executed before the start of the animation.
+ * @property onAnimationCanceled A callback executed before the cancellation of the animation.
  * @param onAnimationFinished A callback that will be invoked when the animation is finished. This
  *   can be used to reset [isEnabled] to `false`.
  */
 fun Modifier.rippleEllipseEffect(
     shaderConfig: RippleAnimationConfig,
     isEnabled: Boolean = true,
+    onAnimationStarted: () -> Unit = {},
+    onAnimationCanceled: () -> Unit = {},
     onAnimationFinished: () -> Unit = {},
 ): Modifier {
     return rippleEffectImpl(
         shaderConfig = shaderConfig,
         isEnabled = isEnabled,
+        onAnimationStarted = onAnimationStarted,
+        onAnimationCanceled = onAnimationCanceled,
         onAnimationFinished = onAnimationFinished,
     )
 }

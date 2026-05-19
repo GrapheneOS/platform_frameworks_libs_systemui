@@ -43,6 +43,9 @@ import kotlinx.coroutines.launch
  *   and color.
  * @param isEnabled Transitioning this from `false` to `true` starts the ripple sequence. To allow
  *   for re-triggering, the caller must reset this value to `false` after the animation concludes.
+ * @property onAnimationStarted A callback executed before the start of the ripple animation.
+ * @property onAnimationCanceled A callback executed before the cancellation of the ripple animation
+ *   if the animation was still active.
  * @param onAnimationFinished A callback executed immediately upon the completion of the ripple
  *   animation. This is the recommended hook for the caller to reset [isEnabled] to `false`,
  *   readying the node for its next invocation.
@@ -50,8 +53,18 @@ import kotlinx.coroutines.launch
 internal fun Modifier.rippleEffectImpl(
     shaderConfig: RippleAnimationConfig,
     isEnabled: Boolean,
+    onAnimationStarted: () -> Unit,
+    onAnimationCanceled: () -> Unit,
     onAnimationFinished: () -> Unit,
-) = this then RippleEffectNodeElement(shaderConfig, isEnabled, onAnimationFinished)
+) =
+    this then
+        RippleEffectNodeElement(
+            shaderConfig,
+            isEnabled,
+            onAnimationStarted,
+            onAnimationCanceled,
+            onAnimationFinished,
+        )
 
 /**
  * [DrawModifierNode] implementation for the ripple effect.
@@ -60,6 +73,9 @@ internal fun Modifier.rippleEffectImpl(
  * @property isEnabled Transitioning this from `false` to `true` starts the ripple sequence. To
  *   allow for re-triggering, the caller must reset this value to `false` after the animation
  *   concludes.
+ * @property onAnimationStarted A callback executed before the start of the ripple animation.
+ * @property onAnimationCanceled A callback executed before the cancellation of the ripple animation
+ *   if the animation was still active.
  * @property onAnimationFinished A callback executed immediately upon the completion of the ripple
  *   animation. This is the recommended hook for the caller to reset [isEnabled] to `false`,
  *   readying the node for its next invocation.
@@ -68,6 +84,8 @@ internal fun Modifier.rippleEffectImpl(
 class RippleEffectNode(
     var shaderConfig: RippleAnimationConfig,
     var isEnabled: Boolean,
+    val onAnimationStarted: () -> Unit,
+    val onAnimationCanceled: () -> Unit,
     val onAnimationFinished: () -> Unit,
 ) : DrawModifierNode, Modifier.Node() {
     val shaderType = shaderConfig.rippleShape
@@ -124,10 +142,16 @@ class RippleEffectNode(
      * duration specified in [shaderConfig].
      */
     internal fun startProgressAnimatableJob() {
+        progressAnimatableJob?.let {
+            if (it.isActive) {
+                onAnimationCanceled()
+            }
+        }
         progressAnimatableJob?.cancel()
         rawProgress = 0f
         progressAnimatableJob =
             coroutineScope.launch {
+                onAnimationStarted()
                 Animatable(0f).animateTo(
                     1f,
                     animationSpec =
@@ -144,12 +168,21 @@ class RippleEffectNode(
 data class RippleEffectNodeElement(
     val shaderConfig: RippleAnimationConfig,
     var isEnabled: Boolean,
+    val onAnimationStarted: () -> Unit,
+    val onAnimationCanceled: () -> Unit,
     val onAnimationFinished: () -> Unit,
 ) : ModifierNodeElement<RippleEffectNode>() {
     @VisibleForTesting lateinit var node: RippleEffectNode
 
     override fun create() =
-        RippleEffectNode(shaderConfig, isEnabled, onAnimationFinished).also { node = it }
+        RippleEffectNode(
+                shaderConfig,
+                isEnabled,
+                onAnimationStarted,
+                onAnimationCanceled,
+                onAnimationFinished,
+            )
+            .also { node = it }
 
     override fun update(node: RippleEffectNode) {
         val shaderTypeChanged = node.shaderType != shaderConfig.rippleShape
