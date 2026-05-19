@@ -23,6 +23,8 @@ java_library {
         "src/main/kotlin/**/*.kt",
     ],
     static_libs: [
+        "androidx.compose.animation_animation",
+        "androidx.compose.material3_material3",
         "androidx.compose.runtime_runtime",
         "androidx.compose.ui_ui",
         "com.android.tunable_types",
