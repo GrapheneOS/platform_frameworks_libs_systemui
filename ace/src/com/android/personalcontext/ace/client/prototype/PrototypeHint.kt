@@ -28,34 +28,34 @@ import androidx.annotation.IntRange
  */
 abstract class PrototypeHint(val id: PrototypeHintId, val creator: Creator) {
 
-    /** Exports the primitive data for this hint into the given [Bundle]. */
-    abstract fun exportDataToBundle(bundle: Bundle)
+  /** Exports the primitive data for this hint into the given [Bundle]. */
+  abstract fun exportDataToBundle(bundle: Bundle)
 
-    /** Final toString implementation to prevent subclass implementations that might leak PII. */
-    final override fun toString(): String {
-        return "${this.javaClass.simpleName}(id=$id, redacted...)"
-    }
+  /** Final toString implementation to prevent subclass implementations that might leak PII. */
+  final override fun toString(): String {
+    return "${this.javaClass.simpleName}(id=$id, redacted...)"
+  }
+
+  /**
+   * Interface for creating instances of [PrototypeHint] from their serialized state.
+   *
+   * Implementations of this interface act as factories that reconstruct concrete [PrototypeHint]
+   * subclasses using data previously exported via [exportDataToBundle].
+   *
+   * This mechanism allows the framework to instantiate specific prototype hints without having
+   * compile-time knowledge of their concrete classes.
+   */
+  interface Creator {
 
     /**
-     * Interface for creating instances of [PrototypeHint] from their serialized state.
+     * Creates a new instance of a concrete [PrototypeHint] subclass.
      *
-     * Implementations of this interface act as factories that reconstruct concrete [PrototypeHint]
-     * subclasses using data previously exported via [exportDataToBundle].
-     *
-     * This mechanism allows the framework to instantiate specific prototype hints without having
-     * compile-time knowledge of their concrete classes.
+     * @param bundle The [Bundle] containing the data for this hint, as populated by
+     *   [PrototypeHint.exportDataToBundle].
+     * @return A fully initialized instance of the specific [PrototypeHint] subclass.
      */
-    interface Creator {
-
-        /**
-         * Creates a new instance of a concrete [PrototypeHint] subclass.
-         *
-         * @param bundle The [Bundle] containing the data for this hint, as populated by
-         *   [PrototypeHint.exportDataToBundle].
-         * @return A fully initialized instance of the specific [PrototypeHint] subclass.
-         */
-        fun create(bundle: Bundle): PrototypeHint
-    }
+    fun create(bundle: Bundle): PrototypeHint
+  }
 }
 
 /**
@@ -66,24 +66,24 @@ abstract class PrototypeHint(val id: PrototypeHintId, val creator: Creator) {
  */
 // Next ID: 20
 enum class PrototypeHintId(@field:IntRange(from = 1) val uid: Int, val typeName: String) {
-    ExampleEmbeddedHintId(1, "ExampleEmbeddedHint"),
-    WeatherHintId(2, "WeatherHint"),
-    AaCardMetadataHintId(3, "AaCardMetadataHint"),
-    @Deprecated(level = DeprecationLevel.ERROR, message = "Use ClientActionInsight instead.")
-    DialerClickEventHintId(4, "DialerClickEventHint"),
-    CrossDeviceIntentHintId(5, "CrossDeviceIntentHint"),
-    RichCardHintId(6, "RichCardHint"),
-    RichCardLiveDataHintId(7, "RichCardLiveDataHint"),
-    ContactHintId(8, "ContactHint"),
-    EntityTypeHintId(9, "EntityTypeHint"),
-    ClientSignalHintId(10, "ClientSignalHint"),
-    VisualMetadataHintId(11, "VisualMetadataHint"),
-    RenderTokenHintId(12, "RenderTokenHint"),
-    DoNotRepublishHintId(13, "DoNotRepublishHint"),
-    LookupHintId(14, "LookupHint"),
-    ThemeHintId(15, "ThemeHint"),
-    DialerMetadataHintId(16, "DialerMetadataHint"),
-    MessageMetadataHintId(17, "MessageMetadataHint"),
-    GboardHintId(18, "GboardHint"),
-    RichCardErrorHintId(19, "RichCardErrorHint"),
+  ExampleEmbeddedHintId(1, "ExampleEmbeddedHint"),
+  WeatherHintId(2, "WeatherHint"),
+  AaCardMetadataHintId(3, "AaCardMetadataHint"),
+  @Deprecated(level = DeprecationLevel.ERROR, message = "Use ClientActionInsight instead.")
+  DialerClickEventHintId(4, "DialerClickEventHint"),
+  CrossDeviceIntentHintId(5, "CrossDeviceIntentHint"),
+  RichCardHintId(6, "RichCardHint"),
+  RichCardLiveDataHintId(7, "RichCardLiveDataHint"),
+  ContactHintId(8, "ContactHint"),
+  EntityTypeHintId(9, "EntityTypeHint"),
+  ClientSignalHintId(10, "ClientSignalHint"),
+  VisualMetadataHintId(11, "VisualMetadataHint"),
+  RenderTokenHintId(12, "RenderTokenHint"),
+  DoNotRepublishHintId(13, "DoNotRepublishHint"),
+  LookupHintId(14, "LookupHint"),
+  ThemeHintId(15, "ThemeHint"),
+  DialerMetadataHintId(16, "DialerMetadataHint"),
+  MessageMetadataHintId(17, "MessageMetadataHint"),
+  GboardHintId(18, "GboardHint"),
+  RichCardErrorHintId(19, "RichCardErrorHint"),
 }

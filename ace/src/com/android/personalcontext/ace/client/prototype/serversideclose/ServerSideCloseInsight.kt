@@ -24,25 +24,22 @@ import com.android.personalcontext.ace.client.prototype.PrototypeInsightId
 /** An insight indicating a server-side close signal of the ACE embedded session. */
 @SuppressWarnings("FlaggedApi", "NewApi")
 class ServerSideCloseInsight(
-    val insightDisplayDetails: InsightDisplayDetails? = null,
-    override val originHints: Collection<PublishedContextHint> = emptySet(),
+  val insightDisplayDetails: InsightDisplayDetails? = null,
+  override val originHints: Collection<PublishedContextHint> = emptySet(),
 ) : PrototypeContextInsight(PrototypeInsightId.ServerSideCloseInsightId, this) {
 
-    override fun exportDataToBundle(bundle: Bundle) {
-        insightDisplayDetails?.let { bundle.putParcelable(INSIGHT_DISPLAY_DETAILS_KEY, it) }
-    }
+  override fun exportDataToBundle(bundle: Bundle) {
+    insightDisplayDetails?.let { bundle.putParcelable(INSIGHT_DISPLAY_DETAILS_KEY, it) }
+  }
 
-    companion object : PrototypeContextInsightCreator() {
-        private const val INSIGHT_DISPLAY_DETAILS_KEY = "INSIGHT_DISPLAY_DETAILS_KEY"
+  companion object : PrototypeContextInsightCreator() {
+    private const val INSIGHT_DISPLAY_DETAILS_KEY = "INSIGHT_DISPLAY_DETAILS_KEY"
 
-        override fun create(bundle: Bundle, originHints: Set<PublishedContextHint>) =
-            ServerSideCloseInsight(
-                insightDisplayDetails =
-                    bundle.getParcelable(
-                        INSIGHT_DISPLAY_DETAILS_KEY,
-                        InsightDisplayDetails::class.java,
-                    ),
-                originHints = originHints,
-            )
-    }
+    override fun create(bundle: Bundle, originHints: Set<PublishedContextHint>) =
+      ServerSideCloseInsight(
+        insightDisplayDetails =
+          bundle.getParcelable(INSIGHT_DISPLAY_DETAILS_KEY, InsightDisplayDetails::class.java),
+        originHints = originHints,
+      )
+  }
 }

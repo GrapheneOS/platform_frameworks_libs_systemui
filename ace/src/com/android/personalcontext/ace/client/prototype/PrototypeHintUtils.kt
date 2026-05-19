@@ -30,6 +30,7 @@ import com.android.personalcontext.ace.client.prototype.PrototypeHintId.GboardHi
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.LookupHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.MessageMetadataHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.RenderTokenHintId
+import com.android.personalcontext.ace.client.prototype.PrototypeHintId.RichCardErrorHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.ThemeHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.VisualMetadataHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.WeatherHintId
@@ -44,6 +45,7 @@ import com.android.personalcontext.ace.client.prototype.message.MessageMetadataH
 import com.android.personalcontext.ace.client.prototype.metadata.VisualMetadataHint
 import com.android.personalcontext.ace.client.prototype.rendertoken.RenderTokenHint
 import com.android.personalcontext.ace.client.prototype.republish.DoNotRepublishHint
+import com.android.personalcontext.ace.client.prototype.richcard.RichCardErrorHint
 import com.android.personalcontext.ace.client.prototype.theme.ThemeHint
 import com.android.personalcontext.ace.client.prototype.weather.WeatherHint
 import com.android.personalcontext.ace.common.builders.HintFilterKt

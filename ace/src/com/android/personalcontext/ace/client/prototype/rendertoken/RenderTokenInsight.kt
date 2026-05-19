@@ -30,22 +30,22 @@ import com.android.personalcontext.ace.client.prototype.PrototypeInsightId.Rende
  * @param renderToken the render token to wrap.
  */
 data class RenderTokenInsight(
-    val renderToken: RenderToken,
-    override val originHints: Collection<PublishedContextHint> = emptySet(),
+  val renderToken: RenderToken,
+  override val originHints: Collection<PublishedContextHint> = emptySet(),
 ) : PrototypeContextInsight(RenderTokenInsightId, this) {
 
-    override fun exportDataToBundle(bundle: Bundle) {
-        bundle.putParcelable(KEY_RENDER_TOKEN, renderToken)
-    }
+  override fun exportDataToBundle(bundle: Bundle) {
+    bundle.putParcelable(KEY_RENDER_TOKEN, renderToken)
+  }
 
-    companion object : PrototypeContextInsightCreator() {
-        private const val KEY_RENDER_TOKEN = "render_token"
+  companion object : PrototypeContextInsightCreator() {
+    private const val KEY_RENDER_TOKEN = "render_token"
 
-        override fun create(bundle: Bundle, originHints: Set<PublishedContextHint>) =
-            RenderTokenInsight(
-                BundleCompat.getParcelable(bundle, KEY_RENDER_TOKEN, RenderToken::class.java)
-                    ?: error("RenderToken is null"),
-                originHints = originHints,
-            )
-    }
+    override fun create(bundle: Bundle, originHints: Set<PublishedContextHint>) =
+      RenderTokenInsight(
+        BundleCompat.getParcelable(bundle, KEY_RENDER_TOKEN, RenderToken::class.java)
+          ?: error("RenderToken is null"),
+        originHints = originHints,
+      )
+  }
 }

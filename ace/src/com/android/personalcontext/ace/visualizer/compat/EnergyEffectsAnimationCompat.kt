@@ -23,43 +23,43 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 
 interface EnergyEffectsAnimationCompat {
-    /** The style of the brand animation. */
-    enum class AnimationStyle {
-        /** An animation style for chips. */
-        CHIP,
-        /** An animation style for cards. */
-        CARD,
-    }
+  /** The style of the energy effects animation. */
+  enum class AnimationStyle {
+    /** An animation style for chips. */
+    CHIP,
+    /** An animation style for cards. */
+    CARD,
+  }
 
-    /**
-     * Modifier that applies the energy effects animation to the composable if enabled, otherwise
-     * applies the [fallback] modifier.
-     *
-     * @param cornerRadius The corner radius of the composable.
-     * @param strokeColor The stroke color of the composable.
-     * @param style The style of the animation.
-     * @param fallback A modifier to apply if the energy effects animation is not enabled.
-     */
-    @Composable
-    fun applyEnergyEffectsAnimation(
-        cornerRadius: CornerRadius,
-        strokeColor: Color,
-        style: AnimationStyle,
-        fallback: @Composable Modifier.() -> Modifier,
-    ): Modifier = Modifier
+  /**
+   * Modifier that applies the energy effects animation to the composable if enabled, otherwise
+   * applies the [fallback] modifier.
+   *
+   * @param cornerRadius The corner radius of the composable.
+   * @param strokeColor The stroke color of the composable.
+   * @param style The style of the animation.
+   * @param fallback A modifier to apply if the energy effects animation is not enabled.
+   */
+  @Composable
+  fun applyEnergyEffectsAnimation(
+    cornerRadius: CornerRadius,
+    strokeColor: Color,
+    style: AnimationStyle,
+    fallback: @Composable Modifier.() -> Modifier,
+  ): Modifier = Modifier
 
-    /**
-     * Modifier that applies the energy effects animation to the composable if enabled, otherwise
-     * returns the original modifier.
-     *
-     * @param cornerRadius The corner radius of the composable.
-     * @param strokeColor The stroke color of the composable.
-     * @param style The style of the animation.
-     */
-    @Composable
-    fun applyEnergyEffectsAnimation(
-        cornerRadius: CornerRadius,
-        strokeColor: Color,
-        style: AnimationStyle = AnimationStyle.CHIP,
-    ): Modifier = applyEnergyEffectsAnimation(cornerRadius, strokeColor, style, fallback = { this })
+  /**
+   * Modifier that applies the energy effects animation to the composable if enabled, otherwise
+   * returns the original modifier.
+   *
+   * @param cornerRadius The corner radius of the composable.
+   * @param strokeColor The stroke color of the composable.
+   * @param style The style of the animation.
+   */
+  @Composable
+  fun applyEnergyEffectsAnimation(
+    cornerRadius: CornerRadius,
+    strokeColor: Color,
+    style: AnimationStyle = AnimationStyle.CHIP,
+  ): Modifier = applyEnergyEffectsAnimation(cornerRadius, strokeColor, style, fallback = { this })
 }

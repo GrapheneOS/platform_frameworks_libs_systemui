@@ -67,155 +67,150 @@ private const val TAG = "CallDetailedCardContainer"
 /** The container for a single detailed card in the Magic Cue Call widget. */
 @Composable
 fun CallDetailedCardContainer(card: CallVisualizerDetailedCard, useCardContainer: Boolean = false) {
-    val cardBackground = LocalCallWidgetBackgrounds.current.cardBackground
-    val containerColor =
-        if (cardBackground != Color.Unspecified) cardBackground else Color.Transparent
+  val cardBackground = LocalCallWidgetBackgrounds.current.cardBackground
+  val containerColor =
+    if (cardBackground != Color.Unspecified) cardBackground else Color.Transparent
 
-    if (useCardContainer) {
-        Card(
-            modifier = Modifier.testTag("detailed_card_container"),
-            colors = CardDefaults.cardColors(containerColor = containerColor),
-            shape = RoundedCornerShape(24.dp),
-        ) {
-            CallDetailedCardContent(
-                card = card,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
-            )
-        }
-    } else {
-        CallDetailedCardContent(card = card)
+  if (useCardContainer) {
+    Card(
+      modifier = Modifier.testTag("detailed_card_container"),
+      colors = CardDefaults.cardColors(containerColor = containerColor),
+      shape = RoundedCornerShape(24.dp),
+    ) {
+      CallDetailedCardContent(
+        card = card,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
+      )
     }
+  } else {
+    CallDetailedCardContent(card = card)
+  }
 }
 
 @Composable
 private fun CallDetailedCardContent(
-    card: CallVisualizerDetailedCard,
-    modifier: Modifier = Modifier,
+  card: CallVisualizerDetailedCard,
+  modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier) {
-        CardHeader(cardTitle = card.title)
-        Spacer(modifier = Modifier.height(16.dp))
+  Column(modifier = modifier) {
+    CardHeader(cardTitle = card.title)
+    Spacer(modifier = Modifier.height(16.dp))
 
-        val totalSpanCapacity = LocalInsightGridCompat.current.totalSpanCapacityPhone
-        JustifiedWrapLayout(
-            items = card.items,
-            totalSpanCapacity = totalSpanCapacity,
-            spanSelector = { insightGridItem -> insightGridItem.span.value },
-        ) { item ->
-            if (item.insight is DisplayInsight) {
-                CardItem((item.insight as DisplayInsight).details)
-            }
-        }
-        CardFooter(card)
+    val totalSpanCapacity = LocalInsightGridCompat.current.totalSpanCapacityPhone
+    JustifiedWrapLayout(
+      items = card.items,
+      totalSpanCapacity = totalSpanCapacity,
+      spanSelector = { insightGridItem -> insightGridItem.span.value },
+    ) { item ->
+      if (item.insight is DisplayInsight) {
+        CardItem((item.insight as DisplayInsight).details)
+      }
     }
+    CardFooter(card)
+  }
 }
 
 /** Represents a single item in a row. This is the smallest unit of data in a row. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun CardItem(details: InsightDisplayDetails) {
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+  Surface(
+    modifier = Modifier.fillMaxSize(),
+    shape = RoundedCornerShape(16.dp),
+    color = MaterialTheme.colorScheme.surfaceContainer,
+  ) {
+    Column(
+      modifier =
+        Modifier.fillMaxSize()
+          .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
+          .thenIfNotNull(details.contentDescription?.toString()) {
+            Modifier.clearAndSetSemantics { contentDescription = it }
+          }
     ) {
-        Column(
-            modifier =
-                Modifier.fillMaxSize()
-                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
-                    .thenIfNotNull(details.contentDescription?.toString()) {
-                        Modifier.clearAndSetSemantics { contentDescription = it }
-                    }
-        ) {
-            Text(
-                text = details.title?.toString() ?: "",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = details.subtitle?.toString() ?: "",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+      Text(
+        text = details.title?.toString() ?: "",
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+      Text(
+        text = details.subtitle?.toString() ?: "",
+        style = MaterialTheme.typography.titleLarge,
+        color = MaterialTheme.colorScheme.onSurface,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+      )
     }
+  }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun CardHeader(cardTitle: DisplayInsight) {
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        CardTitle(title = cardTitle.details.title?.toString() ?: "", titleInsight = cardTitle)
-    }
+  Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    CardTitle(title = cardTitle.details.title?.toString() ?: "", titleInsight = cardTitle)
+  }
 }
 
 @Composable
 private fun CardFooter(card: CallVisualizerDetailedCard) {
-    if (card.feedback == null && card.originalDataSource == null) {
-        Log.v(TAG, "[CallEmbedded] No elements to display in CardFooter")
-        return
+  if (card.feedback == null && card.originalDataSource == null) {
+    Log.v(TAG, "[CallEmbedded] No elements to display in CardFooter")
+    return
+  }
+
+  Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    val dataSource = card.originalDataSource
+    card.originalDataSource?.let { dataSource ->
+      DeeplinkText(
+        text = dataSource.title,
+        sourceName = dataSource.appName,
+        remoteAction = dataSource.remoteAction,
+        deeplinkInsight = dataSource.originalInsight,
+      )
     }
 
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        val dataSource = card.originalDataSource
-        card.originalDataSource?.let { dataSource ->
-            DeeplinkText(
-                text = dataSource.title,
-                sourceName = dataSource.appName,
-                remoteAction = dataSource.remoteAction,
-                deeplinkInsight = dataSource.originalInsight,
-            )
-        }
+    // Ensure deeplink and feedback are pushed to either side
+    Spacer(modifier = Modifier.weight(1f))
 
-        // Ensure deeplink and feedback are pushed to either side
-        Spacer(modifier = Modifier.weight(1f))
-
-        card.feedback?.let { FeedbackButtons(feedbackInsight = it, shouldReportEvent = true) }
-    }
+    card.feedback?.let { FeedbackButtons(feedbackInsight = it, shouldReportEvent = true) }
+  }
 }
 
 @Composable
 private fun RowScope.CardTitle(title: String, titleInsight: DisplayInsight) {
-    // Metrics logging START
-    val context = LocalContext.current
-    val insightEventReporter = LocalInsightEventReporter.current
-    val publishedInsight = LocalPublishedContextInsight.current
-    val renderToken = LocalRenderToken.current
+  // Metrics logging START
+  val context = LocalContext.current
+  val insightEventReporter = LocalInsightEventReporter.current
+  val publishedInsight = LocalPublishedContextInsight.current
+  val renderToken = LocalRenderToken.current
 
-    val personalContextManager = remember {
-        context.getSystemService(PersonalContextManager::class.java)
+  val personalContextManager = remember {
+    context.getSystemService(PersonalContextManager::class.java)
+  }
+
+  fun reportEvent(insight: ContextInsight, event: Int) {
+    with(insightEventReporter) {
+      personalContextManager?.reportChildInsightEvent(publishedInsight, insight, event, renderToken)
     }
+  }
 
-    fun reportEvent(insight: ContextInsight, event: Int) {
-        with(insightEventReporter) {
-            personalContextManager?.reportChildInsightEvent(
-                publishedInsight,
-                insight,
-                event,
-                renderToken,
-            )
-        }
+  var hasReportedImpression by rememberSaveable { mutableStateOf(false) }
+  LaunchedEffect(Unit) {
+    if (!hasReportedImpression) {
+      reportEvent(titleInsight, InsightEvent.EVENT_SHOW)
+      hasReportedImpression = true
     }
+  }
+  // Metrics logging END
 
-    var hasReportedImpression by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        if (!hasReportedImpression) {
-            reportEvent(titleInsight, InsightEvent.EVENT_SHOW)
-            hasReportedImpression = true
-        }
-    }
-    // Metrics logging END
-
-    Text(
-        modifier = Modifier.weight(1f),
-        text = title,
-        style = MaterialTheme.typography.titleMediumEmphasized,
-        color = MaterialTheme.colorScheme.onSurface,
-    )
+  Text(
+    modifier = Modifier.weight(1f),
+    text = title,
+    style = MaterialTheme.typography.titleMediumEmphasized,
+    color = MaterialTheme.colorScheme.onSurface,
+  )
 }
 
 /**
@@ -223,8 +218,8 @@ private fun RowScope.CardTitle(title: String, titleInsight: DisplayInsight) {
  * argument to the [modify] lambda.
  */
 private fun <T> Modifier.thenIfNotNull(value: T?, modify: (T) -> Modifier): Modifier =
-    if (value != null) {
-        this.then(modify(value))
-    } else {
-        this
-    }
+  if (value != null) {
+    this.then(modify(value))
+  } else {
+    this
+  }
