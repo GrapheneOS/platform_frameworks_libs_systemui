@@ -21,7 +21,8 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ambientcue_first_time_edu_icon_description" msgid="8682130412386617196">"Pictogramă"</string>
     <string name="ambientcue_first_time_edu_title" msgid="1256537396470965403">"Primește sugestii utile"</string>
-    <string name="ambientcue_first_time_edu_text" msgid="177878590058989805">"Folosim AI pentru a-ți sugera proactiv informații și acțiuni relevante pentru ceea ce faci pe ecran"</string>
+    <!-- no translation found for ambientcue_first_time_edu_text (931703965689311118) -->
+    <skip />
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"Închide"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"extinde"</string>
     <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"Pictograma pentru sugestii privind modul ambiental"</string>

@@ -21,7 +21,8 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ambientcue_first_time_edu_icon_description" msgid="8682130412386617196">"ഐക്കൺ"</string>
     <string name="ambientcue_first_time_edu_title" msgid="1256537396470965403">"സഹായകരമായ നിർദ്ദേശങ്ങൾ നേടൂ"</string>
-    <string name="ambientcue_first_time_edu_text" msgid="177878590058989805">"നിങ്ങൾ സ്‌ക്രീനിൽ ചെയ്യുന്ന കാര്യങ്ങൾക്ക് പ്രസക്തമായ വിവരങ്ങളും പ്രവർത്തനങ്ങളും സമയോചിതമായി നിർദ്ദേശിക്കാൻ ഞങ്ങൾ AI ഉപയോഗിക്കുന്നു"</string>
+    <!-- no translation found for ambientcue_first_time_edu_text (931703965689311118) -->
+    <skip />
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"അടയ്‌ക്കുക"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"വികസിപ്പിക്കുക"</string>
     <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"ആംബിയന്റ് നിർദ്ദേശ ഐക്കൺ"</string>
