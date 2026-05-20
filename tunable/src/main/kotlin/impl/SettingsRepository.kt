@@ -19,11 +19,11 @@
 package com.android.tunable.impl
 
 import android.content.ContentResolver
+import android.content.Context
 import android.database.ContentObserver
 import android.net.Uri
 import android.os.Handler
 import android.provider.Settings
-import android.util.Base64
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,8 +32,10 @@ import com.android.tunable.TunableDefinition
 import com.android.tunable.TunableRegistry
 import com.android.tunable.TunableValue
 import com.android.tunable.impl.SettingsRepository.Companion.TAG
-import com.android.tunable.impl.SettingsRepository.Companion.TUNABLE_PROPERTY_PREFIX
 import com.google.protobuf.MessageLite
+import java.io.File
+import java.util.Base64.getUrlDecoder
+import java.util.Base64.getUrlEncoder
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
@@ -43,11 +45,14 @@ import kotlinx.coroutines.launch
 
 /** Implementation of [TunableRegistry] that uses [Settings.Global] for persistence. */
 internal class SettingsRepository(
-    private val resolver: ContentResolver,
+    context: Context,
     private val backgroundScope: CoroutineScope,
     handler: Handler,
 ) : ContentObserver(handler), TunableRegistry, DisposableHandle {
 
+    private val resolver: ContentResolver = context.contentResolver
+    private val schemaDirectory =
+        File(context.createDeviceProtectedStorageContext().filesDir, "tunables")
     private val tunablesById = ConcurrentHashMap<String, TunableImpl<*>>()
 
     init {
@@ -63,7 +68,7 @@ internal class SettingsRepository(
                 as TunableImpl<T>
 
         if (tunable.referenceCount.fetchAndAdd(1) == 0) {
-            tunable.ensureInitialized(resolver, backgroundScope)
+            tunable.ensureInitialized(resolver, schemaDirectory, backgroundScope)
         }
 
         return tunable
@@ -81,14 +86,13 @@ internal class SettingsRepository(
         // The last path segment of the settings URI is the actual setting key
         val changedKey = uri.lastPathSegment ?: return
 
-        if (!changedKey.startsWith(TUNABLE_PROPERTY_PREFIX)) return
+        if (!changedKey.startsWith("tunable_")) return
 
-        tunablesById[changedKey.removePrefix(TUNABLE_PROPERTY_PREFIX)]?.updateFromSettings(resolver)
+        tunablesById[changedKey.removePrefix("tunable_")]?.updateFromSettings(resolver)
     }
 
     companion object {
         const val TAG = "Tunable"
-        const val TUNABLE_PROPERTY_PREFIX = "tunable_"
     }
 }
 
@@ -104,8 +108,7 @@ private class TunableImpl<T : MessageLite>(val definition: TunableDefinitionImpl
     override var value: T by state
         private set
 
-    val valueKey = "$TUNABLE_PROPERTY_PREFIX${definition.id}"
-    val schemaKey = "$TUNABLE_PROPERTY_PREFIX${definition.id}_schema"
+    val valueKey = "tunable_${definition.id}"
 
     fun updateFromSettings(resolver: ContentResolver) {
         if (referenceCount.load() == 0) return
@@ -114,32 +117,54 @@ private class TunableImpl<T : MessageLite>(val definition: TunableDefinitionImpl
         parseValueOrNull(existingValue)?.also { value = it }
     }
 
-    fun ensureInitialized(resolver: ContentResolver, backgroundScope: CoroutineScope) {
-        val existingSchema = Settings.Global.getString(resolver, schemaKey)
-        val schemaChanged = existingSchema != definition.schema
-
+    fun ensureInitialized(
+        resolver: ContentResolver,
+        schemaDirectory: File,
+        backgroundScope: CoroutineScope,
+    ) {
         val existingValue =
             Settings.Global.getString(resolver, valueKey)
                 ?.let { parseValueOrNull(it) }
                 ?.also { value = it }
 
-        if (schemaChanged) {
-            backgroundScope.launch {
-                Settings.Global.putString(resolver, schemaKey, definition.schema)
-            }
-        }
-
-        if (existingValue == null || schemaChanged) {
-            backgroundScope.launch {
+        backgroundScope.launch {
+            val schemaChanged = ensureSchemaPublished(schemaDirectory)
+            if (existingValue == null || schemaChanged) {
                 val encodedDefault =
-                    Base64.encodeToString(
-                        definition.default.toByteArray(),
-                        Base64.URL_SAFE or Base64.NO_WRAP,
-                    )
-
+                    getUrlEncoder().encodeToString(definition.default.toByteArray())
                 Settings.Global.putString(resolver, valueKey, encodedDefault)
             }
         }
+    }
+
+    /** whether the schema was updated already. Only do this once per Tunable (schema is static) */
+    private var isSchemaUpdated = false
+
+    /** Ensures the schema on disk is updated, returns whether the schema was updated. */
+    private fun ensureSchemaPublished(schemaDirectory: File): Boolean {
+        if (isSchemaUpdated) return false
+
+        isSchemaUpdated = true
+
+        val schemaFile = File(schemaDirectory, "$id.schema.binarypb")
+        val schemaChanged =
+            try {
+                !(schemaFile.exists() &&
+                    schemaFile.readBytes().contentEquals(definition.schemaBytes))
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to read schema file for $id", e)
+                true
+            }
+
+        // Always write the schema, that allows clients to see from the file timestamp what active
+        // schemas are.
+        try {
+            schemaDirectory.mkdirs()
+            schemaFile.writeBytes(definition.schemaBytes)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to write schema file for $id", e)
+        }
+        return schemaChanged
     }
 
     override fun dispose() {
@@ -149,7 +174,7 @@ private class TunableImpl<T : MessageLite>(val definition: TunableDefinitionImpl
 
     private fun parseValueOrNull(serializedValue: String?): T? {
         return try {
-            val bytes = Base64.decode(serializedValue, Base64.URL_SAFE or Base64.NO_WRAP)
+            val bytes = getUrlDecoder().decode(serializedValue)
             val parser = definition.default.parserForType
             @Suppress("UNCHECKED_CAST")
             parser.parseFrom(bytes) as T

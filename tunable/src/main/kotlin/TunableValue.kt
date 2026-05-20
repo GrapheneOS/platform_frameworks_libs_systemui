@@ -89,7 +89,7 @@ fun createTunableRegistry(
     val isEnabled = Flags.tunable() && (Build.IS_ENG || Build.IS_USERDEBUG)
 
     return if (isEnabled) {
-        SettingsRepository(context.contentResolver, backgroundScope, handler)
+        SettingsRepository(context, backgroundScope, handler)
     } else {
         StaticRepository
     }

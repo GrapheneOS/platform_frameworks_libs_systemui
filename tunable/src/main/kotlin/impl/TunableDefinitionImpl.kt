@@ -28,14 +28,14 @@ import com.google.protobuf.MessageLite
  *
  * @property id The unique global settings key
  * @property default The fallback default protobuf message instance.
- * @property schema The Base64-encoded reflection schema (DescriptorProto) used by remote clients.
+ * @property schemaBytes The binary reflection schema (DescriptorProto) used by remote clients.
  */
 class TunableDefinitionImpl<T : MessageLite>
 @VisibleForTesting
 internal constructor(
     override val id: String,
     internal val default: T,
-    internal val schema: String,
+    internal val schemaBytes: ByteArray,
 ) : TunableDefinition<T>, TunableValue<T> {
 
     override val value: T
@@ -47,9 +47,9 @@ internal constructor(
         fun <T : MessageLite> createDefinitionInternalDoNotCallManuallyOrElse(
             id: String,
             default: T,
-            schema: String,
+            schemaBytes: ByteArray,
         ): TunableDefinition<T> {
-            return TunableDefinitionImpl(id, default, schema)
+            return TunableDefinitionImpl(id, default, schemaBytes)
         }
     }
 }

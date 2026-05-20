@@ -33,6 +33,7 @@ import com.android.tunable.TunableRegistry
 import com.android.tunable.createTunableRegistry
 import com.android.tunable.impl.TunableDefinitionImpl
 import com.google.common.truth.Truth.assertThat
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -48,8 +49,8 @@ class TunableVerificationTest {
     @get:Rule val setFlagsRule = SetFlagsRule()
 
     interface TunableTestScope : CoroutineScope {
+        val context: Context
         val valueSettingName: String
-        val schemaSettingName: String
 
         fun putSettingsString(key: String, value: String)
 
@@ -90,14 +91,22 @@ class TunableVerificationTest {
     @EnableFlags(FLAG_TUNABLE)
     fun getTunable_writesSchemaAndValueToSettings() = runTunableTest {
         val repository = createRepository()
-        repository.getTunable(VerificationConfigTunable.definition)
+        val definition = VerificationConfigTunable.definition
+        repository.getTunable(definition)
         runCurrent()
 
         val storedValue = getSettingsString(valueSettingName)
-        val storedSchema = getSettingsString(schemaSettingName)
 
         assertThat(storedValue).isNotNull()
-        assertThat(storedSchema).isNotNull()
+
+        // Verify schema file was written
+        val directBootContext = context.createDeviceProtectedStorageContext()
+        val schemaFile =
+            File(File(directBootContext.filesDir, "tunables"), "${definition.id}.schema.binarypb")
+        assertThat(schemaFile.exists()).isTrue()
+
+        val expectedSchemaBytes = (definition as TunableDefinitionImpl<*>).schemaBytes
+        assertThat(schemaFile.readBytes()).isEqualTo(expectedSchemaBytes)
 
         val decodedValue =
             VerificationConfig.parseFrom(
@@ -193,13 +202,21 @@ class TunableVerificationTest {
             TunableDefinitionImpl<VerificationConfig>(
                 id = VerificationConfigTunable.definition.id,
                 default = VerificationConfig.newBuilder().setTestValue(123f).build(),
-                schema = "upgraded_schema_v2",
+                schemaBytes = "upgraded_schema_v2".toByteArray(),
             )
-        val schemaSettingName = "tunable_${upgradedDefinition.id}_schema"
 
-        // Pre-populate settings with invalid proto data AND an old schema string
+        // Pre-populate settings with invalid proto data
         putSettingsString(valueSettingName, "invalid_base64_corrupted_proto")
-        putSettingsString(schemaSettingName, "old_schema_v1")
+
+        // Pre-populate schema file with an old schema string
+        val directBootContext = context.createDeviceProtectedStorageContext()
+        val schemaFile =
+            File(
+                File(directBootContext.filesDir, "tunables"),
+                "${upgradedDefinition.id}.schema.binarypb",
+            )
+        schemaFile.parentFile?.mkdirs()
+        schemaFile.writeBytes("old_schema_v1".toByteArray())
 
         // Instantiate a new repository to simulate application startup with the upgraded definition
         val newRepo = createRepository()
@@ -221,6 +238,10 @@ class TunableVerificationTest {
                 Base64.decode(storedValue, Base64.URL_SAFE or Base64.NO_WRAP)
             )
         assertThat(decodedStored.testValue).isEqualTo(123f)
+
+        // Verify schema file was upgraded
+        val expectedSchemaBytes = upgradedDefinition.schemaBytes
+        assertThat(schemaFile.readBytes()).isEqualTo(expectedSchemaBytes)
 
         // Clean up registered observer
         newRepo.dispose()
@@ -271,7 +292,6 @@ class TunableVerificationTest {
     private class TunableTestScopeImpl(val testScope: TestScope) :
         TunableTestScope, CoroutineScope by testScope {
         override val valueSettingName = "tunable_${VerificationConfigTunable.definition.id}"
-        override val schemaSettingName = "tunable_${VerificationConfigTunable.definition.id}_schema"
 
         override fun putSettingsString(key: String, value: String) {
             Settings.Global.putString(contentResolver, key, value)
@@ -281,7 +301,7 @@ class TunableVerificationTest {
             return Settings.Global.getString(contentResolver, key)
         }
 
-        val context: Context
+        override val context: Context
             get() = InstrumentationRegistry.getInstrumentation().targetContext
 
         val contentResolver: ContentResolver
@@ -293,7 +313,9 @@ class TunableVerificationTest {
 
         override fun clearSettings() {
             executeShellCommandSync("settings delete global $valueSettingName")
-            executeShellCommandSync("settings delete global $schemaSettingName")
+            val directBootContext = context.createDeviceProtectedStorageContext()
+            val tunablesDir = File(directBootContext.filesDir, "tunables")
+            tunablesDir.deleteRecursively()
         }
 
         private fun executeShellCommandSync(command: String) {
