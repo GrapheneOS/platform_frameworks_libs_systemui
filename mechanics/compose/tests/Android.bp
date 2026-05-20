@@ -40,6 +40,8 @@ android_test {
         "androidx.compose.ui_ui-test-manifest",
         "androidx.test.runner",
         "androidx.test.ext.junit",
+        "com_android_systemui_flags_lib",
+        "flag-junit",
         "kotlin-test",
         "testables",
         "truth",

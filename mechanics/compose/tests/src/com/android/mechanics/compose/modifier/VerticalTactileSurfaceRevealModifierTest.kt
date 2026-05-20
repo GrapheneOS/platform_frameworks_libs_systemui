@@ -16,6 +16,8 @@
 
 package com.android.mechanics.compose.modifier
 
+import android.platform.test.annotations.EnableFlags
+import android.platform.test.flag.junit.SetFlagsRule
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -60,6 +62,7 @@ import com.android.mechanics.debug.LocalMotionValueDebugController
 import com.android.mechanics.debug.MotionValueDebugController
 import com.android.mechanics.spec.builder.MotionBuilderContext
 import com.android.mechanics.testing.FakeMotionSpecBuilderContext
+import com.android.systemui.Flags.FLAG_STL_FLING_DYNAMIC_SPRING
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import org.junit.Rule
@@ -78,6 +81,7 @@ import platform.test.motion.golden.asDataPoint
 import platform.test.motion.testing.createGoldenPathManager
 
 @RunWith(Parameterized::class)
+@EnableFlags(FLAG_STL_FLING_DYNAMIC_SPRING)
 class VerticalTactileSurfaceRevealModifierTest(private val useOverlays: Boolean) :
     MotionBuilderContext by FakeMotionSpecBuilderContext.Default {
 
@@ -86,6 +90,8 @@ class VerticalTactileSurfaceRevealModifierTest(private val useOverlays: Boolean)
         createFixedConfigurationComposeMotionTestRule(
             createGoldenPathManager("frameworks/libs/systemui/mechanics/compose/tests/goldens")
         )
+
+    @get:Rule val setFlagsRule = SetFlagsRule()
 
     private val debugger = MotionValueDebugController()
 
