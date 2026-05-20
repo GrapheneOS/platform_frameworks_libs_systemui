@@ -262,7 +262,7 @@ class TunableVerificationTest {
         // name
         val state = repository.customAwesomeName
 
-        assertThat(state.value.someFactor).isEqualTo(10f)
+        assertThat(state.someFactor).isEqualTo(10f)
         assertThat(CustomNamedConfigTunable.definition.id)
             .isEqualTo("com.android.tunable.verification.CustomNamedConfig")
         repository.dispose()

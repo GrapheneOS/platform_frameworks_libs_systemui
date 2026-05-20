@@ -104,9 +104,18 @@ import com.android.tunable.LocalTunableRegistry
 import com.android.tunable.TunableRegistry
 import com.android.tunable.impl.TunableDefinitionImpl.Companion.createDefinitionInternalDoNotCallManuallyOrElse
 
-val TunableRegistry.{property_name}: State<{short_message_name}>
-    get() = getTunable({object_name}.definition)
+/** Current value of [{short_message_name}]. */
+val TunableRegistry.{property_name}: {short_message_name}
+    get() = getTunable({object_name}.definition).let {{
+        try {{
+          it.value
+        }} finally {{
+          it.dispose()
+        }}
+    }}
 
+
+/** Observable state of [{short_message_name}]. */
 @Composable
 fun {function_name}(): State<{short_message_name}> {{
     return with(LocalTunableRegistry.current) {{

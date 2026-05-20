@@ -26,7 +26,7 @@ import com.google.protobuf.MessageLite
  *
  * It statically returns the default values defined in the [TunableDefinition].
  */
-internal class StaticRepository : TunableRegistry {
+object StaticRepository : TunableRegistry {
     @Suppress("UNCHECKED_CAST")
     override fun <T : MessageLite> getTunable(definition: TunableDefinition<T>): TunableValue<T> {
         require(definition is TunableDefinitionImpl)

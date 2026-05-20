@@ -91,6 +91,6 @@ fun createTunableRegistry(
     return if (isEnabled) {
         SettingsRepository(context.contentResolver, backgroundScope, handler)
     } else {
-        StaticRepository()
+        StaticRepository
     }
 }

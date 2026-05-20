@@ -17,7 +17,7 @@
 package com.android.tunable
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.android.tunable.impl.StaticRepository
 
 /** CompositionLocal providing access to the active [TunableRegistry] in the Compose tree. */
-val LocalTunableRegistry =
-    staticCompositionLocalOf<TunableRegistry> { error("No TunableRegistry provided") }
+val LocalTunableRegistry = staticCompositionLocalOf<TunableRegistry> { StaticRepository }
