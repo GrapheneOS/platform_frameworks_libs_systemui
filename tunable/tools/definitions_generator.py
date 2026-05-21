@@ -18,6 +18,7 @@ import base64
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import zipfile
 
@@ -156,7 +157,10 @@ def process_proto(proto_file, defaults_file, args, temp_dir):
         package = line.strip().split()[1].rstrip(';')
         break
   if not package:
-    print(f'Error: Could not find package name in proto file {proto_file}')
+    print(
+        f'Error: Could not find package name in proto file {proto_file}',
+        file=sys.stderr,
+    )
     return None
 
   basename = os.path.splitext(os.path.basename(proto_file))[0]
@@ -191,7 +195,7 @@ def process_proto(proto_file, defaults_file, args, temp_dir):
       tunable_unit_name = match.group(1)
 
   # Call aprotoc to generate descriptor set
-  descriptor_path = proto_file + '.desc.pb'
+  descriptor_path = os.path.join(temp_dir, os.path.basename(proto_file) + '.desc.pb')
   aprotoc_cmd = [
       args.aprotoc,
       '--proto_path=.',
@@ -209,7 +213,10 @@ def process_proto(proto_file, defaults_file, args, temp_dir):
   try:
     subprocess.run(aprotoc_cmd, check=True, capture_output=True)
   except subprocess.CalledProcessError as e:
-    print(f'Error calling aprotoc for {proto_file}: {e.stderr.decode()}')
+    print(
+        f'Error calling aprotoc for {proto_file}: {e.stderr.decode()}',
+        file=sys.stderr,
+    )
     return None
 
   schema_base64 = read_file_base64(descriptor_path)
@@ -217,7 +224,7 @@ def process_proto(proto_file, defaults_file, args, temp_dir):
 
   defaults_base64 = ''
   if defaults_file:
-    binary_defaults_path = defaults_file + '.bin'
+    binary_defaults_path = os.path.join(temp_dir, os.path.basename(defaults_file) + '.bin')
     encode_cmd = [
         args.aprotoc,
         '--proto_path=.',
@@ -234,7 +241,10 @@ def process_proto(proto_file, defaults_file, args, temp_dir):
             encode_cmd, stdin=f_in, stdout=f_out, shell=False, check=True
         )
     except subprocess.CalledProcessError as e:
-      print(f'Error calling aprotoc to encode defaults for {proto_file}: {e}')
+      print(
+          f'Error calling aprotoc to encode defaults for {proto_file}: {e}',
+          file=sys.stderr,
+      )
       return None
 
     defaults_base64 = read_file_base64(binary_defaults_path)
@@ -262,11 +272,16 @@ def main():
   proto_files = [f for f in args.files if f.endswith('.proto')]
   defaults_files = [f for f in args.files if f.endswith('.defaults.txtpb')]
 
+  if not proto_files:
+    print('Error: No proto files specified.', file=sys.stderr)
+    sys.exit(1)
+
   defaults_map = {}
   for f in defaults_files:
     basename = os.path.splitext(os.path.splitext(os.path.basename(f))[0])[0]
     defaults_map[basename] = f
 
+  success = True
   with tempfile.TemporaryDirectory() as temp_dir:
     generated_files = []
     for proto_file in proto_files:
@@ -276,10 +291,16 @@ def main():
       rel_output_path = process_proto(proto_file, defaults_file, args, temp_dir)
       if rel_output_path:
         generated_files.append(rel_output_path)
+      else:
+        success = False
+
+    if not success:
+      print('Error: Failed to generate some files.', file=sys.stderr)
+      sys.exit(1)
 
     if not generated_files:
-      print('No files generated.')
-      return
+      print('Error: No files generated.', file=sys.stderr)
+      sys.exit(1)
 
     os.makedirs(os.path.dirname(args.output_srcjar), exist_ok=True)
     with zipfile.ZipFile(args.output_srcjar, 'w', zipfile.ZIP_DEFLATED) as zipf:
