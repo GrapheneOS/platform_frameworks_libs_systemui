@@ -25,6 +25,7 @@ android_library {
     static_libs: [
         "kotlinx_coroutines_android",
         "androidx.annotation_annotation",
+        "framework-annotations-lib",
     ],
     srcs: [
         "src/**/*.java",
