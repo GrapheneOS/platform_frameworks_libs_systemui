@@ -21,8 +21,7 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ambientcue_first_time_edu_icon_description" msgid="8682130412386617196">"ಐಕಾನ್"</string>
     <string name="ambientcue_first_time_edu_title" msgid="1256537396470965403">"ಉಪಯುಕ್ತ ಸಲಹೆಗಳನ್ನು ಪಡೆಯಿರಿ"</string>
-    <!-- no translation found for ambientcue_first_time_edu_text (931703965689311118) -->
-    <skip />
+    <string name="ambientcue_first_time_edu_text" msgid="931703965689311118">"ನಿಮ್ಮ ಸ್ಕ್ರೀನ್ ಮೇಲೆ ನೀವು ಏನು ಮಾಡುತ್ತಿದ್ದೀರಿ ಎಂಬುದರ ಆಧಾರದ ಮೇಲೆ ಮ್ಯಾಜಿಕ್ ಕ್ಯೂ ನಿಮಗೆ ಸಮಯ ಉಳಿಸುವ ಸಲಹೆಗಳನ್ನು ತೋರಿಸುತ್ತದೆ"</string>
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"ಮುಚ್ಚಿರಿ"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"ವಿಸ್ತೃತಗೊಳಿಸಿ"</string>
     <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"ಆ್ಯಂಬಿಯೆಂಟ್ ಸಲಹೆಗಳ ಐಕಾನ್"</string>
