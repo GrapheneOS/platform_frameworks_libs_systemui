@@ -21,13 +21,11 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ambientcue_first_time_edu_icon_description" msgid="8682130412386617196">"ਪ੍ਰਤੀਕ"</string>
     <string name="ambientcue_first_time_edu_title" msgid="1256537396470965403">"ਲਾਹੇਵੰਦ ਸੁਝਾਅ ਪ੍ਰਾਪਤ ਕਰੋ"</string>
-    <!-- no translation found for ambientcue_first_time_edu_text (931703965689311118) -->
-    <skip />
+    <string name="ambientcue_first_time_edu_text" msgid="931703965689311118">"ਤੁਸੀਂ ਆਪਣੀ ਸਕ੍ਰੀਨ \'ਤੇ ਜੋ ਵੀ ਕਰਦੇ ਹੋ, ਉਸਦੇ ਆਧਾਰ \'ਤੇ ਮੈਜਿਕ ਕਿਊ ਤੁਹਾਨੂੰ ਸਮਾਂ-ਬਚਾਉਣ ਵਾਲੇ ਸੁਝਾਅ ਦਿਖਾਉਂਦਾ ਹੈ"</string>
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"ਬੰਦ ਕਰੋ"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"ਵਿਸਤਾਰ ਕਰੋ"</string>
     <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"ਐਂਬੀਅੰਟ ਸੁਝਾਵਾਂ ਦਾ ਪ੍ਰਤੀਕ"</string>
     <string name="ambientcue_long_press_edu_text" msgid="4563136281225158169">"ਸੁਝਾਅ ਸਿਰਜੇ ਜਾਣ ਦਾ ਤਰੀਕਾ ਜਾਣਨ ਲਈ ਸਪਰਸ਼ ਕਰ ਕੇ ਰੱਖੋ"</string>
     <string name="ambient_cue_autofill_action" msgid="785096378962859438">"ਆਟੋਫਿਲ ਕਰੋ"</string>
-    <!-- no translation found for ambient_cue_loading_failure (4854941039607226009) -->
-    <skip />
+    <string name="ambient_cue_loading_failure" msgid="4854941039607226009">"ਕੋਈ ਗੜਬੜ ਹੋ ਗਈ"</string>
 </resources>
