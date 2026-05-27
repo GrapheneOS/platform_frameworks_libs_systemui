@@ -18,17 +18,29 @@ package com.android.app.displaylib.wireless.data
 
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplay
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplayConnectionResult
-import kotlinx.coroutines.flow.Flow
 
 interface WirelessDisplaysRepository {
 
-    val isAnyWirelessDisplayConnected: Flow<Boolean>
+    val availableWirelessDisplays: List<WirelessDisplay>
 
-    val isAnyWirelessDisplayConnecting: Flow<Boolean>
+    fun registerVisibleUi(type: UiType)
 
-    val availableWirelessDisplays: Flow<List<WirelessDisplay>>
+    fun unregisterVisibleUi(type: UiType)
 
     suspend fun connect(displayId: String): WirelessDisplayConnectionResult
 
     suspend fun disconnect(displayId: String)
+}
+
+enum class UiType {
+    /**
+     * A minimal UI that only needs to know about current connections, if they exist. (e.g. QS Tile,
+     * Status Indicator).
+     */
+    MINIMAL,
+    /**
+     * A full UI that needs to know about all available wireless displays, even not connected ones.
+     * (e.g. devices list).
+     */
+    FULL,
 }

@@ -18,18 +18,16 @@ package com.android.app.displaylib.wireless.data
 
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplay
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplayConnectionResult
-import javax.inject.Inject
-import kotlinx.coroutines.flow.flowOf
 
 /** A placeholder implementation o [WirelessDisplaysRepository] that does nothing. */
-class NoOpWirelessDisplaysRepository @Inject constructor() : WirelessDisplaysRepository {
-    override val isAnyWirelessDisplayConnected = flowOf(false)
+class NoOpWirelessDisplaysRepository : WirelessDisplaysRepository {
+    override val availableWirelessDisplays = emptyList<WirelessDisplay>()
 
-    override val isAnyWirelessDisplayConnecting = flowOf(false)
+    override fun registerVisibleUi(type: UiType) {}
 
-    override val availableWirelessDisplays = flowOf(emptyList<WirelessDisplay>())
+    override fun unregisterVisibleUi(type: UiType) {}
 
     override suspend fun connect(displayId: String) = WirelessDisplayConnectionResult.Success
 
-    override suspend fun disconnect(displayId: String) = Unit
+    override suspend fun disconnect(displayId: String) {}
 }
