@@ -23,6 +23,7 @@ java_library {
         "dagger2",
         "jsr330",
         "//frameworks/libs/systemui:tracinglib-platform",
+        "androidx.compose.runtime_runtime",
     ],
     plugins: ["dagger2-compiler"],
     srcs: ["src/**/*.kt"],
