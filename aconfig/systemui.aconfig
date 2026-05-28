@@ -17,16 +17,6 @@ flag {
 }
 
 flag {
-    name: "brightness_dialog_on_system_user"
-    namespace: "systemui"
-    description: "Launches BrightnessDialog always on System user from Settings"
-    bug: "411698713"
-    metadata {
-         purpose: PURPOSE_BUGFIX
-    }
-}
-
-flag {
     name: "brightness_system_ui_dialog"
     namespace: "systemui"
     description: "Enables the new Brightness Dialog as a SystemUiDialog"
