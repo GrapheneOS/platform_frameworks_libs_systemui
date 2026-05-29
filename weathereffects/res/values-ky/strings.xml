@@ -18,6 +18,6 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="app_name" msgid="9074142153529380289">"Аба ырайынын эффекттери"</string>
-    <string name="wallpaper_description" msgid="2038006819734087828">"Аба ырайынын жандуу эффекттери бар тушкагаз"</string>
+    <string name="wallpaper_description" msgid="2038006819734087828">"Анимацияланган аба ырайы тушкагазы"</string>
     <string name="google_author" msgid="77566198107989700">"Googlе"</string>
 </resources>
