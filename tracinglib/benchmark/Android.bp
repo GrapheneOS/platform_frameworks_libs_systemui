@@ -19,7 +19,7 @@ package {
 
 android_test {
     name: "CoroutineTracingPerfTests",
-
+    strict_deps: "error",
     srcs: [
         "src/**/*.kt",
     ],
@@ -30,13 +30,21 @@ android_test {
         "androidx.benchmark_benchmark-common",
         "androidx.benchmark_benchmark-junit4",
         "androidx.test.core",
+        "androidx.test.core-nodeps",
         "androidx.test.ext.junit",
+        "androidx.test.ext.junit-nodeps",
+        "androidx.test.monitor-nodeps",
         "androidx.test.rules",
         "androidx.test.runner",
+        "androidx.test.runner-nodeps",
         "apct-perftests-utils",
         "collector-device-lib",
         "flag-junit",
+        "flag-junit-base",
+        "junit",
+        "kotlinx_coroutines",
         "kotlinx_coroutines_android",
+        "platform-test-core-rules",
         "platform-test-rules",
         "com_android_systemui_flags_lib",
     ],

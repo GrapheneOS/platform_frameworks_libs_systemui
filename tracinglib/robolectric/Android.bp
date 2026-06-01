@@ -18,6 +18,7 @@ package {
 
 android_app {
     name: "tracinglib-test-app",
+    strict_deps: "error",
     manifest: "app-manifest.xml",
     platform_apis: true,
 }
@@ -25,15 +26,24 @@ android_app {
 android_robolectric_test {
     enabled: true,
     name: "tracinglib-robo-test",
+    strict_deps: "error",
     srcs: [
         "src/**/*.kt",
     ],
     java_resource_dirs: ["config"],
     static_libs: [
-        "tracinglib-platform",
-        "kotlinx_coroutines_android",
-        "flag-junit",
+        "androidx.test.core-nodeps",
+        "androidx.test.ext.junit",
+        "androidx.test.ext.junit-nodeps",
+        "androidx.test.monitor-nodeps",
+        "androidx.test.runner-nodeps",
         "com_android_systemui_flags_lib",
+        "flag-junit",
+        "flag-junit-base",
+        "junit",
+        "kotlinx_coroutines",
+        "kotlinx_coroutines_android",
+        "tracinglib-platform",
     ],
     libs: [
         "androidx.test.core",

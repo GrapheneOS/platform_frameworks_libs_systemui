@@ -19,11 +19,13 @@ package {
 
 android_library {
     name: "view_capture",
+    strict_deps: "error",
     manifest: "AndroidManifest.xml",
     platform_apis: true,
     min_sdk_version: "30",
 
     static_libs: [
+        "androidx.annotation_annotation",
         "androidx.core_core",
     ],
 
@@ -35,19 +37,27 @@ android_library {
 
 android_test {
     name: "view_capture_tests",
+    strict_deps: "error",
     manifest: "tests/AndroidManifest.xml",
     platform_apis: true,
     min_sdk_version: "30",
 
     static_libs: [
+        "androidx.annotation_annotation",
         "androidx.core_core",
-        "view_capture",
-        "androidx.test.ext.junit",
+        "androidx.test.core-nodeps",
+        "androidx.test.ext.junit-nodeps",
+        "androidx.test.monitor-nodeps",
         "androidx.test.rules",
+        "androidx.test.runner-nodeps",
         "flag-junit",
-        "testables",
+        "flag-junit-base",
+        "junit",
         "mockito-kotlin2",
         "mockito-target-extended-minus-junit4",
+        "testables",
+        "truth",
+        "view_capture",
     ],
     srcs: [
         "**/*.java",
