@@ -16,7 +16,7 @@
 
 package com.android.tools.dagger.mutation
 
-import com.android.tools.dagger.mutation.AnnotationListValueRef.Companion.TARGET_MODULE
+import com.android.tools.dagger.mutation.AnnotationListValueRef.Companion.TARGET_DEFINITION
 import com.google.devtools.ksp.processing.CodeGenerator
 import com.google.devtools.ksp.processing.KSPLogger
 import com.google.devtools.ksp.processing.Resolver
@@ -29,7 +29,7 @@ class MyProcessor(private val codeGenerator: CodeGenerator, private val logger: 
 
     override fun process(resolver: Resolver): List<KSAnnotated> =
         resolver
-            .getSymbolsWithAnnotation(TARGET_MODULE.className)
+            .getSymbolsWithAnnotation(TARGET_DEFINITION.className)
             .filterIsInstance<KSClassDeclaration>()
             .filter {
                 try {

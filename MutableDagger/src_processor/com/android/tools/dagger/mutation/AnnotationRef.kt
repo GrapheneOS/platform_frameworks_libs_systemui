@@ -28,6 +28,7 @@ import dagger.BindsOptionalOf
 import dagger.Component
 import dagger.Module
 import dagger.Provides
+import dagger.Subcomponent
 import dagger.multibindings.Multibinds
 import javax.inject.Qualifier
 import kotlin.reflect.KClass
@@ -44,6 +45,8 @@ enum class AnnotationRef(clazz: KClass<*>) {
     MODULE(Module::class),
     COMPONENT(Component::class),
     COMPONENT_BUILDER(Component.Builder::class),
+    SUBCOMPONENT(Subcomponent::class),
+    SUBCOMPONENT_BUILDER(Subcomponent.Builder::class),
     BIND_VALUE(BindValue::class),
     MUTATED_COMPONENT(MutatedComponent::class);
 
@@ -61,16 +64,15 @@ class AnnotationListValueRef(clazz: KClass<*>, val param: String) {
 
     companion object {
 
-        val TARGET_MODULE = MutatedComponent::target.asValueRef()
+        val TARGET_DEFINITION = MutatedComponent::target.asValueRef()
         val INSTALL_MODULES = MutatedComponent::installModules.asValueRef()
         val UNINSTALL_MODULES = MutatedComponent::uninstallModules.asValueRef()
         val UNBIND_VALUES = MutatedComponent::unbindValues.asValueRef()
 
-        val COMPONENT_MODULES = Component::modules.asValueRef()
         val MODULE_INCLUDES = Module::includes.asValueRef()
         val MODULE_SUBCOMPONENTS = Module::subcomponents.asValueRef()
 
-        private inline fun <reified T> KProperty1<T, Any>.asValueRef() =
+        inline fun <reified T> KProperty1<T, Any>.asValueRef() =
             AnnotationListValueRef(T::class, name)
 
         inline fun <reified T> KSClassDeclaration.find(annotation: AnnotationListValueRef): T? =
