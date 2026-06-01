@@ -19,6 +19,7 @@ package {
 // Standard library with light and dark color resources.
 android_library {
     name: "dynamiccolors",
+    strict_deps: "error",
     sdk_version: "current",
     min_sdk_version: "30",
     resource_dirs: ["res"],

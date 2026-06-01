@@ -18,8 +18,10 @@ package {
 
 java_library {
     name: "displaylib",
+    strict_deps: "error",
     static_libs: [
         "kotlinx_coroutines_android",
+        "kotlinx_coroutines",
         "dagger2",
         "jsr330",
         "//frameworks/libs/systemui:tracinglib-platform",

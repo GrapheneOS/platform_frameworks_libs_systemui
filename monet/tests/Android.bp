@@ -20,6 +20,7 @@ package {
 
 android_test {
     name: "monet_tests",
+    strict_deps: "error",
     manifest: "AndroidManifest.xml",
     platform_apis: true,
     min_sdk_version: "26",
@@ -27,7 +28,14 @@ android_test {
     static_libs: [
         "androidx.core_core",
         "androidx.test.ext.junit",
+        "androidx.test.ext.junit-nodeps",
+        "androidx.test.monitor",
+        "androidx.test.monitor-nodeps",
         "androidx.test.rules",
+        "androidx.test.runner",
+        "androidx.test.runner-nodeps",
+        "junit",
+        "libmonet",
         "monet",
     ],
     srcs: [
