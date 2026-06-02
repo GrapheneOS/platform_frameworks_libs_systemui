@@ -4,6 +4,7 @@ package {
 
 android_library {
     name: "personalcontext_ace_common_wrappers",
+    strict_deps: "error",
     srcs: [
         "*.kt",
     ],
