@@ -16,11 +16,10 @@
 
 package com.android.tools.dagger.mutation
 
-import com.android.tools.dagger.mutation.AnnotationListValueRef.Companion.COMPONENT_MODULES
 import com.android.tools.dagger.mutation.AnnotationListValueRef.Companion.INSTALL_MODULES
 import com.android.tools.dagger.mutation.AnnotationListValueRef.Companion.MODULE_INCLUDES
 import com.android.tools.dagger.mutation.AnnotationListValueRef.Companion.MODULE_SUBCOMPONENTS
-import com.android.tools.dagger.mutation.AnnotationListValueRef.Companion.TARGET_MODULE
+import com.android.tools.dagger.mutation.AnnotationListValueRef.Companion.TARGET_DEFINITION
 import com.android.tools.dagger.mutation.AnnotationListValueRef.Companion.UNBIND_VALUES
 import com.android.tools.dagger.mutation.AnnotationListValueRef.Companion.UNINSTALL_MODULES
 import com.android.tools.dagger.mutation.AnnotationListValueRef.Companion.find
@@ -28,10 +27,9 @@ import com.android.tools.dagger.mutation.AnnotationListValueRef.Companion.findCl
 import com.android.tools.dagger.mutation.AnnotationRef.BINDS
 import com.android.tools.dagger.mutation.AnnotationRef.BINDS_OPTIONAL
 import com.android.tools.dagger.mutation.AnnotationRef.BIND_VALUE
-import com.android.tools.dagger.mutation.AnnotationRef.COMPONENT
-import com.android.tools.dagger.mutation.AnnotationRef.COMPONENT_BUILDER
 import com.android.tools.dagger.mutation.AnnotationRef.MULTI_BINDS
 import com.android.tools.dagger.mutation.AnnotationRef.PROVIDES
+import com.android.tools.dagger.mutation.TargetType.Companion.resolveTargetType
 import com.android.tools.dagger.mutation.TypeUtils.className
 import com.android.tools.dagger.mutation.TypeUtils.fullDeclaration
 import com.google.devtools.ksp.getDeclaredProperties
@@ -40,7 +38,6 @@ import com.google.devtools.ksp.processing.Dependencies
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSFunctionDeclaration
 import com.google.devtools.ksp.symbol.KSType
-import java.lang.IllegalArgumentException
 
 /**
  * Class responsible for the final code generation. The process for generation is described at
@@ -57,9 +54,11 @@ class MutatedComponentGenerator(private val targetClass: KSClassDeclaration) {
 
     // Find the component target
     private val targetComponent =
-        targetClass.find<KSType>(TARGET_MODULE)!!.declaration as KSClassDeclaration
+        targetClass.find<KSType>(TARGET_DEFINITION)!!.declaration as KSClassDeclaration
     private val installModules = targetClass.findClassList(INSTALL_MODULES) ?: emptyList()
     private val uninstallModules = targetClass.findClassList(UNINSTALL_MODULES) ?: emptyList()
+
+    private val targetType: TargetType = targetComponent.resolveTargetType()
 
     private val bindValues =
         targetClass
@@ -75,7 +74,7 @@ class MutatedComponentGenerator(private val targetClass: KSClassDeclaration) {
         fun read(declaration: KSClassDeclaration) {
             // Find the @Component or @Module annotation
             val moduleList: List<KSClassDeclaration> =
-                declaration.findClassList(COMPONENT_MODULES)
+                declaration.findClassList(targetType.modules)
                     ?: declaration.findClassList(MODULE_INCLUDES)
                     ?: return
             moduleList.forEach {
@@ -153,12 +152,12 @@ class MutatedComponentGenerator(private val targetClass: KSClassDeclaration) {
 
     private fun CodeWriter.writeUnifiedComponent() {
         // Write all annotations except the component declaration
-        targetComponent.annotations.filterNot(COMPONENT.matcher()).forEach {
+        targetComponent.annotations.filterNot(targetType.type.matcher()).forEach {
             write(it.fullDeclaration())
         }
         val addedModules =
             installModules.mapNotNull { it.qualifiedName?.asString() } + unifiedModuleName
-        write(COMPONENT_MODULES, addedModules)
+        write(targetType.modules, addedModules)
         writeBlock(
             "interface $modifiedComponentName : ${targetComponent.qualifiedName?.asString()}"
         ) {
@@ -166,14 +165,14 @@ class MutatedComponentGenerator(private val targetClass: KSClassDeclaration) {
             val builder =
                 targetComponent.declarations
                     .filterIsInstance<KSClassDeclaration>()
-                    .filter { it.annotations.any(COMPONENT_BUILDER.matcher()) }
+                    .filter { it.annotations.any(targetType.builderType.matcher()) }
                     .firstOrNull()
             if (builder == null) {
                 throw IllegalArgumentException(
-                    "Target component ${targetComponent.qualifiedName?.asString()} must have a $COMPONENT_BUILDER defined"
+                    "Target component ${targetComponent.qualifiedName?.asString()} must have a ${targetType.builderType} defined"
                 )
             }
-            write("$COMPONENT_BUILDER")
+            write("${targetType.builderType}")
             writeBlock("interface Builder : ${builder.qualifiedName?.asString()}") {
                 // Write all bind value methods
                 bindValues.forEach { write("$it: Builder\n") }
@@ -182,6 +181,7 @@ class MutatedComponentGenerator(private val targetClass: KSClassDeclaration) {
     }
 
     private fun CodeWriter.writeHelperExtension() {
+        if (!targetType.generateHelper) return
         write("fun ${targetClass.simpleName.asString()}.mutatedComponentBuilder() =")
         indent {
             write("Dagger$modifiedComponentName.builder()")

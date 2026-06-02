@@ -22,7 +22,7 @@ import kotlin.reflect.KClass
  * Annotation to specify the entry-point for custom component generation. The component is generated
  * with a suffix "_MutatedComponent" attached to the class name where this annotation is defined.
  *
- * @param target should point to the component interface which needs to be mutated
+ * @param target should point to the component or subcomponent interface which needs to be mutated
  *
  * [uninstallModules] can be specified to remove any module definitions from the original
  * definition. Note that removal is performed from the full transitive set. Eg: if {A} include {B}
