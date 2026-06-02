@@ -63,7 +63,8 @@ public class CustomDynamicColors {
             CustomDynamicColors::surfaceEffect1,
             CustomDynamicColors::surfaceEffect2,
             CustomDynamicColors::surfaceEffect3,
-            CustomDynamicColors::surfaceEffect0Fallback
+            CustomDynamicColors::surfaceEffect0Fallback,
+            CustomDynamicColors::surfaceEffect4
     );
 
     private CustomDynamicColors() {
@@ -387,6 +388,19 @@ public class CustomDynamicColors {
                 .setPalette((s) -> s.secondaryPalette)
                 .setTone((s) -> s.isDark ? 20.0 : 80.0)
                 .setIsBackground(true)
+                .build();
+    }
+
+    /**
+     * Fifth layer color for blurred surface effects.
+     */
+    public static DynamicColor surfaceEffect4() {
+        return new DynamicColor.Builder()
+                .setName("surface_effect_4")
+                .setPalette((s) -> s.primaryPalette)
+                .setTone((s) -> s.isDark ? 85.0 : 16.0)
+                .setIsBackground(true)
+                .setOpacity((s) -> s.isDark ? .85 : .70)
                 .build();
     }
 
