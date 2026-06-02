@@ -18,6 +18,7 @@ package {
 
 android_library {
     name: "usertypelib",
+    strict_deps: "error",
     sdk_version: "current",
     min_sdk_version: "31",
     srcs: [

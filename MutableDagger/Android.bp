@@ -22,6 +22,7 @@ package {
 
 java_library {
     name: "mutable-dagger-annotations",
+    strict_deps: "error",
     srcs: [
         "src_annotations/**/*.java",
         "src_annotations/**/*.kt",
@@ -34,6 +35,7 @@ java_library {
 
 java_plugin {
     name: "mutable-dagger-compiler",
+    strict_deps: "error",
     srcs: [
         "src_processor/**/*.java",
         "src_processor/**/*.kt",

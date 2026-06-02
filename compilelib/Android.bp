@@ -37,6 +37,7 @@ filegroup {
 
 java_library {
     name: "SystemUI-compile-constants",
+    strict_deps: "error",
     srcs: [":SystemUI-compile-constants-ReleaseJavaFiles"],
     product_variables: {
         debuggable: {

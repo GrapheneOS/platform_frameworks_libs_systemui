@@ -36,7 +36,9 @@ filegroup {
 
 java_library {
     name: "tracinglib-platform",
+    strict_deps: "error",
     static_libs: [
+        "kotlinx_coroutines",
         "kotlinx_coroutines_android",
         "com_android_systemui_flags_lib",
     ],

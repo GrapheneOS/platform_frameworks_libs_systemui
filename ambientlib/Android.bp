@@ -18,6 +18,7 @@ package {
 
 android_library {
     name: "ambientlib",
+    strict_deps: "error",
     manifest: "AndroidManifest.xml",
     sdk_version: "current",
     // TODO(b/391934208): Update min_sdk_version to 35
@@ -33,6 +34,7 @@ android_library {
         "androidx.appsearch_appsearch-platform-storage",
         "androidx.concurrent_concurrent-futures-ktx",
         "guava",
+        "guava-listenablefuture-prebuilt-jar",
         "kotlin-stdlib",
         "kotlinx_coroutines",
         "kotlinx-coroutines-android",
