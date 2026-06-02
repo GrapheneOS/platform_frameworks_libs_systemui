@@ -18,9 +18,11 @@ package {
 
 android_library {
     name: "iconloader_base",
+    strict_deps: "error",
     sdk_version: "current",
     min_sdk_version: "31",
     static_libs: [
+        "androidx.annotation_annotation",
         "androidx.core_core",
         "com_android_launcher3_flags_lib",
         "com_android_systemui_shared_flags_lib",
@@ -43,9 +45,11 @@ android_library {
 
 android_library {
     name: "iconloader",
+    strict_deps: "error",
     sdk_version: "system_current",
     min_sdk_version: "31",
     static_libs: [
+        "androidx.annotation_annotation",
         "androidx.core_core",
         "com_android_launcher3_flags_lib",
         "com_android_systemui_shared_flags_lib",

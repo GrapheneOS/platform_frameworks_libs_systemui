@@ -18,6 +18,7 @@ package {
 
 android_library {
     name: "iconloader-tests-base",
+    strict_deps: "error",
     libs: [
         "android.test.base.stubs.system",
         "androidx.test.core",
@@ -31,6 +32,7 @@ android_library {
 
 android_app {
     name: "TestIconLoaderLibApp",
+    strict_deps: "error",
     platform_apis: true,
     static_libs: [
         "iconloader-tests-base",
@@ -40,6 +42,18 @@ android_app {
 android_robolectric_test {
     enabled: true,
     name: "iconloader_robo_tests",
+    strict_deps: "error",
+    static_libs: [
+        "androidx.core_core",
+        "androidx.test.core-nodeps",
+        "androidx.test.ext.junit",
+        "androidx.test.ext.junit-nodeps",
+        "androidx.test.monitor-nodeps",
+        "androidx.test.runner-nodeps",
+        "iconloader",
+        "iconloader_base",
+        "junit",
+    ],
     srcs: [
         "src/**/*.kt",
         "robolectric/src/**/*.kt",
@@ -51,10 +65,20 @@ android_robolectric_test {
 
 android_test {
     name: "iconloader_tests",
+    strict_deps: "error",
     manifest: "AndroidManifest.xml",
 
     static_libs: [
+        "androidx.core_core",
+        "androidx.test.core-nodeps",
+        "androidx.test.ext.junit",
+        "androidx.test.ext.junit-nodeps",
+        "androidx.test.monitor-nodeps",
+        "androidx.test.runner-nodeps",
+        "iconloader",
         "iconloader-tests-base",
+        "iconloader_base",
+        "junit",
     ],
     srcs: [
         "src/**/*.java",

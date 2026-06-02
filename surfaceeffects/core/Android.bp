@@ -4,7 +4,7 @@ package {
 
 android_library {
     name: "SurfaceEffectsCoreLib",
-
+    strict_deps: "error",
     srcs: [
         "src/**/*.java",
         "src/**/*.kt",
@@ -13,6 +13,8 @@ android_library {
     static_libs: [
         "androidx.annotation_annotation",
         "androidx.compose.runtime_runtime",
+        "androidx.compose.runtime_runtime-annotation",
+        "androidx.core_core",
         "androidx.core_core-ktx",
         "androidx.core_core-animation",
     ],
