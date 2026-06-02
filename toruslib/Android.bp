@@ -20,6 +20,7 @@ package {
 
 android_library {
     name: "toruslib",
+    strict_deps: "error",
     srcs: [
         "torus-core/src/**/*.java",
         "torus-core/src/**/*.kt",
@@ -33,10 +34,19 @@ android_library {
         "torus-wallpaper-settings/src/**/*.kt",
     ],
     static_libs: [
-        "androidx.slice_slice-core",
-        "androidx.slice_slice-builders",
-        "androidx.core_core-ktx",
+        "androidx.activity_activity",
+        "androidx.annotation_annotation",
         "androidx.appcompat_appcompat",
+        "androidx.core_core",
+        "androidx.core_core-ktx",
+        "androidx.fragment_fragment",
+        "androidx.lifecycle_lifecycle-common",
+        "androidx.lifecycle_lifecycle-viewmodel",
+        "androidx.navigationevent_navigationevent",
+        "androidx.savedstate_savedstate",
+        "androidx.slice_slice-builders",
+        "androidx.slice_slice-core",
+        "androidx.versionedparcelable_versionedparcelable",
     ],
     resource_dirs: [
         "torus-wallpaper-settings/src/main/res",
