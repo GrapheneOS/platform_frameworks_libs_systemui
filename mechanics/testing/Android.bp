@@ -20,16 +20,23 @@ package {
 
 android_library {
     name: "mechanics-testing",
+    strict_deps: "error",
     manifest: "AndroidManifest.xml",
     srcs: [
         "src/**/*.kt",
     ],
     static_libs: [
         "//frameworks/libs/systemui/mechanics:mechanics",
-        "platform-test-annotations",
+        "PlatformMotionTesting",
         "PlatformMotionTestingCompose",
         "androidx.compose.runtime_runtime",
         "androidx.compose.ui_ui-test-junit4",
+        "androidx.compose.ui_ui-unit",
+        "guava",
+        "junit",
+        "kotlinx_coroutines",
+        "kotlinx_coroutines_test",
+        "platform-test-annotations",
         "testables",
         "truth",
     ],

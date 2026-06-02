@@ -19,6 +19,7 @@ package {
 
 android_library {
     name: "mechanics-compose",
+    strict_deps: "error",
     manifest: "AndroidManifest.xml",
     srcs: [
         "src/**/*.kt",
@@ -30,7 +31,15 @@ android_library {
 
         // Public APIs
         "//frameworks/libs/systemui/mechanics:mechanics",
+        "androidx.annotation_annotation",
+        "androidx.compose.foundation_foundation",
         "androidx.compose.runtime_runtime",
+        "androidx.compose.ui_ui",
+        "androidx.compose.ui_ui-geometry",
+        "androidx.compose.ui_ui-graphics",
+        "androidx.compose.ui_ui-unit",
+        "androidx.compose.ui_ui-util",
+        "kotlinx_coroutines",
     ],
     libs: [
         "SceneTransitionLayoutDelicateApiLib",

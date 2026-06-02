@@ -29,6 +29,7 @@ genrule {
 
 java_library {
     name: "com.android.tunable.verification_tunable",
+    strict_deps: "error",
     defaults: ["tunable_definitions_defaults"],
     srcs: [
         ":com.android.tunable.verification_tunable_gen",
@@ -37,17 +38,28 @@ java_library {
 
 android_test {
     name: "com.android.tunable.verification_test",
+    strict_deps: "error",
     manifest: "AndroidManifest.xml",
     static_libs: [
-        "androidx.test.ext.junit",
+        "androidx.compose.animation_animation-core",
+        "androidx.compose.runtime_runtime",
+        "androidx.compose.material3_material3",
+        "androidx.test.ext.junit-nodeps",
         "androidx.test.ext.truth",
+        "androidx.test.monitor-nodeps",
         "androidx.test.rules",
         "com.android.tunable",
+        "com.android.tunable_types",
         "com.android.tunable.verification_tunable",
         "com_android_systemui_shared_flags_lib",
         "flag-junit",
+        "flag-junit-base",
+        "junit",
         "kotlin-test",
+        "kotlinx_coroutines",
         "kotlinx_coroutines_test",
+        "libprotobuf-java-lite",
+        "platform-test-annotations",
         "truth",
     ],
     test_suites: ["device-tests"],

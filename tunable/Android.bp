@@ -19,16 +19,21 @@ package {
 
 java_library {
     name: "com.android.tunable",
+    strict_deps: "error",
     srcs: [
         "src/main/kotlin/**/*.kt",
     ],
     static_libs: [
+        "androidx.annotation_annotation",
         "androidx.compose.animation_animation",
+        "androidx.compose.animation_animation-core",
         "androidx.compose.material3_material3",
         "androidx.compose.runtime_runtime",
         "androidx.compose.ui_ui",
         "com.android.tunable_types",
         "com_android_systemui_shared_flags_lib",
+        "kotlinx_coroutines",
+        "libprotobuf-java-lite",
     ],
 
     kotlincflags: [
@@ -40,6 +45,7 @@ java_library {
 
 java_library {
     name: "com.android.tunable_types",
+    strict_deps: "error",
     srcs: [
         "src/types/proto/*.proto",
     ],
@@ -77,6 +83,8 @@ java_defaults {
     static_libs: [
         "androidx.compose.runtime_runtime",
         "com.android.tunable",
+        "kotlin-stdlib",
+        "kotlinx_coroutines",
         "libprotobuf-java-lite",
     ],
     defaults_visibility: ["//visibility:public"],
