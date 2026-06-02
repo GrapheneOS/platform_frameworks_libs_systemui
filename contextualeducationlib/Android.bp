@@ -19,6 +19,7 @@ package {
 
 android_library {
     name: "contextualeducationlib",
+    strict_deps: "error",
     manifest: "AndroidManifest.xml",
     sdk_version: "system_current",
     min_sdk_version: "26",

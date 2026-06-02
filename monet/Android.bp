@@ -20,6 +20,7 @@ package {
 
 java_library {
     name: "monet",
+    strict_deps: "error",
     platform_apis: true,
     static_libs: [
         "libmonet",

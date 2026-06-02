@@ -18,6 +18,7 @@ package {
 
 android_test {
     name: "displaylib_tests",
+    strict_deps: "error",
     manifest: "AndroidManifest.xml",
     static_libs: [
         "displaylib",
