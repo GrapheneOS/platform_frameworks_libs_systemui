@@ -106,6 +106,7 @@
     <color name="customColorSurfaceEffect1">@androidprv:color/system_surface_effect_1_dark</color>
     <color name="customColorSurfaceEffect2">@androidprv:color/system_surface_effect_2_dark</color>
     <color name="customColorSurfaceEffect3">@androidprv:color/system_surface_effect_3_dark</color>
+    <color name="customColorSurfaceEffect4">@androidprv:color/system_surface_effect_4_dark</color>
     <color name="customColorThemeApp">@androidprv:color/system_theme_app_dark</color>
     <color name="customColorThemeAppRing">@androidprv:color/system_theme_app_ring_dark</color>
     <color name="customColorThemeNotif">@androidprv:color/system_theme_notif_dark</color>
