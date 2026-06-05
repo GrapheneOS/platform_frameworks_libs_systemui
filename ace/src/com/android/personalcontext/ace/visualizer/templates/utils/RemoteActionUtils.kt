@@ -19,7 +19,6 @@ import android.app.ActivityOptions
 import android.app.RemoteAction
 import android.content.Context
 import android.util.Log
-import com.android.window.flags.Flags.balAdditionalStartModes
 
 /** Utils for [RemoteAction]s. */
 object RemoteActionUtils {
@@ -42,11 +41,9 @@ object RemoteActionUtils {
         /* requiredPermission = */ null,
         /* options = */ options
           .apply {
-            if (balAdditionalStartModes()) {
-              setPendingIntentBackgroundActivityStartMode(
-                ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS
-              )
-            }
+            setPendingIntentBackgroundActivityStartMode(
+              ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS
+            )
           }
           .toBundle(),
       )
