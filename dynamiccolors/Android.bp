@@ -22,6 +22,9 @@ android_library {
     strict_deps: "error",
     sdk_version: "current",
     min_sdk_version: "30",
+    flags_packages: [
+        "android.systemserver.flags-aconfig",
+    ],
     resource_dirs: ["res"],
     apex_available: [
         "//apex_available:platform",
