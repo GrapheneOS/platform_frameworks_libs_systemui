@@ -23,7 +23,6 @@ import android.graphics.Matrix
 import android.graphics.RuntimeShader
 import android.graphics.Shader
 import android.util.SizeF
-import com.android.systemui.shared.Flags.panAndZoomInExtendedWallpaperEffects
 import com.android.wallpaper.weathereffects.graphics.utils.GraphicsUtils
 import com.android.wallpaper.weathereffects.graphics.utils.MatrixAndValues
 import com.android.wallpaper.weathereffects.graphics.utils.MatrixUtils.calculateTransformDifference
@@ -75,11 +74,6 @@ abstract class WeatherEffectBase(
             return
         }
         positionMatrix.set(matrix)
-        if (!panAndZoomInExtendedWallpaperEffects()) {
-            // When image is always center aligned, we have scale and translation info in
-            // positionMatrix
-            bitmapScale = getScaleFromMatrixValues(positionMatrix.values)
-        }
         adjustCropping()
     }
 
@@ -139,11 +133,6 @@ abstract class WeatherEffectBase(
     override fun setBitmaps(foreground: Bitmap?, background: Bitmap): Boolean {
         if (this.foreground == foreground && this.background == background) {
             return false
-        }
-        // Only when background changes, we can infer the bitmap set changes
-        if (this.background != background) {
-            this.background.recycle()
-            this.foreground.recycle()
         }
         this.foreground = foreground ?: background
         this.background = background

@@ -15,13 +15,15 @@
  */
 package com.android.systemui.monet
 
-import android.app.WallpaperColors
+import android.content.theming.ThemeStyle
 import android.graphics.Color
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SmallTest
 import androidx.test.platform.app.InstrumentationRegistry
 import com.android.systemui.monet.ColorScheme.GOOGLE_BLUE
+import com.google.ux.material.libmonet.dynamiccolor.ColorSpec.SpecVersion
+import com.google.ux.material.libmonet.dynamiccolor.DynamicScheme.Platform
 import com.google.ux.material.libmonet.hct.Hct
 import com.google.ux.material.libmonet.scheme.SchemeTonalSpot
 import java.io.File
@@ -113,21 +115,24 @@ class ColorSchemeTest {
                 theme.setAttribute("color", sourceColorHex)
                 mode.appendChild(theme)
 
-                for (styleValue in Style.values()) {
+                for (styleValue in ThemeStyle.values()) {
                     if (
-                        styleValue == Style.CLOCK ||
-                            styleValue == Style.CLOCK_VIBRANT ||
-                            styleValue == Style.CONTENT
+                        styleValue == ThemeStyle.CLOCK ||
+                            styleValue == ThemeStyle.CLOCK_VIBRANT ||
+                            styleValue == ThemeStyle.CONTENT
                     ) {
                         continue
                     }
 
-                    val style = document.createElement(Style.name(styleValue).lowercase())
+                    val style = document.createElement(ThemeStyle.name(styleValue).lowercase())
                     val colorScheme =
                         ColorScheme(
-                            WallpaperColors(sourceColor, sourceColor, sourceColor),
+                            listOf(sourceColor.toArgb()),
                             isDarkMode,
                             styleValue,
+                            0.0,
+                            SpecVersion.SPEC_2026,
+                            Platform.PHONE,
                         )
 
                     style.appendChild(
@@ -164,9 +169,9 @@ class ColorSchemeTest {
         arrayOf(false, true).forEach { isDark ->
             val suffix = if (isDark) "_dark" else "_light"
             val dynamicScheme = SchemeTonalSpot(Hct.fromInt(GOOGLE_BLUE), isDark, CONTRAST)
-            (paletteTokens).forEach {
+            (paletteTokens).forEach { (name, color) ->
                 val paletteName =
-                    when (it.first.substringBefore("_")) {
+                    when (name.substringBefore("_")) {
                         "accent1" -> "Primary"
                         "accent2" -> "Secondary"
                         "accent3" -> "Tertiary"
@@ -175,7 +180,7 @@ class ColorSchemeTest {
                         else -> "Error"
                     }
 
-                val shade = it.first.substringAfter("_").toInt()
+                val shade = name.substringAfter("_").toInt()
 
                 val comment =
                     when (shade) {
@@ -185,8 +190,8 @@ class ColorSchemeTest {
                     }
 
                 resources.createColorEntry(
-                    "system_${it.first}$suffix",
-                    it.second.getArgb(dynamicScheme),
+                    "system_${name}$suffix",
+                    color.getArgb(dynamicScheme),
                     comment,
                 )
             }
@@ -196,29 +201,17 @@ class ColorSchemeTest {
         arrayOf(false, true).forEach { isDark ->
             val suffix = if (isDark) "_dark" else "_light"
             val dynamicScheme = SchemeTonalSpot(Hct.fromInt(GOOGLE_BLUE), isDark, CONTRAST)
-            DynamicColors.getAllDynamicColorsMapped().forEach {
-                resources.createColorEntry(
-                    "system_${it.first}$suffix",
-                    it.second.getArgb(dynamicScheme),
-                )
+            DynamicColors.getAllDynamicColorsMapped().forEach { (name, color) ->
+                resources.createColorEntry("system_${name}$suffix", color.getArgb(dynamicScheme))
             }
-        }
-
-        // fixed colors
-        val dynamicScheme = SchemeTonalSpot(Hct.fromInt(GOOGLE_BLUE), false, CONTRAST)
-        DynamicColors.getFixedColorsMapped().forEach {
-            resources.createColorEntry("system_${it.first}", it.second.getArgb(dynamicScheme))
         }
 
         // custom colors
         arrayOf(false, true).forEach { isDark ->
             val suffix = if (isDark) "_dark" else "_light"
             val dynamicScheme = SchemeTonalSpot(Hct.fromInt(GOOGLE_BLUE), isDark, CONTRAST)
-            DynamicColors.getCustomColorsMapped().forEach {
-                resources.createColorEntry(
-                    "system_${it.first}$suffix",
-                    it.second.getArgb(dynamicScheme),
-                )
+            DynamicColors.getCustomColorsMapped().forEach { (name, color) ->
+                resources.createColorEntry("system_${name}$suffix", color.getArgb(dynamicScheme))
             }
         }
 
@@ -235,44 +228,44 @@ class ColorSchemeTest {
         arrayOf(false, true).forEach { isDark ->
             val suffix = if (isDark) "_dark" else "_light"
 
-            (paletteTokens).forEach {
-                val newName = "system_" + it.first + suffix // keep snake_case
+            (paletteTokens).forEach { (name, _) ->
+                val newName = "system_" + name + suffix // keep snake_case
 
                 resources.createEntry(
                     "java-symbol",
-                    arrayOf(Pair("name", newName), Pair("type", "color")),
+                    arrayOf(android.util.Pair("name", newName), android.util.Pair("type", "color")),
                     null,
                 )
             }
         }
 
-        (DynamicColors.getAllDynamicColorsMapped() + DynamicColors.getFixedColorsMapped()).forEach {
-            val newName = ("material_color_" + it.first).snakeToLowerCamelCase()
+        DynamicColors.getAllDynamicColorsMapped().forEach { (name, _) ->
+            val newName = ("material_color_" + name).snakeToLowerCamelCase()
 
             resources.createEntry(
                 "java-symbol",
-                arrayOf(Pair("name", newName), Pair("type", "color")),
+                arrayOf(android.util.Pair("name", newName), android.util.Pair("type", "color")),
                 null,
             )
         }
 
-        DynamicColors.getCustomColorsMapped().forEach {
-            val newName = ("custom_color_" + it.first).snakeToLowerCamelCase()
+        DynamicColors.getCustomColorsMapped().forEach { (name, _) ->
+            val newName = ("custom_color_" + name).snakeToLowerCamelCase()
 
             resources.createEntry(
                 "java-symbol",
-                arrayOf(Pair("name", newName), Pair("type", "color")),
+                arrayOf(android.util.Pair("name", newName), android.util.Pair("type", "color")),
                 null,
             )
         }
 
         arrayOf("_light", "_dark").forEach { suffix ->
-            DynamicColors.getCustomColorsMapped().forEach {
-                val newName = "system_" + it.first + suffix
+            DynamicColors.getCustomColorsMapped().forEach { (name, _) ->
+                val newName = "system_" + name + suffix
 
                 resources.createEntry(
                     "java-symbol",
-                    arrayOf(Pair("name", newName), Pair("type", "color")),
+                    arrayOf(android.util.Pair("name", newName), android.util.Pair("type", "color")),
                     null,
                 )
             }
@@ -291,29 +284,100 @@ class ColorSchemeTest {
 
             val suffix = if (isDark) "_dark" else "_light"
 
-            (paletteTokens).forEach {
-                val newName = ("system_" + it.first) // keep snake_case
+            (paletteTokens).forEach { (name, _) ->
+                val newName = ("system_" + name) // keep snake_case
                 val colorValue = "@color/" + newName + suffix
 
                 resources.createColorEntry(newName, colorValue)
             }
 
-            (DynamicColors.getAllDynamicColorsMapped() + DynamicColors.getFixedColorsMapped())
-                .forEach {
-                    val newName = ("material_color_" + it.first).snakeToLowerCamelCase()
-                    val colorValue =
-                        "@color/system_" + it.first + if (it.first.contains("fixed")) "" else suffix
+            DynamicColors.getAllDynamicColorsMapped().forEach { (name, _) ->
+                val newName = ("material_color_" + name).snakeToLowerCamelCase()
+                val colorValue = "@color/system_" + name + suffix
 
-                    resources.createColorEntry(newName, colorValue)
-                }
+                resources.createColorEntry(newName, colorValue)
+            }
 
-            DynamicColors.getCustomColorsMapped().forEach {
-                val newName = ("custom_color_" + it.first).snakeToLowerCamelCase()
-                resources.createColorEntry(newName, "@color/system_" + it.first + suffix)
+            DynamicColors.getCustomColorsMapped().forEach { (name, _) ->
+                val newName = ("custom_color_" + name).snakeToLowerCamelCase()
+                resources.createColorEntry(newName, "@color/system_" + name + suffix)
             }
 
             saveFile(document, "colors_dynamic_$suffix.xml")
         }
+    }
+
+    // Generates a `layoutlib_color_palettes.xml` containing a range of valid color palette values
+    // to be used in layoutlib for previewing purposes in Android Studio
+    @Test
+    fun generateLayoutlibColorPalettes() {
+        val document = buildDoc<Any>()
+        val themes = document.createElement("themes")
+        document.appendWithBreak(themes)
+
+        val seeds = intArrayOf(-4899820, -10179839, -10185249, -201146)
+        val styles =
+            intArrayOf(
+                ThemeStyle.SPRITZ,
+                ThemeStyle.TONAL_SPOT,
+                ThemeStyle.VIBRANT,
+                ThemeStyle.EXPRESSIVE,
+                ThemeStyle.RAINBOW,
+                ThemeStyle.FRUIT_SALAD,
+                ThemeStyle.MONOCHROMATIC,
+            )
+        val styleNames =
+            arrayOf(
+                "spritz",
+                "tonal_spot",
+                "vibrant",
+                "expressive",
+                "rainbow",
+                "fruit_salad",
+                "monochromatic",
+            )
+
+        for (i in seeds.indices) {
+            val seed = seeds[i]
+            val seedHex = "#" + seed.toRGBHex()
+            for (j in styles.indices) {
+                val styleValue = styles[j]
+                val styleName = styleNames[j]
+
+                val theme = document.createElement("theme")
+                theme.setAttribute("seed", seedHex)
+                theme.setAttribute("style", styleName)
+                themes.appendWithBreak(theme)
+
+                arrayOf(false, true).forEach { isDark ->
+                    val suffix = if (isDark) "_dark" else "_light"
+                    val colorScheme = ColorScheme(seed, isDark, styleValue)
+                    val dynamicScheme = colorScheme.materialScheme
+
+                    DynamicColors.getAllAccentPalette().forEach { (name, color) ->
+                        val resName = "system_$name$suffix"
+                        val colorHex = "#" + color.getArgb(dynamicScheme).toRGBHex()
+                        theme.createColorEntry(resName, colorHex)
+                    }
+                    DynamicColors.getAllNeutralPalette().forEach { (name, color) ->
+                        val resName = "system_$name$suffix"
+                        val colorHex = "#" + color.getArgb(dynamicScheme).toRGBHex()
+                        theme.createColorEntry(resName, colorHex)
+                    }
+                    DynamicColors.getAllDynamicColorsMapped().forEach { (name, color) ->
+                        val resName = "system_$name$suffix"
+                        val colorHex = "#" + color.getArgb(dynamicScheme).toRGBHex()
+                        theme.createColorEntry(resName, colorHex)
+                    }
+                    DynamicColors.getCustomColorsMapped().forEach { (name, color) ->
+                        val resName = "system_$name$suffix"
+                        val colorHex = "#" + color.getArgb(dynamicScheme).toRGBHex()
+                        theme.createColorEntry(resName, colorHex)
+                    }
+                }
+            }
+        }
+        saveFile(document, "layoutlib_color_palettes.xml")
     }
 
     @Test
@@ -330,18 +394,15 @@ class ColorSchemeTest {
         val existingFields = rClass.declaredFields.map { it.name }.toSet()
 
         arrayOf("_light", "_dark").forEach { suffix ->
-            DynamicColors.getAllDynamicColorsMapped().forEach {
-                val name = "system_" + it.first + suffix
-                if (!existingFields.contains(name)) {
-                    group.createEntry("public", arrayOf(Pair("name", name)), null)
+            DynamicColors.getAllDynamicColorsMapped().forEach { (name, _) ->
+                val nameWithSuffix = "system_" + name + suffix
+                if (!existingFields.contains(nameWithSuffix)) {
+                    group.createEntry(
+                        "public",
+                        arrayOf(android.util.Pair("name", nameWithSuffix)),
+                        null,
+                    )
                 }
-            }
-        }
-
-        DynamicColors.getFixedColorsMapped().forEach {
-            val name = "system_${it.first}"
-            if (!existingFields.contains(name)) {
-                group.createEntry("public", arrayOf(Pair("name", name)), null)
             }
         }
 
@@ -394,12 +455,12 @@ private fun Element.createColorEntry(name: String, value: Int, comment: String? 
 }
 
 private fun Element.createColorEntry(name: String, value: String, comment: String? = null) {
-    this.createEntry("color", arrayOf(Pair("name", name)), value, comment)
+    this.createEntry("color", arrayOf(android.util.Pair("name", name)), value, comment)
 }
 
 private fun Element.createEntry(
     tagName: String,
-    attrs: Array<Pair<String, String>>,
+    attrs: Array<android.util.Pair<String, String>>,
     value: String?,
     comment: String? = null,
 ) {

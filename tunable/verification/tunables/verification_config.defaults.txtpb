@@ -1,0 +1,4 @@
+# proto-file: verification_config.proto
+# proto-message: com.android.tunable.verification.VerificationConfig
+
+test_value: 42.0

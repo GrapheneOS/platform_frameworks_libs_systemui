@@ -19,6 +19,7 @@ package {
 // The weather effects library only contains rendering logic.
 android_library {
     name: "WeatherEffectsGraphicsLib",
+    strict_deps: "error",
     sdk_version: "system_current",
     // min_sdk version must be specified to not compile against platform apis.
     // Using HardwareBufferRenderer requires minimum of 34.
@@ -26,6 +27,7 @@ android_library {
     static_libs: [
         // Do not add Torus dependency here, since this package is only for rendering. The host app
         // will include Torus or Livewallpaper frameworks.
+        "androidx.annotation_annotation",
         "androidx.appcompat_appcompat",
         "//frameworks/libs/systemui:com_android_systemui_shared_flags_lib",
     ],
@@ -45,6 +47,7 @@ android_library {
 // Debug app.
 android_app {
     name: "WeatherEffectsDebug",
+    strict_deps: "error",
     manifest: "debug/AndroidManifest.xml",
     owner: "google",
     platform_apis: true,
@@ -62,15 +65,23 @@ android_app {
         "debug/assets",
     ],
     static_libs: [
-        "androidx.slice_slice-core",
+        "androidx.activity_activity",
+        "androidx.annotation_annotation",
+        "androidx.appcompat_appcompat",
+        "androidx.core_core",
+        "androidx.core_core-ktx",
+        "androidx.fragment_fragment",
+        "androidx.lifecycle_lifecycle-common",
+        "androidx.lifecycle_lifecycle-viewmodel",
+        "androidx.navigationevent_navigationevent",
+        "androidx.savedstate_savedstate",
         "androidx.slice_slice-builders",
+        "androidx.slice_slice-core",
+        "androidx-constraintlayout_constraintlayout",
         "dagger2",
         "jsr330", // Dagger inject annotations.
-        "kotlinx_coroutines_android",
         "kotlinx_coroutines",
-        "androidx.core_core-ktx",
-        "androidx.appcompat_appcompat",
-        "androidx-constraintlayout_constraintlayout",
+        "kotlinx_coroutines_android",
         "toruslib",
         "WeatherEffectsGraphicsLib",
     ],
@@ -85,6 +96,7 @@ android_app {
 
 android_test {
     name: "weathereffects_tests",
+    strict_deps: "error",
     instrumentation_for: "WeatherEffectsDebug",
     manifest: "AndroidManifest.xml",
     test_suites: ["general-tests"],
@@ -95,12 +107,18 @@ android_test {
         "tests/src/**/*.kt",
     ],
     static_libs: [
-        "WeatherEffectsGraphicsLib",
-        "androidx.test.rules",
-        "androidx.test.ext.junit",
         "androidx.test.core",
+        "androidx.test.core-nodeps",
+        "androidx.test.ext.junit",
+        "androidx.test.ext.junit-nodeps",
+        "androidx.test.monitor-nodeps",
+        "androidx.test.rules",
         "androidx.test.runner",
+        "androidx.test.runner-nodeps",
+        "junit",
+        "kotlinx_coroutines",
         "kotlinx_coroutines_test",
         "truth",
+        "WeatherEffectsGraphicsLib",
     ],
 }

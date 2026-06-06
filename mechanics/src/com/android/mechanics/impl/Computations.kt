@@ -17,11 +17,13 @@
 package com.android.mechanics.impl
 
 import android.util.Log
+import androidx.annotation.CallSuper
 import androidx.compose.ui.util.fastCoerceAtLeast
 import androidx.compose.ui.util.fastCoerceIn
 import androidx.compose.ui.util.fastIsFinite
 import androidx.compose.ui.util.lerp
 import com.android.mechanics.MotionValue.Companion.TAG
+import com.android.mechanics.haptics.BreakpointHaptics
 import com.android.mechanics.spec.Guarantee
 import com.android.mechanics.spec.InputDirection
 import com.android.mechanics.spec.Mapping
@@ -32,24 +34,41 @@ import com.android.mechanics.spring.SpringState
 import com.android.mechanics.spring.calculateUpdatedState
 
 internal abstract class Computations : CurrentFrameInput, LastFrameState, StaticConfig {
-    internal class ComputedValues(
+    internal data class ComputedValues(
         val segment: SegmentData,
         val guarantee: GuaranteeState,
         val animation: DiscontinuityAnimation,
+        val breakpointHaptics: BreakpointHaptics?,
     )
 
     // currentComputedValues input
-    private var memoizedSpec: MotionSpec? = null
+    private var memoizedSpec: MotionSpec = MotionSpec.InitiallyUndefined
     private var memoizedInput: Float = Float.MIN_VALUE
     private var memoizedAnimationTimeNanos: Long = Long.MIN_VALUE
     private var memoizedDirection: InputDirection = InputDirection.Min
 
     // currentComputedValues output
-    private lateinit var memoizedComputedValues: ComputedValues
+    private var memoizedComputedValues: ComputedValues =
+        ComputedValues(
+            MotionSpec.InitiallyUndefined.segmentAtInput(memoizedInput, memoizedDirection),
+            GuaranteeState.Inactive,
+            DiscontinuityAnimation.None,
+            BreakpointHaptics.None,
+        )
 
     internal val currentComputedValues: ComputedValues
         get() {
             val currentSpec: MotionSpec = spec
+            if (currentSpec === MotionSpec.InitiallyUndefined) {
+                requireNoMotionSpecSet()
+                return memoizedComputedValues
+            }
+
+            if (memoizedSpec === MotionSpec.InitiallyUndefined) {
+                snapToInput()
+                return memoizedComputedValues
+            }
+
             val currentInput: Float = currentInput
             val currentAnimationTimeNanos: Long = currentAnimationTimeNanos
             val currentDirection: InputDirection = currentDirection
@@ -99,13 +118,15 @@ internal abstract class Computations : CurrentFrameInput, LastFrameState, Static
                     animationTimeNanos = currentAnimationTimeNanos,
                 )
 
-            return ComputedValues(segment, guarantee, animation).also {
+            val breakpointHaptics = computeBreakpointHaptics(segment, segmentChange)
+
+            return ComputedValues(segment, guarantee, animation, breakpointHaptics).also {
                 memoizedComputedValues = it
             }
         }
 
     // currentSpringState input
-    private var memoizedAnimation: DiscontinuityAnimation? = null
+    private var memoizedAnimation: DiscontinuityAnimation = DiscontinuityAnimation.None
     private var memoizedTimeNanos: Long = Long.MIN_VALUE
 
     // currentSpringState output
@@ -129,15 +150,15 @@ internal abstract class Computations : CurrentFrameInput, LastFrameState, Static
                 lastSegment.spec == spec &&
                 lastSegment.isValidForInput(currentInput, currentDirection)
 
-    val output: Float
+    val computedOutput: Float
         get() =
             if (isSameSegmentAndAtRest) {
                 lastSegment.mapping.map(currentInput)
             } else {
-                outputTarget + currentSpringState.displacement
+                computedOutputTarget + currentSpringState.displacement
             }
 
-    val outputTarget: Float
+    val computedOutputTarget: Float
         get() =
             if (isSameSegmentAndAtRest) {
                 lastSegment.mapping.map(currentInput)
@@ -145,7 +166,7 @@ internal abstract class Computations : CurrentFrameInput, LastFrameState, Static
                 currentComputedValues.segment.mapping.map(currentInput)
             }
 
-    val isStable: Boolean
+    val computedIsStable: Boolean
         get() =
             if (isSameSegmentAndAtRest) {
                 true
@@ -160,7 +181,7 @@ internal abstract class Computations : CurrentFrameInput, LastFrameState, Static
      * segment with a [Mapping.Fixed], and that mapping's value has not changed from the previous
      * frame.
      */
-    val isOutputFixed: Boolean
+    val computedIsOutputFixed: Boolean
         get() {
             if (lastSpringState != SpringState.AtRest) {
                 // The spring is still settling.
@@ -193,7 +214,7 @@ internal abstract class Computations : CurrentFrameInput, LastFrameState, Static
             }
         }
 
-    fun <T> semanticState(semanticKey: SemanticKey<T>): T? {
+    fun <T> computedSemanticState(semanticKey: SemanticKey<T>): T? {
         return with(if (isSameSegmentAndAtRest) lastSegment else currentComputedValues.segment) {
             spec.semanticState(semanticKey, key)
         }
@@ -215,6 +236,32 @@ internal abstract class Computations : CurrentFrameInput, LastFrameState, Static
 
         val frameDuration = frameDurationNanos / 1_000_000_000.0
         return (directMappedDelta / frameDuration).toFloat()
+    }
+
+    /**
+     * Immediately ends all animations, and updates the output to the target state.
+     *
+     * Currently only used when transitionong from InitiallyUndefined -> spec, requires more tests
+     * before making available as API.
+     */
+    @CallSuper
+    protected open fun snapToInput() {
+        memoizedSpec = spec
+        memoizedInput = currentInput
+        memoizedAnimationTimeNanos = currentAnimationTimeNanos
+        memoizedDirection = currentDirection
+
+        memoizedComputedValues =
+            ComputedValues(
+                memoizedSpec.segmentAtInput(memoizedInput, memoizedDirection),
+                GuaranteeState.Inactive,
+                DiscontinuityAnimation.None,
+                BreakpointHaptics.None,
+            )
+
+        memoizedAnimation = DiscontinuityAnimation.None
+        memoizedTimeNanos = currentAnimationTimeNanos
+        memoizedSpringState = SpringState.AtRest
     }
 
     /**
@@ -612,5 +659,44 @@ internal abstract class Computations : CurrentFrameInput, LastFrameState, Static
                 updatedSpringState
             }
         }
+    }
+
+    private fun computeBreakpointHaptics(
+        segment: SegmentData,
+        segmentChange: SegmentChangeType,
+    ): BreakpointHaptics? =
+        when (segmentChange) {
+            SegmentChangeType.Traverse -> segment.entryBreakpoint.breakpointHaptics
+            else -> null
+        }
+
+    /**
+     * Precondition to ensure that this [Computations] has not yet been initialized with a
+     * MotionSpec other than [MotionSpec.InitiallyUndefined].
+     *
+     * This precondition is added since the desired behavior of the MotionValue when toggling back
+     * to a [MotionSpec.InitiallyUndefined] spec is unclear. If there is a compelling usecase, this
+     * restriction could be lifted.
+     */
+    private fun requireNoMotionSpecSet() {
+        // A MotionValue's spec can be MotionValue.Undefined initially. However, once a real spec
+        // has been set, it cannot be changed back to MotionValue.Undefined.
+
+        require(memoizedSpec == MotionSpec.InitiallyUndefined) {
+            // memoizedSpec is only ever Undefined initially, before a motionSpec was set.
+            //  This is used as a signal to detect if a user switches back to Undefined.
+            "MotionSpec must not be changed back to undefined!\n" +
+                " MotionValue: $label\n" +
+                " last MotionSpec: $memoizedSpec"
+        }
+
+        // memoizedComputedValues must not have been reassigned either.
+        require(
+            with(memoizedComputedValues) {
+                segment.spec == MotionSpec.InitiallyUndefined &&
+                    guarantee == GuaranteeState.Inactive &&
+                    animation == DiscontinuityAnimation.None
+            }
+        )
     }
 }

@@ -18,13 +18,19 @@ package com.android.systemui.monet;
 
 
 import android.annotation.ColorInt;
+import android.annotation.NonNull;
+import android.annotation.Size;
 import android.app.WallpaperColors;
+import android.content.theming.ThemeStyle;
 import android.graphics.Color;
 
 import com.android.internal.graphics.ColorUtils;
 
+import com.google.ux.material.libmonet.dynamiccolor.ColorSpec.SpecVersion;
 import com.google.ux.material.libmonet.dynamiccolor.DynamicScheme;
+import com.google.ux.material.libmonet.dynamiccolor.DynamicScheme.Platform;
 import com.google.ux.material.libmonet.hct.Hct;
+import com.google.ux.material.libmonet.scheme.SchemeCmf;
 import com.google.ux.material.libmonet.scheme.SchemeContent;
 import com.google.ux.material.libmonet.scheme.SchemeExpressive;
 import com.google.ux.material.libmonet.scheme.SchemeFruitSalad;
@@ -47,14 +53,15 @@ import java.util.stream.Collectors;
 @Deprecated
 public class ColorScheme {
     public static final int GOOGLE_BLUE = 0xFF1b6ef3;
+    public static final float CONTRAST = 0.0f;
     private static final float ACCENT1_CHROMA = 48.0f;
     private static final int MIN_CHROMA = 5;
 
     @ColorInt
-    private final int mSeed;
+    private final List<Integer> mSeeds;
     private final boolean mIsDark;
-    @Style.Type
-    private final  int mStyle;
+    @ThemeStyle.Type
+    private final int mStyle;
     private final DynamicScheme mMaterialScheme;
     private final TonalPalette mAccent1;
     private final TonalPalette mAccent2;
@@ -62,37 +69,64 @@ public class ColorScheme {
     private final TonalPalette mNeutral1;
     private final TonalPalette mNeutral2;
     private final TonalPalette mError;
-    private final Hct mProposedSeedHct;
+    private final List<Hct> mProposedSeedHcts;
+    private final double mContrast;
 
 
-    public ColorScheme(@ColorInt int seed, boolean isDark, @Style.Type int style,
-            double contrastLevel) {
+    public ColorScheme(@ColorInt int seed, boolean isDark, @ThemeStyle.Type int style,
+            double contrastLevel, SpecVersion specVersion, Platform platform) {
+        this(List.of(seed), isDark, style, contrastLevel, specVersion, platform);
+    }
 
-        this.mSeed = seed;
+    public ColorScheme(@NonNull @Size(min = 1) List<Integer> seeds, boolean isDark,
+            @ThemeStyle.Type int style,
+            double contrastLevel, SpecVersion specVersion, Platform platform) {
+
+        this.mSeeds = seeds;
         this.mIsDark = isDark;
         this.mStyle = style;
+        this.mContrast = contrastLevel;
 
-        mProposedSeedHct = Hct.fromInt(seed);
-        Hct seedHct = Hct.fromInt(
-                seed == Color.TRANSPARENT
-                        ? GOOGLE_BLUE
-                        : (style != Style.CONTENT
-                                && mProposedSeedHct.getChroma() < 5
-                                ? GOOGLE_BLUE
-                                : seed));
+        mProposedSeedHcts = seeds.stream().map(Hct::fromInt).toList();
+
+        List<Hct> seedHcts = mSeeds.stream().map(seed -> {
+            Hct proposedSeedHct = Hct.fromInt(seed);
+
+            return Hct.fromInt(
+                    seed == Color.TRANSPARENT
+                            ? GOOGLE_BLUE
+                            : (style != ThemeStyle.CONTENT
+                                    && proposedSeedHct.getChroma() < 5
+                                    ? GOOGLE_BLUE
+                                    : seed));
+        }).toList();
 
         mMaterialScheme = switch (style) {
-            case Style.SPRITZ -> new SchemeNeutral(seedHct, isDark, contrastLevel);
-            case Style.TONAL_SPOT -> new SchemeTonalSpot(seedHct, isDark, contrastLevel);
-            case Style.VIBRANT -> new SchemeVibrant(seedHct, isDark, contrastLevel);
-            case Style.EXPRESSIVE -> new SchemeExpressive(seedHct, isDark, contrastLevel);
-            case Style.RAINBOW -> new SchemeRainbow(seedHct, isDark, contrastLevel);
-            case Style.FRUIT_SALAD -> new SchemeFruitSalad(seedHct, isDark, contrastLevel);
-            case Style.CONTENT -> new SchemeContent(seedHct, isDark, contrastLevel);
-            case Style.MONOCHROMATIC -> new SchemeMonochrome(seedHct, isDark, contrastLevel);
+            case ThemeStyle.SPRITZ -> new SchemeNeutral(seedHcts, isDark, contrastLevel,
+                    specVersion,
+                    platform);
+            case ThemeStyle.TONAL_SPOT -> new SchemeTonalSpot(seedHcts, isDark, contrastLevel,
+                    specVersion, platform);
+            case ThemeStyle.VIBRANT -> new SchemeVibrant(seedHcts, isDark, contrastLevel,
+                    specVersion, platform);
+            case ThemeStyle.EXPRESSIVE -> new SchemeExpressive(seedHcts, isDark, contrastLevel,
+                    specVersion, platform);
+            case ThemeStyle.RAINBOW -> new SchemeRainbow(seedHcts, isDark, contrastLevel,
+                    specVersion, platform);
+            case ThemeStyle.FRUIT_SALAD -> new SchemeFruitSalad(seedHcts, isDark, contrastLevel,
+                    specVersion, platform);
+            case ThemeStyle.CONTENT -> new SchemeContent(seedHcts, isDark, contrastLevel,
+                    specVersion, platform);
+            case ThemeStyle.MONOCHROMATIC -> new SchemeMonochrome(seedHcts, isDark, contrastLevel,
+                    specVersion, platform);
+            case ThemeStyle.CMF -> new SchemeCmf(seedHcts, isDark, contrastLevel,
+                    specVersion, platform);
+
+
             // SystemUI Schemes
-            case Style.CLOCK -> new SchemeClock(seedHct, isDark, contrastLevel);
-            case Style.CLOCK_VIBRANT -> new SchemeClockVibrant(seedHct, isDark, contrastLevel);
+            case ThemeStyle.CLOCK -> new SchemeClock(seedHcts.getFirst(), isDark, contrastLevel);
+            case ThemeStyle.CLOCK_VIBRANT -> new SchemeClockVibrant(seedHcts.getFirst(), isDark,
+                    contrastLevel);
             default -> throw new IllegalArgumentException("Unknown style: " + style);
         };
 
@@ -104,20 +138,39 @@ public class ColorScheme {
         mError = new TonalPalette(mMaterialScheme.errorPalette);
     }
 
-    public ColorScheme(@ColorInt int seed, boolean darkTheme) {
-        this(seed, darkTheme, Style.TONAL_SPOT);
+    public ColorScheme(@ColorInt int seed, boolean isDark, @ThemeStyle.Type int style,
+            double contrastLevel) {
+        this(seed, isDark, style, contrastLevel, SpecVersion.SPEC_2026,
+                DynamicScheme.DEFAULT_PLATFORM);
     }
 
-    public ColorScheme(@ColorInt int seed, boolean darkTheme, @Style.Type int style) {
+    public ColorScheme(@ColorInt int seed, boolean darkTheme) {
+        this(seed, darkTheme, ThemeStyle.TONAL_SPOT);
+    }
+
+    public ColorScheme(@ColorInt int seed, boolean darkTheme, @ThemeStyle.Type int style) {
         this(seed, darkTheme, style, 0.0);
     }
 
-    public ColorScheme(WallpaperColors wallpaperColors, boolean darkTheme, @Style.Type int style) {
-        this(getSeedColor(wallpaperColors, style != Style.CONTENT), darkTheme, style);
+    public ColorScheme(@ColorInt List<Integer> seeds, boolean darkTheme) {
+        this(seeds, darkTheme, ThemeStyle.TONAL_SPOT, 0.0, SpecVersion.SPEC_2026,
+                DynamicScheme.DEFAULT_PLATFORM);
+    }
+
+    public ColorScheme(@ColorInt List<Integer> seeds, boolean darkTheme,
+            @ThemeStyle.Type int style) {
+        this(seeds, darkTheme, style, 0.0, SpecVersion.SPEC_2026,
+                DynamicScheme.DEFAULT_PLATFORM);
+    }
+
+    public ColorScheme(WallpaperColors wallpaperColors, boolean darkTheme,
+            @ThemeStyle.Type int style) {
+        this(getSeedColors(wallpaperColors, style != ThemeStyle.CONTENT), darkTheme, style, 0.0,
+                SpecVersion.SPEC_2026, DynamicScheme.DEFAULT_PLATFORM);
     }
 
     public ColorScheme(WallpaperColors wallpaperColors, boolean darkTheme) {
-        this(wallpaperColors, darkTheme, Style.TONAL_SPOT);
+        this(wallpaperColors, darkTheme, ThemeStyle.TONAL_SPOT);
     }
 
     public int getBackgroundColor() {
@@ -133,14 +186,18 @@ public class ColorScheme {
     }
 
     public double getSeedTone() {
-        return 1000d - mProposedSeedHct.getTone() * 10d;
+        return 1000d - mProposedSeedHcts.getFirst().getTone() * 10d;
     }
 
     public int getSeed() {
-        return mSeed;
+        return mSeeds.getFirst();
     }
 
-    @Style.Type
+    public List<Integer> getSeeds() {
+        return mSeeds;
+    }
+
+    @ThemeStyle.Type
     public int getStyle() {
         return mStyle;
     }
@@ -176,7 +233,8 @@ public class ColorScheme {
     @Override
     public String toString() {
         return "ColorScheme {\n"
-                + "  seed color: " + stringForColor(mSeed) + "\n"
+                + "  seed colors: " + mSeeds.stream().map(ColorScheme::stringForColor).collect(
+                Collectors.joining(", ")) + "\n"
                 + "  style: " + mStyle + "\n"
                 + "  palettes: \n"
                 + "  " + humanReadable("PRIMARY", mAccent1.allShades) + "\n"
@@ -315,6 +373,41 @@ public class ColorScheme {
         }
 
         return seeds;
+    }
+
+    /**
+     * Checks is this ColorScheme is equivalent to another
+     *
+     * @param otherScheme The other ColorScheme to compare with
+     */
+    public boolean hasSamePalette(ColorScheme otherScheme) {
+        return this.getAccent1().allShadesMapped
+                .equals(otherScheme.getAccent1().allShadesMapped)
+                && this.getAccent2().allShadesMapped
+                .equals(otherScheme.getAccent2().allShadesMapped)
+                && this.getAccent3().allShadesMapped
+                .equals(otherScheme.getAccent3().allShadesMapped)
+                && this.getNeutral1().allShadesMapped
+                .equals(otherScheme.getNeutral1().allShadesMapped)
+                && this.getNeutral2().allShadesMapped
+                .equals(otherScheme.getNeutral2().allShadesMapped)
+                && this.getError().allShadesMapped
+                .equals(otherScheme.getError().allShadesMapped);
+    }
+
+    /**
+     * Checks is this ColorScheme is equivalent to another
+     *
+     * @param otherScheme The other ColorScheme to compare with
+     */
+    public boolean hasSameProperties(ColorScheme otherScheme) {
+        if (otherScheme.mStyle != this.mStyle) return false;
+        if (otherScheme.mIsDark != this.mIsDark) return false;
+        if (otherScheme.mContrast != this.mContrast) return false;
+        if (!otherScheme.mSeeds.equals(this.mSeeds)) return false;
+        if (otherScheme.mMaterialScheme.variant != this.mMaterialScheme.variant) return false;
+        if (otherScheme.mMaterialScheme.platform != this.mMaterialScheme.platform) return false;
+        return true;
     }
 
     /**

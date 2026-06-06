@@ -21,6 +21,9 @@ import androidx.compose.ui.util.fastForEach
 import com.android.mechanics.MotionValue.Companion.StableThresholdEffect
 import com.android.mechanics.debug.DebugInspector
 import com.android.mechanics.debug.FrameData
+import com.android.mechanics.haptics.BreakpointHaptics
+import com.android.mechanics.haptics.HapticPlayer
+import com.android.mechanics.haptics.SegmentHaptics
 import com.android.mechanics.impl.Computations
 import com.android.mechanics.impl.DiscontinuityAnimation
 import com.android.mechanics.impl.GuaranteeState
@@ -49,9 +52,10 @@ class ViewMotionValue
 constructor(
     initialInput: Float,
     gestureContext: ViewGestureContext,
-    initialSpec: MotionSpec = MotionSpec.Empty,
+    initialSpec: MotionSpec = MotionSpec.Identity,
     label: String? = null,
     stableThreshold: Float = StableThresholdEffect,
+    hapticPlayer: HapticPlayer = HapticPlayer.NoPlayer,
 ) : DisposableHandle {
 
     private val impl =
@@ -62,6 +66,7 @@ constructor(
             initialSpec,
             stableThreshold,
             label,
+            hapticPlayer = hapticPlayer,
         )
 
     var input: Float by impl::currentInput
@@ -69,7 +74,7 @@ constructor(
     var spec: MotionSpec by impl::spec
 
     /** Animated [output] value. */
-    val output: Float by impl::output
+    val output: Float by impl::computedOutput
 
     /**
      * [output] value, but without animations.
@@ -78,10 +83,10 @@ constructor(
      *
      * While [isStable], [outputTarget] and [output] are the same value.
      */
-    val outputTarget: Float by impl::outputTarget
+    val outputTarget: Float by impl::computedOutputTarget
 
     /** Whether an animation is currently running. */
-    val isStable: Boolean by impl::isStable
+    val isStable: Boolean by impl::computedIsStable
 
     /**
      * The current value for the [SemanticKey].
@@ -89,7 +94,7 @@ constructor(
      * `null` if not defined in the spec.
      */
     operator fun <T> get(key: SemanticKey<T>): T? {
-        return impl.semanticState(key)
+        return impl.computedSemanticState(key)
     }
 
     /** The current segment used to compute the output. */
@@ -140,7 +145,7 @@ constructor(
                         impl.lastSpringState,
                         impl.lastSegment,
                         impl.lastAnimation,
-                        impl.isOutputFixed,
+                        impl.computedIsOutputFixed,
                     ),
                     impl.isActive,
                     impl.animationFrameDriver.isRunning,
@@ -159,6 +164,7 @@ private class ImperativeComputations(
     initialSpec: MotionSpec,
     override val stableThreshold: Float,
     override val label: String?,
+    private val hapticPlayer: HapticPlayer,
 ) : Computations(), GestureContextUpdateListener {
 
     init {
@@ -205,6 +211,7 @@ private class ImperativeComputations(
     override var lastInput: Float = currentInput
     override var lastGestureDragOffset: Float = currentGestureDragOffset
     override var directMappedVelocity: Float = 0f
+    override var lastHapticsTimeNanos: Long = -1L
     var lastDirection: InputDirection = currentDirection
 
     // ---- Lifecycle ------------------------------------------------------------------------------
@@ -222,9 +229,9 @@ private class ImperativeComputations(
             repeatMode = ValueAnimator.RESTART
             repeatCount = ValueAnimator.INFINITE
             start()
-            pause()
             addUpdateListener {
                 val isAnimationFinished = updateOutputValue(currentPlayTime)
+                debugInspector?.isAnimating = !isAnimationFinished
                 if (isAnimationFinished) {
                     pause()
                 }
@@ -234,14 +241,12 @@ private class ImperativeComputations(
     fun ensureFrameRequested() {
         if (animationFrameDriver.isPaused) {
             animationFrameDriver.resume()
-            debugInspector?.isAnimating = true
         }
     }
 
     fun pauseFrameRequests() {
         if (animationFrameDriver.isRunning) {
             animationFrameDriver.pause()
-            debugInspector?.isAnimating = false
         }
     }
 
@@ -286,9 +291,11 @@ private class ImperativeComputations(
                     currentSpringState,
                     currentValues.segment,
                     currentValues.animation,
-                    isOutputFixed,
+                    computedIsOutputFixed,
                 )
         }
+
+        if (currentValues.segment.spec == MotionSpec.InitiallyUndefined) return true
 
         listeners.fastForEach { it.onMotionValueUpdated(motionValue) }
 
@@ -299,10 +306,12 @@ private class ImperativeComputations(
         } else {
             directMappedVelocity = 0f
         }
+        var breakpointHaptics: BreakpointHaptics? = null
 
-        var isAnimationFinished = isStable
+        var isAnimationFinished = computedIsStable
         if (lastSegment != currentValues.segment) {
             lastSegment = currentValues.segment
+            breakpointHaptics = currentValues.breakpointHaptics
             isAnimationFinished = false
         }
 
@@ -339,6 +348,33 @@ private class ImperativeComputations(
         lastFrameTimeNanos = currentAnimationTimeNanos
         isAnimatingUninterrupted = !isAnimationFinished
 
+        // Perform haptics
+        if (breakpointHaptics != null) {
+            performBreakpointHapticFeedback(breakpointHaptics)
+        } else {
+            performSegmentHapticFeedback(lastSegment.haptics)
+        }
+
         return isAnimationFinished
+    }
+
+    private fun performSegmentHapticFeedback(segmentHaptics: SegmentHaptics) {
+        val timeDelta = currentAnimationTimeNanos - lastHapticsTimeNanos
+        if (timeDelta < hapticPlayer.getPlaybackIntervalNanos()) return
+
+        val spatialInputPx = computedOutput
+        val velocityPxPerSec = directMappedVelocity // we assume this is always in px/sec.
+        lastHapticsTimeNanos = currentAnimationTimeNanos
+        hapticPlayer.playSegmentHaptics(segmentHaptics, spatialInputPx, velocityPxPerSec)
+    }
+
+    private fun performBreakpointHapticFeedback(breakpointHaptics: BreakpointHaptics) {
+        val timeDelta = currentAnimationTimeNanos - lastHapticsTimeNanos
+        if (timeDelta < hapticPlayer.getPlaybackIntervalNanos()) return
+
+        val spatialInputPx = computedOutput
+        val velocityPxPerSec = directMappedVelocity // we assume this is always in px/sec.
+        lastHapticsTimeNanos = currentAnimationTimeNanos
+        hapticPlayer.playBreakpointHaptics(breakpointHaptics, spatialInputPx, velocityPxPerSec)
     }
 }

@@ -1,0 +1,75 @@
+// Copyright (C) 2026 The Android Open Source Project
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package {
+    default_team: "trendy_team_motion",
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+genrule {
+    name: "com.android.tunable.verification_tunable_gen",
+    defaults: ["tunable_definitions_gen_defaults"],
+    srcs: [
+        "tunables/*.defaults.txtpb",
+        "tunables/*.proto",
+    ],
+    out: ["com.android.tunable.verification_tunable_gen.srcjar"],
+}
+
+java_library {
+    name: "com.android.tunable.verification_tunable",
+    strict_deps: "error",
+    defaults: ["tunable_definitions_defaults"],
+    srcs: [
+        ":com.android.tunable.verification_tunable_gen",
+    ],
+}
+
+android_test {
+    name: "com.android.tunable.verification_test",
+    strict_deps: "error",
+    manifest: "AndroidManifest.xml",
+    static_libs: [
+        "androidx.compose.animation_animation-core",
+        "androidx.compose.runtime_runtime",
+        "androidx.compose.material3_material3",
+        "androidx.test.ext.junit-nodeps",
+        "androidx.test.ext.truth",
+        "androidx.test.monitor-nodeps",
+        "androidx.test.rules",
+        "com.android.tunable",
+        "com.android.tunable_types",
+        "com.android.tunable.verification_tunable",
+        "com_android_systemui_shared_flags_lib",
+        "flag-junit",
+        "flag-junit-base",
+        "junit",
+        "kotlin-test",
+        "kotlinx_coroutines",
+        "kotlinx_coroutines_test",
+        "libprotobuf-java-lite",
+        "platform-test-annotations",
+        "truth",
+    ],
+    test_suites: ["device-tests"],
+    srcs: [
+        "src/test/kotlin/**/*.kt",
+    ],
+    kotlincflags: [
+        "-Xjvm-default=all",
+    ],
+    associates: [
+        "com.android.tunable",
+    ],
+}

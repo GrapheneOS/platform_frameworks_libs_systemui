@@ -17,7 +17,9 @@
 package com.google.android.msdl.domain
 
 import android.os.Vibrator
+import android.os.multisensory.MultisensoryManager
 import android.util.Log
+import androidx.annotation.RequiresFlag
 import com.google.android.msdl.data.model.FeedbackLevel
 import com.google.android.msdl.data.model.HapticComposition
 import com.google.android.msdl.data.model.MSDLToken
@@ -97,6 +99,36 @@ interface MSDLPlayer {
                 useHapticFeedbackForToken ?: createHapticFallbackDecisionMap(vibrator, repository)
 
             return MSDLPlayerImpl(repository, vibrator, executor, shouldUseFallbackForToken)
+        }
+
+        /**
+         * Create a new [MSDLPlayer] that leverages the [MultisensoryManager] service for playback.
+         *
+         * For Playback requests of tokens with [InteractionProperties] are delegated to the device
+         * vibrator is used. For all other playback request, the [MultisensoryManager] is the
+         * delegate to deliver the corresponding feedback.
+         *
+         * @param[multisensoryManager] The [MultisensoryManager] that plays tokenized audio-haptic
+         *   feedback.
+         * @param[vibrator] The [Vibrator] this player will use for haptic playback when the
+         *   [MultisensoryManager] is not used.
+         * @param[executor] An [Executor] to schedule haptic playback.
+         */
+        @RequiresFlag("android.os.multisensory.enable_multisensory_feedback")
+        fun createDelegatePlayer(
+            multisensoryManager: MultisensoryManager,
+            vibrator: Vibrator?,
+            executor: Executor = Executors.newSingleThreadExecutor(),
+        ): MSDLPlayer {
+            if (vibrator == null) {
+                Log.w(
+                    "MSDLPlayer",
+                    "A null vibrator was used to create a MSDLPlayer. An empty player was created",
+                )
+                return EmptyMSDLPlayer()
+            } else {
+                return MultisensoryDelegate(multisensoryManager, vibrator, executor)
+            }
         }
 
         private fun createHapticFallbackDecisionMap(

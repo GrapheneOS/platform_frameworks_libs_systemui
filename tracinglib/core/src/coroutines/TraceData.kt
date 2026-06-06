@@ -18,11 +18,9 @@
 
 package com.android.app.tracing.coroutines
 
+import android.annotation.SuppressLint
 import android.os.Trace
-import com.android.app.tracing.beginSlice
-import com.android.app.tracing.coroutines.DebugSysProps.coroutineTracingEnabled
-import com.android.app.tracing.endSlice
-import com.android.systemui.util.Compile
+import com.android.app.tracing.coroutines.TracingProperties.coroutineTracingEnabled
 import java.util.ArrayDeque
 import kotlin.contracts.ExperimentalContracts
 import kotlin.math.max
@@ -34,18 +32,14 @@ import kotlinx.coroutines.CoroutineStart.UNDISPATCHED
  *
  * @see traceCoroutine
  */
-private typealias TraceSection = String
+internal typealias TraceSection = String
 
 /** Use a final subclass to avoid virtual calls (b/316642146). */
 @PublishedApi
 internal class TraceDataThreadLocal : ThreadLocal<TraceStorage?>() {
     override fun initialValue(): TraceStorage? {
-        return if (
-            Compile.IS_DEBUG &&
-                com.android.systemui.Flags.coroutineTracing() &&
-                coroutineTracingEnabled
-        ) {
-            TraceStorage(null)
+        return if (coroutineTracingEnabled) {
+            TraceStorage()
         } else {
             null
         }
@@ -53,17 +47,13 @@ internal class TraceDataThreadLocal : ThreadLocal<TraceStorage?>() {
 }
 
 /**
- * There should only be one instance of this class per thread.
- *
- * @param openSliceCount ThreadLocal counter for how many open trace sections there are on the
- *   current thread. This is needed because it is possible that on a multi-threaded dispatcher, one
- *   of the threads could be slow, and [TraceContextElement.restoreThreadContext] might be invoked
- *   _after_ the coroutine has already resumed and modified [TraceData] - either adding or removing
- *   trace sections and changing the count. If we did not store this thread-locally, then we would
- *   incorrectly end too many or too few trace sections.
+ * There should only be one instance of this class per thread. This class is stored in a
+ * [ThreadLocal] variable.
  */
 @PublishedApi
-internal class TraceStorage(internal var data: TraceData?) {
+internal class TraceStorage() {
+    /** Open trace sections on the current thread for the current coroutine. */
+    internal var data: TraceData? = null
 
     /**
      * Counter for tracking which index to use in the [continuationIds] and [openSliceCount] arrays.
@@ -82,15 +72,20 @@ internal class TraceStorage(internal var data: TraceData?) {
      * current [data] must be closed. The overwriting [data] will handle updating itself when
      * [TraceContextElement.updateThreadContext] is called for it.
      *
-     * Expected nesting should never exceed 255, so use a [ByteArray]. If nesting _does_ exceed 255,
-     * it indicates there is already something very wrong with the trace, so we will not waste CPU
-     * cycles error checking.
+     * This is needed because on a multi-threaded dispatcher, one of the threads could be slow, and
+     * [restoreThreadContext][TraceContextElement.restoreThreadContext] might be invoked _after_ the
+     * coroutine has already resumed and modified [TraceData] (either adding or removing trace
+     * sections, thus changing the count). If we do not store this count, then we might incorrectly
+     * end too many or too few trace sections.
+     *
+     * Expected nesting should never exceed 255, so use a [ByteArray] to save memory. If nesting
+     * _does_ exceed 255, it indicates there is something very wrong with the trace that will be
+     * apparent when it's viewed in Perfetto, so we will not bother wasting CPU cycles to error
+     * check that condition.
      */
     private var openSliceCount = ByteArray(INITIAL_THREAD_LOCAL_STACK_SIZE)
 
-    private var continuationIds: IntArray? =
-        if (android.os.Flags.perfettoSdkTracingV2()) IntArray(INITIAL_THREAD_LOCAL_STACK_SIZE)
-        else null
+    private var continuationIds: LongArray = LongArray(INITIAL_THREAD_LOCAL_STACK_SIZE)
 
     private val debugCounterTrack: String? =
         if (DEBUG) "TCE#${Thread.currentThread().threadId()}" else null
@@ -125,23 +120,23 @@ internal class TraceStorage(internal var data: TraceData?) {
     }
 
     /** Update [data] for continuation */
-    fun updateDataForContinuation(contextTraceData: TraceData?, contId: Int) {
+    fun updateDataForContinuation(contextTraceData: TraceData?, contId: Long) {
         data = contextTraceData
         val n = ++contIndex
         if (DEBUG) Trace.traceCounter(Trace.TRACE_TAG_APP, debugCounterTrack!!, n)
-        if (n < 0 || MAX_THREAD_LOCAL_STACK_SIZE <= n) return // fail-safe
+        if (n !in 0..<MAX_THREAD_LOCAL_STACK_SIZE) return // fail-safe
         var size = openSliceCount.size
         if (n >= size) {
             size = max(2 * size, MAX_THREAD_LOCAL_STACK_SIZE)
             openSliceCount = openSliceCount.copyInto(ByteArray(size))
-            continuationIds = continuationIds?.copyInto(IntArray(size))
+            continuationIds = continuationIds.copyInto(LongArray(size))
         }
         openSliceCount[n] = data?.beginAllOnThread() ?: 0
-        if (0 < contId) continuationIds?.set(n, contId)
+        if (0 < contId) continuationIds[n] = contId
     }
 
     /** Update [data] for suspension */
-    fun restoreDataForSuspension(oldState: TraceData?): Int {
+    fun restoreDataForSuspension(oldState: TraceData?): Long {
         data = oldState
         val n = contIndex--
         if (DEBUG) Trace.traceCounter(Trace.TRACE_TAG_APP, debugCounterTrack!!, n)
@@ -154,24 +149,87 @@ internal class TraceStorage(internal var data: TraceData?) {
                 i++
             }
         }
-        return continuationIds?.let { if (n < it.size) it[n] else null } ?: 0
+        return continuationIds.let { if (n < it.size) it[n] else null } ?: 0
     }
+}
+
+/**
+ * Writes a trace message to indicate that a given section of code has begun running __on the
+ * current thread__. This must be followed by a corresponding call to [endSlice] in a reasonably
+ * short amount of time __on the same thread__ (i.e. _before_ the thread becomes idle again and
+ * starts running other, unrelated work).
+ *
+ * Calls to [beginSlice] and [endSlice] may be nested, and they will render in Perfetto as follows:
+ * ```
+ * Thread #1 | [==========================]
+ *           |       [==============]
+ *           |           [====]
+ * ```
+ *
+ * This function is provided for convenience to wrap a call to [Trace.traceBegin], which is more
+ * verbose to call than [Trace.beginSection], but has the added benefit of not throwing an
+ * [IllegalArgumentException] if the provided string is longer than 127 characters. We use the term
+ * "slice" instead of "section" to be consistent with Perfetto.
+ *
+ * # Avoiding malformed traces
+ *
+ * Improper usage of this API will lead to malformed traces with long slices that sometimes never
+ * end. This will look like the following:
+ * ```
+ * Thread #1 | [===================================================================== ...
+ *           |       [==============]         [====================================== ...
+ *           |           [=======]              [======]       [===================== ...
+ *           |                                                       [=======]
+ * ```
+ *
+ * To avoid this, [beginSlice] and [endSlice] should never be called from `suspend` blocks (instead,
+ * use [traceCoroutine] for tracing suspending functions). While it would be technically okay to
+ * call from a suspending function if that function were to only wrap non-suspending blocks with
+ * [beginSlice] and [endSlice], doing so is risky because suspend calls could be mistakenly added to
+ * that block as the code is refactored.
+ *
+ * Additionally, it is _not_ okay to call [beginSlice] when registering a callback and match it with
+ * a call to [endSlice] inside that callback, even if the callback runs on the same thread. Doing so
+ * would cause malformed traces because the [beginSlice] wasn't closed before the thread became idle
+ * and started running unrelated work.
+ *
+ * @param name The name of the code section to appear in the trace
+ * @see endSlice
+ * @see traceCoroutine
+ */
+@SuppressLint("UnclosedTrace")
+private fun beginSlice(traceTag: Long = Trace.TRACE_TAG_APP, name: String) {
+    Trace.traceBegin(traceTag, name)
+}
+
+/**
+ * Writes a trace message to indicate that a given section of code has ended. This call must be
+ * preceded by a corresponding call to [beginSlice]. See [beginSlice] for important information
+ * regarding usage.
+ *
+ * @see beginSlice
+ * @see traceCoroutine
+ */
+private fun endSlice(traceTag: Long = Trace.TRACE_TAG_APP) {
+    Trace.traceEnd(traceTag)
 }
 
 /**
  * Used for storing trace sections so that they can be added and removed from the currently running
  * thread when the coroutine is suspended and resumed.
  *
- * @property currentId ID of associated TraceContextElement
  * @property strictMode Whether to add additional checks to the coroutine machinery, throwing a
  *   `ConcurrentModificationException` if TraceData is modified from the wrong thread. This should
  *   only be set for testing.
  * @see traceCoroutine
  */
 @PublishedApi
-internal class TraceData(internal val currentId: Int, private val strictMode: Boolean) {
+internal class TraceData(
+    private val strictMode: Boolean,
+    initialSlices: ArrayDeque<TraceSection>?,
+) {
 
-    internal lateinit var slices: ArrayDeque<TraceSection>
+    internal var slices: ArrayDeque<TraceSection>? = initialSlices
 
     /**
      * Adds current trace slices back to the current thread. Called when coroutine is resumed.
@@ -181,9 +239,9 @@ internal class TraceData(internal val currentId: Int, private val strictMode: Bo
     internal fun beginAllOnThread(): Byte {
         if (Trace.isTagEnabled(Trace.TRACE_TAG_APP)) {
             strictModeCheck()
-            if (::slices.isInitialized) {
+            slices?.let {
                 var count: Byte = 0
-                slices.descendingIterator().forEach { sectionName ->
+                it.descendingIterator().forEach { sectionName ->
                     beginSlice(name = sectionName)
                     count++
                 }
@@ -201,10 +259,8 @@ internal class TraceData(internal val currentId: Int, private val strictMode: Bo
      */
     internal fun beginSpan(name: String) {
         strictModeCheck()
-        if (!::slices.isInitialized) {
-            slices = ArrayDeque<TraceSection>(4)
-        }
-        slices.push(name)
+        val curSlices = slices ?: ArrayDeque<TraceSection>(4).also { slices = it }
+        curSlices.push(name)
         beginSlice(name = name)
     }
 
@@ -218,23 +274,23 @@ internal class TraceData(internal val currentId: Int, private val strictMode: Bo
     internal fun endSpan(): Boolean {
         strictModeCheck()
         // Should never happen, but we should be defensive rather than crash the whole application
-        if (::slices.isInitialized && !slices.isEmpty()) {
-            slices.pop()
-            endSlice()
-            return true
-        } else if (strictMode) {
-            throw IllegalStateException(INVALID_SPAN_END_CALL_ERROR_MESSAGE)
+        slices.let {
+            if (!it.isNullOrEmpty()) {
+                it.pop()
+                endSlice()
+                return true
+            } else if (strictMode) {
+                throw IllegalStateException(INVALID_SPAN_END_CALL_ERROR_MESSAGE)
+            }
+            return false
         }
-        return false
     }
 
     public override fun toString(): String =
         if (DEBUG) {
-            if (::slices.isInitialized) {
-                "{${slices.joinToString(separator = "\", \"", prefix = "\"", postfix = "\"")}}"
-            } else {
-                "{<uninitialized>}"
-            } + "@${hashCode()}"
+            (slices?.let {
+                "{${it.joinToString(separator = "\", \"", prefix = "\"", postfix = "\"")}}"
+            } ?: "{<uninitialized>}") + "@${hashCode()}"
         } else super.toString()
 
     private fun strictModeCheck() {

@@ -1,0 +1,34 @@
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+android_library {
+    name: "SurfaceEffectsCoreLib",
+    strict_deps: "error",
+    srcs: [
+        "src/**/*.java",
+        "src/**/*.kt",
+    ],
+
+    static_libs: [
+        "androidx.annotation_annotation",
+        "androidx.compose.runtime_runtime",
+        "androidx.compose.runtime_runtime-annotation",
+        "androidx.core_core",
+        "androidx.core_core-ktx",
+        "androidx.core_core-animation",
+    ],
+
+    manifest: "AndroidManifest.xml",
+    kotlincflags: ["-Xjvm-default=all"],
+
+    min_sdk_version: "33",
+    sdk_version: "current",
+}
+
+team {
+    name: "trendy_team_graphics_sysui",
+
+    // go/trendy/manage/engineers/6255657843261440
+    trendy_team_id: "6255657843261440",
+}

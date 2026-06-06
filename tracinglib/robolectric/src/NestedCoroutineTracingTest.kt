@@ -18,12 +18,11 @@
 
 package com.android.test.tracing.coroutines
 
-import android.platform.test.annotations.EnableFlags
-import com.android.app.tracing.coroutines.createCoroutineTracingContext
+import com.android.app.tracing.coroutines.TraceContextElement
 import com.android.app.tracing.coroutines.launchTraced
 import com.android.app.tracing.coroutines.traceCoroutine
-import com.android.systemui.Flags.FLAG_COROUTINE_TRACING
 import kotlin.coroutines.CoroutineContext
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -31,10 +30,11 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import org.junit.Test
 
-@EnableFlags(FLAG_COROUTINE_TRACING)
 class NestedCoroutineTracingTest : TestBase() {
 
-    override val extraContext: CoroutineContext by lazy { createCoroutineTracingContext("main") }
+    override val extraContext: CoroutineContext by lazy {
+        TraceContextElement.createTestContext("main", concatParentNames = false)
+    }
 
     @Test
     fun stressTestContextSwitches_depth() {
@@ -43,7 +43,7 @@ class NestedCoroutineTracingTest : TestBase() {
             launchTraced("launch#$n", start = CoroutineStart.UNDISPATCHED) {
                 traceCoroutine("a") {
                     if (n == 350) {
-                        val expectedBeforeDelay = mutableListOf("main")
+                        val expectedBeforeDelay = mutableListOf("")
                         repeat(n + 1) {
                             expectedBeforeDelay.add("launch#$it")
                             expectedBeforeDelay.add("a")
@@ -51,7 +51,7 @@ class NestedCoroutineTracingTest : TestBase() {
                         expect(*expectedBeforeDelay.toTypedArray())
                     }
                     recursivelyLaunch(n + 1)
-                    delay(1)
+                    delay(1.milliseconds)
                     expect("launch#$n", "a")
                 }
             }

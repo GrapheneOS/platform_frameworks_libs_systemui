@@ -26,62 +26,40 @@
     352,
     368,
     384,
-    400,
-    416,
-    432,
-    448,
-    464,
-    480,
-    496,
-    512,
-    528,
-    544,
-    560,
     "after"
   ],
   "features": [
     {
       "name": "isTransitioning",
-      "type": "int",
+      "type": "boolean",
       "data_points": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        0
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
       ]
     },
     {
@@ -112,211 +90,111 @@
         {
           "type": "not_found"
         },
-        {
-          "type": "not_found"
-        },
+        2.4,
         9.6,
         18,
         28.8,
         40,
         53.6,
         68,
-        68,
-        87.6,
-        112.4,
-        138.4,
-        164,
-        188,
-        209.2,
-        227.2,
-        242.8,
-        255.6,
-        266,
+        87.2,
+        111.2,
+        137.6,
+        164.4,
+        190.8,
+        215.6,
+        238,
+        257.6,
         274.4,
-        281.2,
-        286.4,
-        290.4,
-        293.2,
-        295.6,
-        297.2,
-        298.4,
-        299.2,
-        299.6,
-        300,
+        288,
+        298.8,
         300
       ]
     },
     {
-      "name": "box0_y",
-      "type": "dp",
+      "name": "box0_y-graphic",
+      "type": "float",
       "data_points": [
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4,
-        4
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        62.5,
+        62.5,
+        62.5,
+        58.368443,
+        50.28855,
+        17.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
       ]
     },
     {
-      "name": "box0_height",
-      "type": "dp",
+      "name": "box0_height-graphic",
+      "type": "float",
       "data_points": [
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
         0,
-        10.4,
-        21.2,
-        29.2,
-        44.4,
-        46,
-        47.2,
-        48,
-        48.4,
-        49.2,
-        49.6,
-        49.6,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50
+        0,
+        0,
+        8.263113,
+        24.4229,
+        90,
+        124,
+        124,
+        124,
+        124,
+        124,
+        124,
+        124,
+        124,
+        124,
+        124,
+        124,
+        124,
+        124
       ]
     },
     {
-      "name": "box1_y",
-      "type": "dp",
+      "name": "box0_radius-graphic",
+      "type": "float",
       "data_points": [
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        12,
-        22.4,
-        33.2,
-        41.2,
-        56.4,
-        58,
-        59.2,
-        60,
-        60.4,
-        61.2,
-        61.6,
-        61.6,
-        62,
-        62,
-        62,
-        62,
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        0,
+        0,
+        0,
+        4.1315565,
+        12.21145,
+        45,
         62,
         62,
         62,
@@ -333,160 +211,83 @@
       ]
     },
     {
-      "name": "box1_height",
-      "type": "dp",
+      "name": "box1_y-graphic",
+      "type": "float",
       "data_points": [
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        18,
-        43.6,
-        44.8,
-        46,
-        47.2,
-        48,
-        48.8,
-        49.2,
-        49.6,
-        49.6,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        44.520634,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
       ]
     },
     {
-      "name": "box2_y",
-      "type": "dp",
+      "name": "box1_height-graphic",
+      "type": "float",
       "data_points": [
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        20,
-        30.4,
-        41.2,
-        49.2,
-        64.4,
-        66,
-        67.2,
-        86,
-        112,
-        114,
-        115.6,
-        116.8,
-        118,
-        118.8,
-        119.2,
-        119.6,
-        119.6,
-        120,
-        120,
-        120,
-        120,
-        120,
-        120,
-        120,
-        120,
-        120,
-        120,
-        120,
-        120
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        35.958733,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123,
+        123
       ]
     },
     {
-      "name": "box2_height",
-      "type": "dp",
+      "name": "box1_radius-graphic",
+      "type": "float",
       "data_points": [
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
         0,
         0,
         0,
@@ -495,122 +296,196 @@
         0,
         0,
         0,
-        0,
-        10.4,
-        36.8,
-        44.4,
-        45.6,
-        46.8,
-        47.6,
-        48.4,
-        48.8,
-        49.2,
-        49.6,
-        49.6,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50
+        17.979366,
+        61.5,
+        61.5,
+        61.5,
+        61.5,
+        61.5,
+        61.5,
+        61.5,
+        61.5,
+        61.5,
+        61.5
       ]
     },
     {
-      "name": "box3_y",
-      "type": "dp",
+      "name": "box2_y-graphic",
+      "type": "float",
       "data_points": [
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        28,
-        38.4,
-        49.2,
-        57.2,
-        72.4,
-        74,
-        75.2,
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        56.391956,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ]
+    },
+    {
+      "name": "box2_height-graphic",
+      "type": "float",
+      "data_points": [
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        12.216089,
+        111,
+        111,
+        111,
+        111,
+        111,
+        111,
+        111,
+        111
+      ]
+    },
+    {
+      "name": "box2_radius-graphic",
+      "type": "float",
+      "data_points": [
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6.1080446,
+        55.5,
+        55.5,
+        55.5,
+        55.5,
+        55.5,
+        55.5,
+        55.5,
+        55.5
+      ]
+    },
+    {
+      "name": "box3_y-graphic",
+      "type": "float",
+      "data_points": [
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        59.471718,
+        15.5,
+        15.5,
+        15.5,
+        15.5,
+        15.5,
+        15.5
+      ]
+    },
+    {
+      "name": "box3_height-graphic",
+      "type": "float",
+      "data_points": [
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6.056568,
         94,
-        120,
-        132.4,
-        160.4,
-        169.2,
-        171.6,
-        173.6,
-        174.8,
-        176,
-        176.4,
-        177.2,
-        177.6,
-        177.6,
-        178,
-        178,
-        178,
-        178,
-        178,
-        178,
-        178,
-        178,
-        178
+        94,
+        94,
+        94,
+        94,
+        94
       ]
     },
     {
-      "name": "box3_height",
-      "type": "dp",
+      "name": "box3_radius-graphic",
+      "type": "float",
       "data_points": [
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
         0,
         0,
         0,
@@ -622,243 +497,160 @@
         0,
         0,
         0,
-        2,
-        24,
-        43.2,
-        45.2,
-        46.4,
-        47.2,
+        0,
+        3.028284,
+        47,
+        47,
+        47,
+        47,
+        47,
+        47
+      ]
+    },
+    {
+      "name": "box4_y-graphic",
+      "type": "float",
+      "data_points": [
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        53.638077,
+        14.5,
+        14.5,
+        14.5
+      ]
+    },
+    {
+      "name": "box4_height-graphic",
+      "type": "float",
+      "data_points": [
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        17.723843,
+        96,
+        96,
+        96
+      ]
+    },
+    {
+      "name": "box4_radius-graphic",
+      "type": "float",
+      "data_points": [
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        8.861921,
         48,
-        48.8,
-        49.2,
-        49.6,
-        49.6,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50
-      ]
-    },
-    {
-      "name": "box4_y",
-      "type": "dp",
-      "data_points": [
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        36,
-        46.4,
-        57.2,
-        65.2,
-        80.4,
-        82,
-        83.2,
-        102,
-        128,
-        140.4,
-        168.4,
-        179.2,
-        203.6,
-        224.8,
-        228,
-        230.4,
-        231.6,
-        233.2,
-        234.4,
-        234.8,
-        235.6,
-        235.6,
-        236,
-        236,
-        236,
-        236,
-        236,
-        236,
-        236
-      ]
-    },
-    {
-      "name": "box4_height",
-      "type": "dp",
-      "data_points": [
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        12,
-        23.6,
-        33.2,
-        41.2,
-        47.2,
         48,
-        48.8,
-        49.2,
-        49.6,
-        49.6,
-        50,
-        50,
-        50,
-        50
+        48
       ]
     },
     {
-      "name": "box5_y",
-      "type": "dp",
+      "name": "box5_y-graphic",
+      "type": "float",
       "data_points": [
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        44,
-        54.4,
-        65.2,
-        73.2,
-        88.4,
-        90,
-        91.2,
-        110,
-        136,
-        148.4,
-        176.4,
-        187.2,
-        211.6,
-        232.8,
-        236,
-        250.4,
-        263.2,
-        274.4,
-        283.6,
-        290,
-        291.6,
-        292.4,
-        293.2,
-        293.6,
-        293.6,
-        294,
-        294,
-        294,
-        294
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5
       ]
     },
     {
-      "name": "box5_height",
-      "type": "dp",
+      "name": "box5_height-graphic",
+      "type": "float",
       "data_points": [
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
         0,
         0,
         0,
@@ -877,236 +669,120 @@
         0,
         0,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        50
+        0
       ]
     },
     {
-      "name": "box6_y",
-      "type": "dp",
+      "name": "box5_radius-graphic",
+      "type": "float",
       "data_points": [
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        52,
-        62.4,
-        73.2,
-        81.2,
-        96.4,
-        98,
-        99.2,
-        118,
-        144,
-        156.4,
-        184.4,
-        195.2,
-        219.6,
-        240.8,
-        244,
-        258.4,
-        271.2,
-        282.4,
-        291.6,
-        298,
-        299.6,
-        300.4,
-        301.2,
-        301.6,
-        301.6,
-        302,
-        302,
-        302,
-        352
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
       ]
     },
     {
-      "name": "box6_height",
-      "type": "dp",
+      "name": "box6_y-graphic",
+      "type": "float",
       "data_points": [
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        50
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5
       ]
     },
     {
-      "name": "box7_y",
-      "type": "dp",
+      "name": "box6_height-graphic",
+      "type": "float",
       "data_points": [
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        60,
-        70.4,
-        81.2,
-        89.2,
-        104.4,
-        106,
-        107.2,
-        126,
-        152,
-        164.4,
-        192.4,
-        203.2,
-        227.6,
-        248.8,
-        252,
-        266.4,
-        279.2,
-        290.4,
-        299.6,
-        306,
-        307.6,
-        308.4,
-        309.2,
-        309.6,
-        309.6,
-        310,
-        310,
-        310,
-        410
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
       ]
     },
     {
-      "name": "box7_height",
-      "type": "dp",
+      "name": "box6_radius-graphic",
+      "type": "float",
       "data_points": [
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
-        {
-          "type": "not_found"
-        },
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
         0,
         0,
         0,
@@ -1125,6 +801,54 @@
         0,
         0,
         0,
+        0
+      ]
+    },
+    {
+      "name": "box7_y-graphic",
+      "type": "float",
+      "data_points": [
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5,
+        62.5
+      ]
+    },
+    {
+      "name": "box7_height-graphic",
+      "type": "float",
+      "data_points": [
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
         0,
         0,
         0,
@@ -1135,7 +859,48 @@
         0,
         0,
         0,
-        50
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "box7_radius-graphic",
+      "type": "float",
+      "data_points": [
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        "NaN",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
       ]
     }
   ]

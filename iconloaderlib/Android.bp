@@ -18,12 +18,15 @@ package {
 
 android_library {
     name: "iconloader_base",
+    strict_deps: "error",
     sdk_version: "current",
     min_sdk_version: "31",
     static_libs: [
+        "androidx.annotation_annotation",
         "androidx.core_core",
         "com_android_launcher3_flags_lib",
         "com_android_systemui_shared_flags_lib",
+        "usertypelib",
     ],
     resource_dirs: [
         "res",
@@ -35,23 +38,24 @@ android_library {
     kotlincflags: [
         "-Xjvm-default=all",
     ],
+    lint: {
+        baseline_filename: "lint-baseline.xml",
+    },
 }
 
 android_library {
     name: "iconloader",
+    strict_deps: "error",
     sdk_version: "system_current",
     min_sdk_version: "31",
     static_libs: [
+        "androidx.annotation_annotation",
         "androidx.core_core",
         "com_android_launcher3_flags_lib",
         "com_android_systemui_shared_flags_lib",
-    ],
-    resource_dirs: [
-        "res",
+        "iconloader_base",
     ],
     srcs: [
-        "src/**/*.java",
-        "src/**/*.kt",
         "src_full_lib/**/*.java",
         "src_full_lib/**/*.kt",
     ],
@@ -62,4 +66,7 @@ android_library {
     kotlincflags: [
         "-Xjvm-default=all",
     ],
+    lint: {
+        baseline_filename: "lint-baseline.xml",
+    },
 }

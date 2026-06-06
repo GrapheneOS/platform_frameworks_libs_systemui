@@ -1,18 +1,43 @@
 package: "com.android.systemui.shared"
 container: "system"
 
+# go/keep-sorted start block=yes newline_separated=yes by_regex=name:\s*"([^"]+)"
 flag {
-    name: "example_shared_flag"
+    name: "aod_inactivity_detection"
     namespace: "systemui"
-    description: "An Example Flag"
-    bug: "308482106"
+    description: "Support an activity detection sensor to power down the display to save power."
+    bug: "402534470"
 }
 
 flag {
-    name: "shade_allow_back_gesture"
+    name: "blueflax_first_phase"
     namespace: "systemui"
-    description: "Allow Back Gestures in Shade"
-    bug: "309545085"
+    description: "Enable Blueflax feature first phase."
+    bug: "483872198"
+}
+
+flag {
+    name: "brightness_system_ui_dialog"
+    namespace: "systemui"
+    description: "Enables the new Brightness Dialog as a SystemUiDialog"
+    bug: "490475922"
+    metadata {
+         purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
+    name: "cue_bar_ace_migration"
+    namespace: "launcher_search"
+    description: "Cue Bar receives data from new service provider and is rendered in Taskbar."
+    bug: "437417091"
+}
+
+flag {
+  name: "enable_ai_clocks"
+  namespace: "systemui"
+  description: "Enables AI clocks functionality"
+  bug: "493645457"
 }
 
 flag {
@@ -26,86 +51,41 @@ flag {
 }
 
 flag {
-    name: "bouncer_area_exclusion"
-    namespace : "systemui"
-    description : "Exclusion List to calculated a default bouncer region on dream"
-    bug : "327003425"
-    metadata {
-        purpose: PURPOSE_BUGFIX
-    }
+    name: "enable_lockscreen_shortcut_enablement_dialog_customization"
+    namespace: "note"
+    description: "Whether the enablement dialog for lockscreen shortcut is customizable with custom title, dismiss button text and styling."
+    bug: "502158129"
 }
 
 flag {
-  name: "new_touchpad_gestures_tutorial"
-  namespace: "systemui"
-  description: "Enables new interactive tutorial for learning touchpad gestures"
-  bug: "309928033"
-}
-
-flag {
-    name: "three_button_corner_swipe"
+    name: "enable_lpp_assist_invocation_initial_rumble"
     namespace: "systemui"
-    description: "Allow the Assistant corner swipe gesture while in 3 button mode"
-    bug: "361651619"
-}
-
-flag {
-    name: "new_customization_picker_ui"
-    namespace: "systemui"
-    description: "Enables the new design of the customization picker UI."
-    bug: "339081035"
-}
-
-flag {
-    name: "ambient_aod"
-    namespace: "systemui"
-    description: "Enables ambient wallpaper and AOD enhancements"
-    bug: "372655702"
-}
-
-flag {
-    name: "smartspace_sports_card_background"
-    namespace: "systemui"
-    description: "Enables Smartspace sports card background protection and related ui updates"
-    bug: "380285747"
+    description: "Enables the initial rumble haptics on power button long press for launching assistant"
+    bug: "419235496"
     metadata {
          purpose: PURPOSE_BUGFIX
     }
 }
 
 flag {
-    name: "screenshot_context_url"
+    name: "enable_recents_in_taskbar"
+    namespace: "launcher"
+    description: "Replace hybrid hotseat app predictions with strictly Recent Apps"
+    bug: "315354060"
+}
+
+flag {
+  name: "enable_sage"
+  namespace: "ailabs"
+  description: "Enables Sage experience in SysUI/Launcher."
+  bug: "443160967"
+}
+
+flag {
+    name: "example_shared_flag"
     namespace: "systemui"
-    description: "Include optional app-provided context URL when sharing a screenshot."
-    bug: "242791070"
-}
-
-flag {
-  name: "status_bar_connected_displays"
-  namespace: "lse_desktop_experience"
-  description: "Shows the status bar on connected displays"
-  bug: "379264862"
-}
-
-flag {
-   name: "lockscreen_custom_clocks"
-   namespace: "systemui"
-   description: "Enable lockscreen custom clocks"
-   bug: "378486437"
-}
-
-flag {
-   name: "clock_reactive_variants"
-   namespace: "systemui"
-   description: "Add reactive variant fonts to some clocks"
-   bug: "343495953"
-}
-
-flag {
-   name: "clock_reactive_smartspace_layout"
-   namespace: "systemui"
-   description: "Smartspace layout logic change for reactive clocks"
-   bug: "343495953"
+    description: "An Example Flag"
+    bug: "308482106"
 }
 
 flag {
@@ -115,51 +95,49 @@ flag {
     bug: "334125919"
 }
 
-
 flag {
-    name: "use_preferred_image_editor"
-    namespace: "systemui"
-    description: "Prefer the editor in config_preferredScreenshotEditor if component is present/enabled on the system"
-    bug: "391401141"
+  name: "extendible_theme_manager"
+  namespace: "launcher"
+  description: "Enables custom theme manager in Launcher and Customization Picker"
+  bug: "381897614"
 }
 
 flag {
-  name: "cursor_hot_corner"
-  namespace: "systemui"
-  description: "Enables hot corner navigation by cursor"
-  bug: "397182595"
+    name: "launcher_animation_shell_migration"
+    namespace: "systemui"
+    description: "Migrate old animation APIs to newer shell transition APIs"
+    bug: "449709471"
 }
 
 flag {
-    name: "smartspace_ui_update"
+    name: "notification_sound_enabled_preference"
     namespace: "systemui"
-    description: "Update Smartspace UI"
-    bug: "389741821"
+    description: "Guards the notification sound enabled preference."
+    bug: "460150646"
 }
 
 flag {
-    name: "smartspace_weather_use_monochrome_font_icons"
+    name: "photo_shuffle_flag"
     namespace: "systemui"
-    description: "Update Smartspace to use monochrome font icons for weather"
-    bug: "389957594"
+    description: "Flag for enabling the photo shuffle feature"
+    bug: "445051119"
+}
+
+flag {
+    name: "selective_dialog_taskbar_stash"
+    namespace: "systemui"
+    description: "Allows SystemUI dialogs to selectively control taskbar stashing behavior."
+    bug: "386871258"
     metadata {
-         purpose: PURPOSE_BUGFIX
+        purpose: PURPOSE_BUGFIX
     }
 }
 
 flag {
-    name: "smartspace_ui_update_resources"
+    name: "shade_allow_back_gesture"
     namespace: "systemui"
-    description: "Read-only flag for updating resources for Smartspace UI"
-    bug: "389741821"
-    is_fixed_read_only: true
-}
-
-flag {
-    name: "smartspace_semantic_weather_data"
-    namespace: "systemui"
-    description: "Support semantic weather data and its rendering in Smartspace"
-    bug: "416745891"
+    description: "Allow Back Gestures in Shade"
+    bug: "309545085"
 }
 
 flag {
@@ -173,45 +151,58 @@ flag {
 }
 
 flag {
-    name: "enable_lpp_assist_invocation_effect"
+    name: "smartspace_gi_branding"
     namespace: "systemui"
-    description: "Enables invocation effect on power button long press for launching assistant"
-    bug: "396099245"
+    description: "Enable updates for Smartspace GI branding"
+    bug: "496909900"
+}
+
+flag {
+    name: "smartspace_semantic_weather_data"
+    namespace: "systemui"
+    description: "Support semantic weather data and its rendering in Smartspace"
+    bug: "416745891"
+}
+
+flag {
+    name: "smartspace_sports_card_background"
+    namespace: "systemui"
+    description: "Enables Smartspace sports card background protection and related ui updates"
+    bug: "380285747"
     metadata {
          purpose: PURPOSE_BUGFIX
     }
 }
 
 flag {
-    name: "enable_lpp_assist_invocation_haptic_effect"
+    name: "smartspace_weather_use_monochrome_font_icons"
     namespace: "systemui"
-    description: "Enables haptics for the invocation effect on power button long press for launching assistant"
-    bug: "412325043"
+    description: "Update Smartspace to use monochrome font icons for weather"
+    bug: "389957594"
     metadata {
          purpose: PURPOSE_BUGFIX
     }
 }
 
 flag {
-    name: "notification_dot_contrast_border"
+    name: "three_button_corner_swipe"
+    namespace: "systemui"
+    description: "Allow the Assistant corner swipe gesture while in 3 button mode"
+    bug: "361651619"
+}
+
+flag {
+    name: "tunable"
+    namespace: "systemui"
+    description: "Enable tuning of tunable values"
+    bug: "511114882"
+}
+
+flag {
+    name: "workspace_items_label_hidden"
     namespace: "launcher"
-    description: "Draws a small black or white contrast border around notification dots according to the dot color's luminescence."
-    bug: "378990749"
-    metadata {
-         purpose: PURPOSE_BUGFIX
-    }
+    description: "Gives the user the option to hide app icon labels on the workspace"
+    bug: "456634299"
 }
 
-flag {
-  name: "extendible_theme_manager"
-  namespace: "launcher"
-  description: "Enables custom theme manager in Launcher and Customization Picker"
-  bug: "381897614"
-}
-
-flag {
-    name: "pan_and_zoom_in_extended_wallpaper_effects"
-    namespace: "systemui"
-    description: "Support pan & zoom for extended wallpaper effects"
-    bug: "417165168"
-}
+# go/keep-sorted end

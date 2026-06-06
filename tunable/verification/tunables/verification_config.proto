@@ -1,0 +1,44 @@
+/*
+ * Copyright (C) 2026 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+edition = "2024";
+
+package com.android.tunable.verification;
+
+import "tunables.proto";
+
+option java_package = "com.android.tunable.verification";
+
+message VerificationConfig {
+  option (com.android.tunable.tunable_unit) = {
+    name: "verificationConfig"
+  };
+  option (com.android.tunable.tunable_message) = {
+    description: "A verification test tunable unit"
+  };
+
+  float test_value = 1 [
+    (com.android.tunable.tunable_field) = {
+      label: "Test Value"
+      description: "A verification test float value"
+    },
+    (com.android.tunable.tunable_number) = {
+      min_value: 0.0
+      max_value: 100.0
+      step: 1.0
+    }
+  ];
+}

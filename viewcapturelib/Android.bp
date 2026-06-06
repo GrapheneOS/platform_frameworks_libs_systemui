@@ -17,28 +17,16 @@ package {
     default_applicable_licenses: ["Android-Apache-2.0"],
 }
 
-java_library {
-    name: "view_capture_proto",
-    srcs: ["src/com/android/app/viewcapture/proto/*.proto"],
-    proto: {
-        type: "lite",
-        local_include_dirs: [
-            "src/com/android/app/viewcapture/proto",
-        ],
-    },
-    static_libs: ["libprotobuf-java-lite"],
-    java_version: "1.8",
-}
-
 android_library {
     name: "view_capture",
+    strict_deps: "error",
     manifest: "AndroidManifest.xml",
     platform_apis: true,
     min_sdk_version: "30",
 
     static_libs: [
+        "androidx.annotation_annotation",
         "androidx.core_core",
-        "view_capture_proto",
     ],
 
     srcs: [
@@ -49,19 +37,27 @@ android_library {
 
 android_test {
     name: "view_capture_tests",
+    strict_deps: "error",
     manifest: "tests/AndroidManifest.xml",
     platform_apis: true,
     min_sdk_version: "30",
 
     static_libs: [
+        "androidx.annotation_annotation",
         "androidx.core_core",
-        "view_capture",
-        "androidx.test.ext.junit",
+        "androidx.test.core-nodeps",
+        "androidx.test.ext.junit-nodeps",
+        "androidx.test.monitor-nodeps",
         "androidx.test.rules",
+        "androidx.test.runner-nodeps",
         "flag-junit",
-        "testables",
+        "flag-junit-base",
+        "junit",
         "mockito-kotlin2",
         "mockito-target-extended-minus-junit4",
+        "testables",
+        "truth",
+        "view_capture",
     ],
     srcs: [
         "**/*.java",

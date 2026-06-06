@@ -20,7 +20,7 @@ package {
 }
 
 filegroup {
-    name: "compilelib-ReleaseJavaFiles",
+    name: "SystemUI-compile-constants-ReleaseJavaFiles",
     srcs: [
         "src-release/**/*.java",
     ],
@@ -28,7 +28,7 @@ filegroup {
 }
 
 filegroup {
-    name: "compilelib-DebugJavaFiles",
+    name: "SystemUI-compile-constants-DebugJavaFiles",
     srcs: [
         "src-debug/**/*.java",
     ],
@@ -36,12 +36,13 @@ filegroup {
 }
 
 java_library {
-    name: "compilelib",
-    srcs: [":compilelib-ReleaseJavaFiles"],
+    name: "SystemUI-compile-constants",
+    strict_deps: "error",
+    srcs: [":SystemUI-compile-constants-ReleaseJavaFiles"],
     product_variables: {
         debuggable: {
-            srcs: [":compilelib-DebugJavaFiles"],
-            exclude_srcs: [":compilelib-ReleaseJavaFiles"],
+            srcs: [":SystemUI-compile-constants-DebugJavaFiles"],
+            exclude_srcs: [":SystemUI-compile-constants-ReleaseJavaFiles"],
         },
     },
     sdk_version: "31",

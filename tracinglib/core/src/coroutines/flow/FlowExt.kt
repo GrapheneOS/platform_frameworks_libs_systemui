@@ -16,12 +16,16 @@
 
 package com.android.app.tracing.coroutines.flow
 
+import android.os.Trace
 import com.android.app.tracing.coroutines.CoroutineTraceName
-import com.android.app.tracing.coroutines.DebugSysProps.coroutineTracingEnabled
+import com.android.app.tracing.coroutines.TracingProperties.coroutineTracingEnabled
+import com.android.app.tracing.coroutines.TracingProperties.traceFlowValues
 import com.android.app.tracing.coroutines.traceCoroutine
 import com.android.app.tracing.coroutines.traceName
 import com.android.app.tracing.traceBlocking
-import com.android.systemui.util.Compile
+import kotlin.contracts.ExperimentalContracts
+import kotlin.contracts.InvocationKind
+import kotlin.contracts.contract
 import kotlin.experimental.ExperimentalTypeInference
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -66,17 +70,28 @@ internal inline fun <T, R> Flow<T>.unsafeTransform(
     crossinline transform: suspend FlowCollector<R>.(value: T) -> Unit
 ): Flow<R> = unsafeFlow { collect { value -> transform(value) } }
 
+@OptIn(ExperimentalContracts::class)
+internal inline fun valStr(value: () -> String): String {
+    contract { callsInPlace(value, InvocationKind.AT_MOST_ONCE) }
+    return if (traceFlowValues) value() else ""
+}
+
 @OptIn(ExperimentalForInheritanceCoroutinesApi::class)
 private open class TracedSharedFlow<out T>(
     private val name: String,
     private val flow: SharedFlow<T>,
 ) : SharedFlow<T> {
     override val replayCache: List<T>
-        get() = traceBlocking("replayCache:$name") { flow.replayCache }
+        get() = traceBlocking("$name#replayCache") { flow.replayCache }
 
     override suspend fun collect(collector: FlowCollector<T>): Nothing {
-        traceCoroutine("collect:$name") {
-            flow.collect { traceCoroutine("emit:$name") { collector.emit(it) } }
+        // To avoid adding extra trace sections when multiple traceAs calls are applied,
+        // always collect from upstream unwrapped flow when possible.
+        val upstream = if (flow is TracedSharedFlow) flow.flow else flow
+        traceCoroutine("$name#collect") {
+            upstream.collect { value ->
+                traceCoroutine("emit${valStr { " -> $value" }}") { collector.emit(value) }
+            }
         }
     }
 }
@@ -87,7 +102,13 @@ private open class TracedStateFlow<out T>(
     private val flow: StateFlow<T>,
 ) : StateFlow<T>, TracedSharedFlow<T>(name, flow) {
     override val value: T
-        get() = traceBlocking("get:$name") { flow.value }
+        get() {
+            return traceBlocking("$name#get") {
+                val v = flow.value
+                if (traceFlowValues) Trace.instant(Trace.TRACE_TAG_APP, "value=$v")
+                v
+            }
+        }
 }
 
 @OptIn(ExperimentalForInheritanceCoroutinesApi::class)
@@ -96,19 +117,19 @@ private open class TracedMutableSharedFlow<T>(
     private val flow: MutableSharedFlow<T>,
 ) : MutableSharedFlow<T>, TracedSharedFlow<T>(name, flow) {
     override val subscriptionCount: StateFlow<Int>
-        get() = traceBlocking("subscriptionCount:$name") { flow.subscriptionCount }
+        get() = traceBlocking("$name#subscriptionCount") { flow.subscriptionCount }
 
     @ExperimentalCoroutinesApi
     override fun resetReplayCache() {
-        traceBlocking("resetReplayCache:$name") { flow.resetReplayCache() }
+        traceBlocking("$name#resetReplayCache") { flow.resetReplayCache() }
     }
 
     override suspend fun emit(value: T) {
-        traceCoroutine("emit:$name") { flow.emit(value) }
+        traceCoroutine("emit${valStr { " -> $value" }}") { flow.emit(value) }
     }
 
     override fun tryEmit(value: T): Boolean {
-        return traceBlocking("tryEmit:$name") { flow.tryEmit(value) }
+        return traceBlocking("tryEmit${valStr { " -> $value" }}") { flow.tryEmit(value) }
     }
 }
 
@@ -118,13 +139,23 @@ private class TracedMutableStateFlow<T>(
     private val flow: MutableStateFlow<T>,
 ) : MutableStateFlow<T>, TracedMutableSharedFlow<T>(name, flow) {
     override var value: T
-        get() = traceBlocking("get:$name") { flow.value }
+        get() {
+            return traceBlocking("$name#get") {
+                val v = flow.value
+                if (traceFlowValues) Trace.instant(Trace.TRACE_TAG_APP, "value=$v")
+                v
+            }
+        }
         set(newValue) {
-            traceBlocking("updateState:$name") { flow.value = newValue }
+            traceBlocking("$name#updateState${valStr { " -> $newValue" }}") {
+                flow.value = newValue
+            }
         }
 
     override fun compareAndSet(expect: T, update: T): Boolean {
-        return traceBlocking("compareAndSet:$name") { flow.compareAndSet(expect, update) }
+        return traceBlocking("$name#compareAndSet${valStr { " $expect -> $update" }}") {
+            flow.compareAndSet(expect, update)
+        }
     }
 }
 
@@ -137,14 +168,14 @@ private class TracedMutableStateFlow<T>(
  * ```
  *   val flow {
  *     // The open trace section here would be:
- *     // "coroutine execution;my-launch", and "collect:my-flow"
+ *     // "my-launch", and "my-flow#collect"
  *     emit(1)
  *   }
  *   launchTraced("my-launch") {
  *     .flowName("my-flow")
  *     .collect {
  *       // The open trace sections here would be:
- *       // "coroutine execution;my-launch", "collect:my-flow", and "emit:my-flow"
+ *       // "my-launch", "my-flow#collect", and "emit -> my-value"
  *     }
  *   }
  * ```
@@ -154,15 +185,15 @@ private class TracedMutableStateFlow<T>(
 public fun <T> Flow<T>.flowName(name: String): Flow<T> = traceAs(name)
 
 public fun <T> Flow<T>.traceAs(name: String): Flow<T> {
-    return if (
-        Compile.IS_DEBUG && com.android.systemui.Flags.coroutineTracing() && coroutineTracingEnabled
-    ) {
+    return if (coroutineTracingEnabled) {
         return when (this) {
             is SharedFlow -> traceAs(name)
             else ->
                 unsafeFlow {
-                    traceCoroutine("collect:$name") {
-                        collect { value -> traceCoroutine("emit:$name") { emit(value) } }
+                    traceCoroutine("$name#collect") {
+                        collect { value ->
+                            traceCoroutine("emit${valStr { " -> $value" }}") { emit(value) }
+                        }
                     }
                 }
         }
@@ -172,9 +203,7 @@ public fun <T> Flow<T>.traceAs(name: String): Flow<T> {
 }
 
 public fun <T> SharedFlow<T>.traceAs(name: String): SharedFlow<T> {
-    return if (
-        Compile.IS_DEBUG && com.android.systemui.Flags.coroutineTracing() && coroutineTracingEnabled
-    ) {
+    return if (coroutineTracingEnabled) {
         when (this) {
             is MutableSharedFlow -> traceAs(name)
             is StateFlow -> traceAs(name)
@@ -186,9 +215,7 @@ public fun <T> SharedFlow<T>.traceAs(name: String): SharedFlow<T> {
 }
 
 public fun <T> StateFlow<T>.traceAs(name: String): StateFlow<T> {
-    return if (
-        Compile.IS_DEBUG && com.android.systemui.Flags.coroutineTracing() && coroutineTracingEnabled
-    ) {
+    return if (coroutineTracingEnabled) {
         when (this) {
             is MutableStateFlow -> traceAs(name)
             else -> TracedStateFlow(name, this)
@@ -199,9 +226,7 @@ public fun <T> StateFlow<T>.traceAs(name: String): StateFlow<T> {
 }
 
 public fun <T> MutableSharedFlow<T>.traceAs(name: String): MutableSharedFlow<T> {
-    return if (
-        Compile.IS_DEBUG && com.android.systemui.Flags.coroutineTracing() && coroutineTracingEnabled
-    ) {
+    return if (coroutineTracingEnabled) {
         when (this) {
             is MutableStateFlow -> traceAs(name)
             else -> TracedMutableSharedFlow(name, this)
@@ -212,9 +237,7 @@ public fun <T> MutableSharedFlow<T>.traceAs(name: String): MutableSharedFlow<T> 
 }
 
 public fun <T> MutableStateFlow<T>.traceAs(name: String): MutableStateFlow<T> {
-    return if (
-        Compile.IS_DEBUG && com.android.systemui.Flags.coroutineTracing() && coroutineTracingEnabled
-    ) {
+    return if (coroutineTracingEnabled) {
         TracedMutableStateFlow(name, this)
     } else {
         this
@@ -242,9 +265,7 @@ public fun <T> Flow<T>.onEachTraced(name: String, action: suspend (T) -> Unit): 
  * @see kotlinx.coroutines.flow.collect
  */
 public suspend fun <T> Flow<T>.collectTraced(name: String, collector: FlowCollector<T>) {
-    if (
-        Compile.IS_DEBUG && com.android.systemui.Flags.coroutineTracing() && coroutineTracingEnabled
-    ) {
+    if (coroutineTracingEnabled) {
         traceAs(name).collect(collector)
     } else {
         collect(collector)
@@ -253,9 +274,7 @@ public suspend fun <T> Flow<T>.collectTraced(name: String, collector: FlowCollec
 
 /** @see kotlinx.coroutines.flow.collect */
 public suspend fun <T> Flow<T>.collectTraced(name: String) {
-    if (
-        Compile.IS_DEBUG && com.android.systemui.Flags.coroutineTracing() && coroutineTracingEnabled
-    ) {
+    if (coroutineTracingEnabled) {
         traceAs(name).collect()
     } else {
         collect()
@@ -264,9 +283,7 @@ public suspend fun <T> Flow<T>.collectTraced(name: String) {
 
 /** @see kotlinx.coroutines.flow.collect */
 public suspend fun <T> Flow<T>.collectTraced(collector: FlowCollector<T>) {
-    if (
-        Compile.IS_DEBUG && com.android.systemui.Flags.coroutineTracing() && coroutineTracingEnabled
-    ) {
+    if (coroutineTracingEnabled) {
         collectTraced(name = collector.traceName, collector = collector)
     } else {
         collect(collector)
@@ -279,10 +296,8 @@ public fun <T, R> Flow<T>.mapLatestTraced(
     name: String,
     @BuilderInference transform: suspend (value: T) -> R,
 ): Flow<R> {
-    return if (
-        Compile.IS_DEBUG && com.android.systemui.Flags.coroutineTracing() && coroutineTracingEnabled
-    ) {
-        traceAs("mapLatest:$name").mapLatest { traceCoroutine(name) { transform(it) } }
+    return if (coroutineTracingEnabled) {
+        traceAs("$name#mapLatest").mapLatest { traceCoroutine(name) { transform(it) } }
     } else {
         mapLatest(transform)
     }
@@ -293,9 +308,7 @@ public fun <T, R> Flow<T>.mapLatestTraced(
 public fun <T, R> Flow<T>.mapLatestTraced(
     @BuilderInference transform: suspend (value: T) -> R
 ): Flow<R> {
-    return if (
-        Compile.IS_DEBUG && com.android.systemui.Flags.coroutineTracing() && coroutineTracingEnabled
-    ) {
+    return if (coroutineTracingEnabled) {
         mapLatestTraced(transform.traceName, transform)
     } else {
         mapLatestTraced(transform)
@@ -307,10 +320,8 @@ internal suspend fun <T> Flow<T>.collectLatestTraced(
     name: String,
     action: suspend (value: T) -> Unit,
 ) {
-    if (
-        Compile.IS_DEBUG && com.android.systemui.Flags.coroutineTracing() && coroutineTracingEnabled
-    ) {
-        return traceAs("collectLatest:$name").collectLatest { traceCoroutine(name) { action(it) } }
+    if (coroutineTracingEnabled) {
+        return traceAs("collectLatest").collectLatest { traceCoroutine(name) { action(it) } }
     } else {
         collectLatest(action)
     }
@@ -318,9 +329,7 @@ internal suspend fun <T> Flow<T>.collectLatestTraced(
 
 /** @see kotlinx.coroutines.flow.collectLatest */
 public suspend fun <T> Flow<T>.collectLatestTraced(action: suspend (value: T) -> Unit) {
-    if (
-        Compile.IS_DEBUG && com.android.systemui.Flags.coroutineTracing() && coroutineTracingEnabled
-    ) {
+    if (coroutineTracingEnabled) {
         collectLatestTraced(action.traceName, action)
     } else {
         collectLatest(action)
@@ -333,9 +342,7 @@ public inline fun <T, R> Flow<T>.transformTraced(
     name: String,
     @BuilderInference crossinline transform: suspend FlowCollector<R>.(value: T) -> Unit,
 ): Flow<R> {
-    return if (
-        Compile.IS_DEBUG && com.android.systemui.Flags.coroutineTracing() && coroutineTracingEnabled
-    ) {
+    return if (coroutineTracingEnabled) {
         // Safe flow must be used because collector is exposed to the caller
         safeFlow {
             collect { value ->
@@ -354,9 +361,7 @@ public inline fun <T> Flow<T>.filterTraced(
     name: String,
     crossinline predicate: suspend (T) -> Boolean,
 ): Flow<T> {
-    return if (
-        Compile.IS_DEBUG && com.android.systemui.Flags.coroutineTracing() && coroutineTracingEnabled
-    ) {
+    return if (coroutineTracingEnabled) {
         unsafeTransform { value ->
             if (traceCoroutine(name) { predicate(value) }) {
                 emit(value)
@@ -372,9 +377,7 @@ public inline fun <T, R> Flow<T>.mapTraced(
     name: String,
     crossinline transform: suspend (value: T) -> R,
 ): Flow<R> {
-    return if (
-        Compile.IS_DEBUG && com.android.systemui.Flags.coroutineTracing() && coroutineTracingEnabled
-    ) {
+    return if (coroutineTracingEnabled) {
         unsafeTransform { value ->
             val transformedValue = traceCoroutine(name) { transform(value) }
             emit(transformedValue)
@@ -426,8 +429,4 @@ public fun <T> MutableStateFlow<T>.asStateFlowTraced(name: String): StateFlow<T>
 }
 
 private fun <T> Flow<T>.maybeFuseTraceName(name: String): Flow<T> =
-    if (
-        Compile.IS_DEBUG && com.android.systemui.Flags.coroutineTracing() && coroutineTracingEnabled
-    )
-        flowOn(CoroutineTraceName(name))
-    else this
+    if (coroutineTracingEnabled) flowOn(CoroutineTraceName(name)) else this

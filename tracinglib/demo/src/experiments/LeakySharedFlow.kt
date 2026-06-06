@@ -16,7 +16,7 @@
 package com.example.tracing.demo.experiments
 
 import android.os.Trace
-import com.android.app.tracing.coroutines.createCoroutineTracingContext
+import com.android.app.tracing.coroutines.TraceContextElement
 import com.android.app.tracing.coroutines.flow.flowName
 import com.example.tracing.demo.FixedThread1
 import javax.inject.Inject
@@ -32,7 +32,8 @@ import kotlinx.coroutines.job
 @Singleton
 class LeakySharedFlow
 @Inject
-constructor(@FixedThread1 private var handlerDispatcher: CoroutineDispatcher) : TracedExperiment() {
+constructor(@param:FixedThread1 private var handlerDispatcher: CoroutineDispatcher) :
+    TracedExperiment() {
 
     override val description: String = "Create a shared flow that cannot be cancelled by the caller"
 
@@ -51,13 +52,7 @@ constructor(@FixedThread1 private var handlerDispatcher: CoroutineDispatcher) : 
         // called. There is no way to cancel the shared flow because the parent does not know about
         // it
         val leakedScope =
-            CoroutineScope(
-                handlerDispatcher +
-                    createCoroutineTracingContext(
-                        "leaky-flow-scope",
-                        walkStackForDefaultNames = true,
-                    )
-            )
+            CoroutineScope(handlerDispatcher + TraceContextElement("leaky-flow-scope"))
         counter
             .flowName("leakySharedFlow")
             .shareIn(leakedScope, SharingStarted.Eagerly, replay = 10)

@@ -1,0 +1,66 @@
+/*
+ * Copyright (C) 2026 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+edition = "2024";
+
+package com.android.tunable;
+
+// Configuration for spring-based animations, supporting either standard
+// Material 3 Motion tokens or raw physical parameters.
+message SpringParameters {
+  oneof spec {
+    MaterialToken token = 1;
+    Custom custom = 2;
+  }
+
+  // Semantic token identifying a standard Material 3 Motion specification.
+  message MaterialToken {
+    MaterialSpringType type = 1;
+    MaterialMotionScheme scheme = 2;
+  }
+
+  // Raw physical parameters for direct spring tuning.
+  message Custom {
+    // The damping ratio of the spring (zeta). Determines bounciness/overshoot.
+    float damping_ratio = 1;
+    // The stiffness of the spring (k). Determines speed/duration of the
+    // movement.
+    float stiffness = 2;
+  }
+}
+
+// Material 3 Motion schemes defining the overall system personality and
+// response.
+enum MaterialMotionScheme {
+  // Fallback to the active ambient motion scheme.
+  UNSPECIFIED = 0;
+  // Focused and clean; typically uses critically damped or overdamped springs
+  // to avoid overshoot.
+  STANDARD = 1;
+  // Lively and energetic; uses underdamped springs to allow organic overshoot
+  // (bounce).
+  EXPRESSIVE = 2;
+}
+
+// The speed category of the spring, mapping to varying stiffness levels.
+enum MaterialSpringType {
+  // Standard speed for general transitions.
+  DEFAULT = 0;
+  // High stiffness for small components or rapid, immediate feedback.
+  FAST = 1;
+  // Low stiffness for large containers or long-distance transitions.
+  SLOW = 2;
+}

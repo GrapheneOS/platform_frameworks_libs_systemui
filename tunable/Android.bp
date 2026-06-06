@@ -1,0 +1,114 @@
+// Copyright (C) 2026 The Android Open Source Project
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package {
+    default_team: "trendy_team_motion",
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+java_library {
+    name: "com.android.tunable",
+    strict_deps: "error",
+    srcs: [
+        "src/main/kotlin/**/*.kt",
+    ],
+    static_libs: [
+        "androidx.annotation_annotation",
+        "androidx.compose.animation_animation",
+        "androidx.compose.animation_animation-core",
+        "androidx.compose.material3_material3",
+        "androidx.compose.runtime_runtime",
+        "androidx.compose.ui_ui",
+        "com.android.tunable_types",
+        "com_android_systemui_shared_flags_lib",
+        "kotlinx_coroutines",
+        "libprotobuf-java-lite",
+    ],
+
+    kotlincflags: [
+        "-Xjvm-default=all",
+    ],
+
+    visibility: ["//visibility:public"],
+}
+
+java_library {
+    name: "com.android.tunable_types",
+    strict_deps: "error",
+    srcs: [
+        "src/types/proto/*.proto",
+    ],
+    proto: {
+        type: "lite",
+    },
+    static_libs: ["libprotobuf-java-lite"],
+    visibility: ["//visibility:public"],
+}
+
+// Shared genrule defaults to generate both Kotlin definitions and Java lite protobuf classes.
+genrule_defaults {
+    name: "tunable_definitions_gen_defaults",
+    tools: [
+        "aprotoc",
+        "definitions_generator",
+    ],
+    tool_files: [
+        ":libprotobuf-internal-descriptor-proto",
+        ":tunable_proto_includes",
+    ],
+    cmd: "$(location definitions_generator) " +
+        "--aprotoc=$(location aprotoc) " +
+        "--proto_include_path=frameworks/libs/systemui/tunable/src/schema/proto " +
+        "--proto_include_path=frameworks/libs/systemui/tunable/src/types/proto " +
+        "--proto_include_path=external/protobuf/src " +
+        "--output_srcjar=$(out) $(in)",
+}
+
+// Shared defaults for tunable libraries. Automatically injects the empty dummy file
+// to activate the Kotlin compiler toolchain and includes core static libraries.
+java_defaults {
+    name: "tunable_definitions_defaults",
+    srcs: [":tunable_definitions_dummy"],
+    static_libs: [
+        "androidx.compose.runtime_runtime",
+        "com.android.tunable",
+        "kotlin-stdlib",
+        "kotlinx_coroutines",
+        "libprotobuf-java-lite",
+    ],
+    defaults_visibility: ["//visibility:public"],
+}
+
+// ---- Implementation
+
+python_binary_host {
+    name: "definitions_generator",
+    srcs: ["tools/definitions_generator.py"],
+    main: "tools/definitions_generator.py",
+}
+
+filegroup {
+    name: "tunable_proto_includes",
+    srcs: [
+        "src/schema/proto/*.proto",
+        "src/types/proto/*.proto",
+    ],
+    visibility: ["//visibility:public"],
+}
+
+filegroup {
+    name: "tunable_definitions_dummy",
+    srcs: ["src/dummy/kotlin/Dummy.kt"],
+    visibility: ["//visibility:public"],
+}

@@ -17,6 +17,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.android.mechanics.compose.tests">
 
+    <uses-permission android:name="android.permission.START_TASKS_FROM_RECENTS" />
     <application android:debuggable="true">
         <uses-library android:name="android.test.runner" />
     </application>
