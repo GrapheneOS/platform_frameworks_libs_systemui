@@ -10,6 +10,13 @@ flag {
 }
 
 flag {
+    name: "app_launch_quick_affordances"
+    namespace: "systemui"
+    description: "Ability to add and launch apps and app shortcuts via lockscreen quick affordances."
+    bug: "521865262"
+}
+
+flag {
     name: "blueflax_first_phase"
     namespace: "systemui"
     description: "Enable Blueflax feature first phase."
