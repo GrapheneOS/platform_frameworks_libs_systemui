@@ -41,7 +41,7 @@ internal class MultisensoryDelegate(
     private fun createPrimitiveSupportMap() {
         DYNAMIC_TOKEN_PRIMITIVES.forEach { (token, primitiveId) ->
             val supported = vibrator.arePrimitivesSupported(primitiveId).first()
-            useHapticFallbackForToken[token] = supported
+            useHapticFallbackForToken[token] = !supported
         }
     }
 
