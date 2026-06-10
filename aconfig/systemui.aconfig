@@ -89,6 +89,16 @@ flag {
 }
 
 flag {
+    name: "enable_surface_shadow"
+    namespace: "systemui"
+    description: "Guards the new custom surface shadow behavior on system ui and launcher"
+    bug: "482027910"
+    metadata {
+        purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
     name: "example_shared_flag"
     namespace: "systemui"
     description: "An Example Flag"
