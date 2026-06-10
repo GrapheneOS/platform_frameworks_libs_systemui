@@ -50,6 +50,7 @@ android_library {
         "personalcontext_ace_common",
         "dagger2",
         "jsr330",
+        "iconloader_base",
         "PluginCoreLib",
         "PluginAnnotationLib",
         "kotlinx_coroutines",
