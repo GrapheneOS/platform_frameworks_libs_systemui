@@ -34,9 +34,10 @@ data class ActionModel(
     val oneTapDelayMs: Long = 0L,
     val isEnabledWithImeVisible: Boolean = false,
     val richCardContextHint: ContextHint? = null,
+    val contentDescription: String? = null,
 ) {
     companion object {
-        const val VERSION = 3
+        const val VERSION = 4
     }
 }
 
