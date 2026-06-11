@@ -16,12 +16,9 @@
 package com.android.app.viewcapture
 
 import android.content.Context
-import android.internal.perfetto.protos.FrameworksBaseWinscope.FrameworksBaseWinscopeExtensions
-import android.internal.perfetto.protos.FrameworksNativeWinscope.FrameworksNativeWinscopeTracePacket
 import android.internal.perfetto.protos.InternedDataOuterClass.InternedData
 import android.internal.perfetto.protos.ProfileCommon.InternedString
 import android.internal.perfetto.protos.TracePacketOuterClass.TracePacket
-import android.internal.perfetto.protos.Viewcapture.ViewCapture as ViewCaptureMessage
 import android.os.Trace
 import android.text.TextUtils
 import android.tracing.perfetto.DataSourceParams
@@ -29,6 +26,9 @@ import android.tracing.perfetto.InitArguments
 import android.tracing.perfetto.Producer
 import android.util.proto.ProtoOutputStream
 import androidx.annotation.WorkerThread
+import com.android.internal.tracing.winscope.protos.FrameworksBaseWinscope.FrameworksBaseWinscopeExtensions
+import com.android.internal.tracing.winscope.protos.FrameworksNativeWinscope.FrameworksNativeWinscopeTracePacket
+import com.android.internal.tracing.winscope.protos.Viewcapture.ViewCapture as ViewCaptureMessage
 import java.util.concurrent.Executor
 import java.util.concurrent.atomic.AtomicInteger
 
