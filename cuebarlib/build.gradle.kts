@@ -25,6 +25,7 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(project(":ComposeCoreLib"))
     implementation(project(":frameworks:libs:systemui:ace:common"))
+    implementation(project(":frameworks:libs:systemui:ace:client"))
     implementation(project(":IconLoader"))
     api(project(":frameworks:base:packages:SystemUI:SystemUIPlugins"))
 }

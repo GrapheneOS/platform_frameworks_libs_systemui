@@ -16,11 +16,12 @@
 package com.android.app.viewcapture
 
 import android.content.Context
+import android.internal.perfetto.protos.FrameworksBaseWinscope.FrameworksBaseWinscopeExtensions
+import android.internal.perfetto.protos.FrameworksNativeWinscope.FrameworksNativeWinscopeTracePacket
 import android.internal.perfetto.protos.InternedDataOuterClass.InternedData
 import android.internal.perfetto.protos.ProfileCommon.InternedString
 import android.internal.perfetto.protos.TracePacketOuterClass.TracePacket
 import android.internal.perfetto.protos.Viewcapture.ViewCapture as ViewCaptureMessage
-import android.internal.perfetto.protos.WinscopeExtensionsImplOuterClass.WinscopeExtensionsImpl
 import android.os.Trace
 import android.text.TextUtils
 import android.tracing.perfetto.DataSourceParams
@@ -120,8 +121,8 @@ internal constructor(private val context: Context, executor: Executor) :
         mSerializationCurrentView = startFlattenedTree
         mSerializationCurrentId = 0
 
-        val tokenExtensions = os.start(TracePacket.WINSCOPE_EXTENSIONS)
-        val tokenViewCapture = os.start(WinscopeExtensionsImpl.VIEWCAPTURE)
+        val tokenExtensions = os.start(FrameworksNativeWinscopeTracePacket.WINSCOPE_EXTENSIONS)
+        val tokenViewCapture = os.start(FrameworksBaseWinscopeExtensions.VIEWCAPTURE)
         os.write(
             ViewCaptureMessage.PACKAGE_NAME_IID,
             internPackageName(context.packageName, incrementalState, newInternedStrings),
