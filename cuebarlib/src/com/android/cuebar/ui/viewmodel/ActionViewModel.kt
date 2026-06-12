@@ -30,6 +30,7 @@ data class ActionViewModel(
     val oneTapEnabled: Boolean = false,
     val oneTapDelayMs: Long = 0L,
     val richCardContextHint: ContextHint? = null,
+    val contentDescription: String? = null,
 )
 
 enum class ActionType {

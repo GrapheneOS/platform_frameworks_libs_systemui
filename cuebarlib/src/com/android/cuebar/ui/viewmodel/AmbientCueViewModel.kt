@@ -447,6 +447,7 @@ constructor(
                         oneTapEnabled = action.oneTapEnabled,
                         oneTapDelayMs = action.oneTapDelayMs,
                         richCardContextHint = action.richCardContextHint,
+                        contentDescription = action.contentDescription,
                     )
                 }
                 .toList()
