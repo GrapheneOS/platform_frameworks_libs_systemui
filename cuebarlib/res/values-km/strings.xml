@@ -21,11 +21,13 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ambientcue_first_time_edu_icon_description" msgid="8682130412386617196">"រូប​តំណាង"</string>
     <string name="ambientcue_first_time_edu_title" msgid="1256537396470965403">"ទទួលបានការណែនាំដ៏មានប្រយោជន៍"</string>
-    <string name="ambientcue_first_time_edu_text" msgid="931703965689311118">"តម្រុយវេទមន្តបង្ហាញដល់អ្នកនូវការណែនាំដែលចំណេញពេលវេលា ដោយផ្អែកលើអ្វីដែលអ្នកកំពុងធ្វើនៅលើអេក្រង់របស់អ្នក"</string>
+    <!-- no translation found for ambientcue_first_time_edu_text (4886667965322069406) -->
+    <skip />
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"បិទ"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"ពង្រីក"</string>
     <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"រូបតំណាងការណែនាំសម្ងំ"</string>
-    <string name="ambientcue_long_press_edu_text" msgid="4563136281225158169">"ចុចឱ្យជាប់ដើម្បីមើលរបៀបដែលការណែនាំត្រូវបានបង្កើត"</string>
+    <!-- no translation found for ambientcue_long_press_edu_text (3870204884512810507) -->
+    <skip />
     <string name="ambient_cue_autofill_action" msgid="785096378962859438">"បំពេញស្វ័យប្រវត្តិ"</string>
     <string name="ambient_cue_loading_failure" msgid="4854941039607226009">"មានអ្វីមួយខុសប្រក្រតី"</string>
 </resources>

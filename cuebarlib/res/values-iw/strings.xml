@@ -21,11 +21,13 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ambientcue_first_time_edu_icon_description" msgid="8682130412386617196">"סמל"</string>
     <string name="ambientcue_first_time_edu_title" msgid="1256537396470965403">"קבלת הצעות מועילות"</string>
-    <string name="ambientcue_first_time_edu_text" msgid="931703965689311118">"התכונה \"הצעות קסם\" מציגה הצעות לחיסכון בזמן בהתאם לפעולות שעשית במסך"</string>
+    <!-- no translation found for ambientcue_first_time_edu_text (4886667965322069406) -->
+    <skip />
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"סגירה"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"הרחבה"</string>
     <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"סמל של הצעות אווירה"</string>
-    <string name="ambientcue_long_press_edu_text" msgid="4563136281225158169">"כדי לראות איך ההצעות נוצרות, צריך ללחוץ לחיצה ארוכה"</string>
+    <!-- no translation found for ambientcue_long_press_edu_text (3870204884512810507) -->
+    <skip />
     <string name="ambient_cue_autofill_action" msgid="785096378962859438">"מילוי אוטומטי"</string>
     <string name="ambient_cue_loading_failure" msgid="4854941039607226009">"משהו השתבש"</string>
 </resources>
