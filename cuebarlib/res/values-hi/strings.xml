@@ -21,11 +21,13 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ambientcue_first_time_edu_icon_description" msgid="8682130412386617196">"आइकॉन"</string>
     <string name="ambientcue_first_time_edu_title" msgid="1256537396470965403">"मददगार सुझाव पाएं"</string>
-    <string name="ambientcue_first_time_edu_text" msgid="931703965689311118">"मैजिक क्यू की सुविधा स्क्रीन पर की जा रही आपकी गतिविधि के आधार पर, समय बचाने वाले सुझाव दिखाती है"</string>
+    <!-- no translation found for ambientcue_first_time_edu_text (4886667965322069406) -->
+    <skip />
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"बंद करें"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"बड़ा करें"</string>
     <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"ऐंबियंट सुझावों का आइकॉन"</string>
-    <string name="ambientcue_long_press_edu_text" msgid="4563136281225158169">"सुझाव जनरेट होने का तरीका जानने के लिए, चिप को दबाकर रखें"</string>
+    <!-- no translation found for ambientcue_long_press_edu_text (3870204884512810507) -->
+    <skip />
     <string name="ambient_cue_autofill_action" msgid="785096378962859438">"ऑटोमैटिक भरने की सुविधा"</string>
     <string name="ambient_cue_loading_failure" msgid="4854941039607226009">"कोई गड़बड़ी हुई"</string>
 </resources>

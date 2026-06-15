@@ -21,11 +21,13 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ambientcue_first_time_edu_icon_description" msgid="8682130412386617196">"Ikoon"</string>
     <string name="ambientcue_first_time_edu_title" msgid="1256537396470965403">"Kasulike soovituste hankimine"</string>
-    <string name="ambientcue_first_time_edu_text" msgid="931703965689311118">"Maagiline vihje näitab teile aega säästvaid soovitusi selle põhjal, mida te ekraanil teete."</string>
+    <!-- no translation found for ambientcue_first_time_edu_text (4886667965322069406) -->
+    <skip />
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"Sule"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"laiendamine"</string>
     <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"Kontekstuaalsete soovituste ikoon"</string>
-    <string name="ambientcue_long_press_edu_text" msgid="4563136281225158169">"Puudutage pikalt, et näha, kuidas soovitusi genereeritakse"</string>
+    <!-- no translation found for ambientcue_long_press_edu_text (3870204884512810507) -->
+    <skip />
     <string name="ambient_cue_autofill_action" msgid="785096378962859438">"automaattäide"</string>
     <string name="ambient_cue_loading_failure" msgid="4854941039607226009">"Midagi läks valesti"</string>
 </resources>

@@ -21,11 +21,13 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ambientcue_first_time_edu_icon_description" msgid="8682130412386617196">"Ikon"</string>
     <string name="ambientcue_first_time_edu_title" msgid="1256537396470965403">"Dapatkan saran yang bermanfaat"</string>
-    <string name="ambientcue_first_time_edu_text" msgid="931703965689311118">"Saran Tindakan menampilkan saran untuk menghemat waktu berdasarkan aktivitas Anda di layar"</string>
+    <!-- no translation found for ambientcue_first_time_edu_text (4886667965322069406) -->
+    <skip />
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"Tutup"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"luaskan"</string>
     <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"Ikon Saran Ambient"</string>
-    <string name="ambientcue_long_press_edu_text" msgid="4563136281225158169">"Sentuh lama untuk melihat cara kerja saran"</string>
+    <!-- no translation found for ambientcue_long_press_edu_text (3870204884512810507) -->
+    <skip />
     <string name="ambient_cue_autofill_action" msgid="785096378962859438">"isi otomatis"</string>
     <string name="ambient_cue_loading_failure" msgid="4854941039607226009">"Terjadi error"</string>
 </resources>

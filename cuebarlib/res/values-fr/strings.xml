@@ -21,11 +21,13 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ambientcue_first_time_edu_icon_description" msgid="8682130412386617196">"Icône"</string>
     <string name="ambientcue_first_time_edu_title" msgid="1256537396470965403">"Obtenir des suggestions utiles"</string>
-    <string name="ambientcue_first_time_edu_text" msgid="931703965689311118">"La Suggestion proactive vous fait gagner du temps en vous proposant des suggestions selon votre activité à l\'écran."</string>
+    <!-- no translation found for ambientcue_first_time_edu_text (4886667965322069406) -->
+    <skip />
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"Fermer"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"développer"</string>
     <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"Icône de suggestions pour le mode ambiant"</string>
-    <string name="ambientcue_long_press_edu_text" msgid="4563136281225158169">"Appuyez de manière prolongée pour voir comment les suggestions sont générées"</string>
+    <!-- no translation found for ambientcue_long_press_edu_text (3870204884512810507) -->
+    <skip />
     <string name="ambient_cue_autofill_action" msgid="785096378962859438">"saisir automatiquement"</string>
     <string name="ambient_cue_loading_failure" msgid="4854941039607226009">"Un problème est survenu"</string>
 </resources>

@@ -21,11 +21,13 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ambientcue_first_time_edu_icon_description" msgid="8682130412386617196">"Ikona"</string>
     <string name="ambientcue_first_time_edu_title" msgid="1256537396470965403">"Prejemanje koristnih predlogov"</string>
-    <string name="ambientcue_first_time_edu_text" msgid="931703965689311118">"Funkcija Magični namigi vam na podlagi tega, kar počnete na zaslonu, prikaže predloge, ki vam prihranijo čas"</string>
+    <!-- no translation found for ambientcue_first_time_edu_text (4886667965322069406) -->
+    <skip />
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"Zapri"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"razširitev"</string>
     <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"Ikona ambientalnih predlogov"</string>
-    <string name="ambientcue_long_press_edu_text" msgid="4563136281225158169">"Dotaknite se in pridržite, če si želite ogledati, kako se generirajo predlogi"</string>
+    <!-- no translation found for ambientcue_long_press_edu_text (3870204884512810507) -->
+    <skip />
     <string name="ambient_cue_autofill_action" msgid="785096378962859438">"samodejno izpolnjevanje"</string>
     <string name="ambient_cue_loading_failure" msgid="4854941039607226009">"Prišlo je do napake"</string>
 </resources>
