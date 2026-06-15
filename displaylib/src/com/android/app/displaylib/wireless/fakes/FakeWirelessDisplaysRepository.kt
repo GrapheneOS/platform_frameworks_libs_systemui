@@ -42,10 +42,16 @@ class FakeWirelessDisplaysRepository(
     private val activeScanDelay: Duration = 1.5.seconds,
     private val connectionDelay: Duration = 1.seconds,
 ) : WirelessDisplaysRepository {
+
+    var forceConnectionFailures = false
+
     override var availableWirelessDisplays by mutableStateOf(emptyList<WirelessDisplay>())
-        private set
+
+    val visibleUiTypes = mutableListOf<UiType>()
 
     override fun registerVisibleUi(type: UiType) {
+        visibleUiTypes += type
+
         // We only perform an active scan for "FULL" ui types
         if (type == UiType.FULL && availableWirelessDisplays.isEmpty()) {
             coroutineScope.launch {
@@ -56,7 +62,7 @@ class FakeWirelessDisplaysRepository(
     }
 
     override fun unregisterVisibleUi(type: UiType) {
-        // No-op in this fake implementation
+        visibleUiTypes -= type
     }
 
     override suspend fun connect(displayId: String): WirelessDisplayConnectionResult {
@@ -65,6 +71,10 @@ class FakeWirelessDisplaysRepository(
         }
         setConnectionStatus(displayId, CONNECTING)
         delay(connectionDelay)
+        if (forceConnectionFailures) {
+            setConnectionStatus(displayId, DISCONNECTED)
+            return Failure("Connection forced to fail")
+        }
         setConnectionStatus(displayId, CONNECTED)
         return Success
     }
@@ -94,7 +104,7 @@ class FakeWirelessDisplaysRepository(
                 name = "Living Room TV",
                 connectionStatus = DISCONNECTED,
                 type = WirelessDisplayType.TV,
-                isSuggested = false,
+                isSuggested = true,
             )
         val fakeTablet =
             WirelessDisplay(
@@ -102,7 +112,7 @@ class FakeWirelessDisplaysRepository(
                 name = "Kitchen Tablet",
                 connectionStatus = DISCONNECTED,
                 type = WirelessDisplayType.ANDROID_TABLET,
-                isSuggested = false,
+                isSuggested = true,
             )
         val fakeLaptop =
             WirelessDisplay(
