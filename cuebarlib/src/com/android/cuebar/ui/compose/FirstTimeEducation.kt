@@ -16,7 +16,9 @@
 
 package com.android.cuebar.ui.compose
 
-import androidx.compose.foundation.Image
+import android.content.ComponentName
+import android.content.Intent
+import android.content.pm.PackageManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,9 +28,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -42,38 +46,73 @@ fun FirstTimeEducation(
     onCloseClick: () -> Unit,
 ) {
     val backgroundColor = MaterialTheme.colorScheme.surfaceBright
-    Row(
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    val context = LocalContext.current
+    val pkg = stringResource(R.string.ambientcue_settings_component_pkg)
+    val paActivity = stringResource(R.string.ambientcue_settings_default_activity)
+    val fallbackActivity = stringResource(R.string.ambientcue_settings_fallback_activity)
+    val defaultComponent = ComponentName(pkg, paActivity)
+    val isDefaultEnabled =
+        try {
+            val state = context.packageManager.getComponentEnabledSetting(defaultComponent)
+            if (state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT) {
+                context.packageManager.getActivityInfo(defaultComponent, 0).enabled
+            } else {
+                state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            }
+        } catch (e: Exception) {
+            false
+        }
+
+    Column(
         modifier = modifier.eduBalloon(backgroundColor, horizontalAlignment),
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Image(
-            painter = painterResource(R.drawable.ic_ambientcue_edu),
-            contentDescription =
-                stringResource(R.string.ambientcue_first_time_edu_icon_description),
-            modifier = Modifier.size(56.dp),
-        )
-        Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.widthIn(max = 204.dp),
+        Row(
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.weight(1f).widthIn(max = 204.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.ambientcue_first_time_edu_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.ambientcue_first_time_edu_text),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IconButton(onClick = onCloseClick, modifier = Modifier.size(24.dp)) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_close_white),
+                    contentDescription =
+                        stringResource(id = R.string.underlay_close_button_content_description),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+        TextButton(
+            onClick = {
+                val intent =
+                    if (isDefaultEnabled) {
+                        Intent().setComponent(defaultComponent)
+                    } else {
+                        Intent().apply { setClassName(pkg, fallbackActivity) }
+                    }
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                try {
+                    context.startActivity(intent)
+                } catch (_: Exception) {}
+            }
         ) {
             Text(
-                text = stringResource(R.string.ambientcue_first_time_edu_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = stringResource(R.string.ambientcue_first_time_edu_text),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        IconButton(onClick = onCloseClick, modifier = modifier.size(24.dp)) {
-            Icon(
-                painter = painterResource(R.drawable.ic_close_white),
-                contentDescription =
-                    stringResource(id = R.string.underlay_close_button_content_description),
-                tint = MaterialTheme.colorScheme.primary,
+                text = stringResource(R.string.ambientcue_settings_button),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
     }
