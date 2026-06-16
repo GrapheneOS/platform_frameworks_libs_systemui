@@ -308,7 +308,7 @@ private constructor(
         name: String = "UnnamedScope",
         countContinuations: Boolean = false,
         countDepth: Boolean = false,
-        usePerfettoSdk: Boolean = android.os.Flags.perfettoSdkTracingV3(),
+        usePerfettoSdk: Boolean = true,
         walkStackForDefaultNames: Boolean = true,
     ) : this(
         // Minor perf optimization: no need to create TraceData() for root scopes since all
