@@ -175,6 +175,16 @@ flag {
 }
 
 flag {
+    name: "smartspace_page_indicator_arrows"
+    namespace: "systemui"
+    description: "Support pagination arrows for Smartspace page indicator."
+    bug: "446547048"
+    metadata {
+         purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
     name: "smartspace_semantic_weather_data"
     namespace: "systemui"
     description: "Support semantic weather data and its rendering in Smartspace"

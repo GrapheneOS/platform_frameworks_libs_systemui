@@ -134,27 +134,26 @@ fun ShortPill(
         )
     val smartScrimAlpha by
         transition.animateFloat(transitionSpec = { tween(500) }, label = "smartScrimAlpha") {
-            if (it) 0.3f else 0f
+            if (it) 0.15f else 0f
         }
-    val smartScrimAlphaBoost by
-        transition.animateFloat(
-            transitionSpec = {
-                if (visible) {
+    val smartScrimAlphaBoost = remember { Animatable(0f) }
+    LaunchedEffect(visible) {
+        if (visible) {
+            smartScrimAlphaBoost.animateTo(
+                targetValue = 0f,
+                animationSpec =
                     keyframes {
                         durationMillis = 2000
                         0f at 0
                         0.2f at 500
                         0.2f at 1500
-                        0.4f at 2000
-                    }
-                } else {
-                    tween(500)
-                }
-            },
-            label = "smartScrimAlphaBoost",
-        ) {
-            if (it) 0.4f else 0f
+                        0f at 2000
+                    },
+            )
+        } else {
+            smartScrimAlphaBoost.animateTo(0f, animationSpec = tween(500))
         }
+    }
 
     val blurRadius = remember { Animatable(4f) }
     LaunchedEffect(Unit) {
@@ -223,7 +222,7 @@ fun ShortPill(
                     ) {
                         drawCircle(
                             brush = scrimBrush,
-                            alpha = smartScrimAlpha + smartScrimAlphaBoost,
+                            alpha = smartScrimAlpha + smartScrimAlphaBoost.value,
                             radius = if (horizontal) smartScrimRadius else halfHeight,
                             center = Offset.Zero,
                         )

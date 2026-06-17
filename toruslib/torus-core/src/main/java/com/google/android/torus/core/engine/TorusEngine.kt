@@ -16,6 +16,7 @@
 
 package com.google.android.torus.core.engine
 
+import android.annotation.Hide
 import android.app.WallpaperManager
 import android.app.wallpaper.WallpaperDescription
 import android.service.wallpaper.WallpaperService.Engine
@@ -48,6 +49,9 @@ interface TorusEngine {
     fun applyWallpaper(which: Int): WallpaperDescription? {
         return null
     }
+
+    /** Called to update wallpaper description */
+    @Hide fun updateDescription(description: WallpaperDescription) {}
 
     /** Called when the [TorusEngine] resumes. */
     fun resume()
