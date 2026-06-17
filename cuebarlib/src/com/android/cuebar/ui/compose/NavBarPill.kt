@@ -118,6 +118,7 @@ fun NavBarPill(
     val density = LocalDensity.current
     val collapsedWidthPx = with(density) { navBarWidth.toPx() }
     var wasEverCollapsed by remember(actions) { mutableStateOf(false) }
+    var isTextTruncated by remember(actions) { mutableStateOf(false) }
     val showAnimationInProgress = remember { mutableStateOf(false) }
     val hideAnimationInProgress = remember { mutableStateOf(false) }
     val expandAnimationInProgress = remember { mutableStateOf(false) }
@@ -309,26 +310,20 @@ fun NavBarPill(
                                 if (expanded) Modifier
                                 else
                                     Modifier.combinedClickable(
-                                        // Set expand action when the action is not one-tap action.
-                                        // onGloballyPositioned measures content size after padding,
-                                        // so max content width is MAX_PILL_WIDTH - 2 *
-                                        // PILL_PADDING.
+                                        // Set expand action (two-tap) when the action does not
+                                        // support one-tap
+                                        // or when the text label is truncated.
                                         onClickLabel =
                                             if (
                                                 filteredActions.size == 1 &&
                                                     filteredActions[0].actionType ==
                                                         ActionType.MA &&
                                                     filteredActions[0].oneTapEnabled &&
-                                                    with(density) { expandedSize.width.toDp() } <
-                                                        MAX_PILL_WIDTH - (PILL_PADDING * 2)
+                                                    !isTextTruncated
                                             )
                                                 null
                                             else expandActionLabel,
-                                        onClick = {
-                                            val widthDp =
-                                                with(density) { expandedSize.width.toDp() }
-                                            onClick(widthDp < MAX_PILL_WIDTH - (PILL_PADDING * 2))
-                                        },
+                                        onClick = { onClick(!isTextTruncated) },
                                         onLongClick = onLongClick,
                                     )
                             )
@@ -398,7 +393,10 @@ fun NavBarPill(
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                             color = MaterialTheme.colorScheme.onSurface,
-                                            modifier = Modifier.widthIn(0.dp, maxPillWidth * 0.5f),
+                                            modifier = Modifier.widthIn(0.dp, maxPillWidth - 84.dp),
+                                            onTextLayout = {
+                                                isTextTruncated = it.hasVisualOverflow
+                                            },
                                         )
                                         if (action.icon.repeatCount > 0) {
                                             Text(
@@ -415,7 +413,10 @@ fun NavBarPill(
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                             color = MaterialTheme.colorScheme.onSurface,
-                                            modifier = Modifier.widthIn(0.dp, maxPillWidth * 0.5f),
+                                            modifier = Modifier.widthIn(0.dp, maxPillWidth - 40.dp),
+                                            onTextLayout = {
+                                                isTextTruncated = it.hasVisualOverflow
+                                            },
                                         )
                                     }
                                 }
