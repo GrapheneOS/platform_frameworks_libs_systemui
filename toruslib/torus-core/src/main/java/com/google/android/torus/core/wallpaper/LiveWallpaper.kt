@@ -16,7 +16,6 @@
 
 package com.google.android.torus.core.wallpaper
 
-import android.annotation.Hide
 import android.app.WallpaperColors
 import android.app.wallpaper.WallpaperDescription
 import android.content.BroadcastReceiver
@@ -291,12 +290,6 @@ abstract class LiveWallpaper : WallpaperService() {
         override fun onApplyWallpaper(which: Int): WallpaperDescription? {
             super.onApplyWallpaper(which)
             return wallpaperEngine.applyWallpaper(which)
-        }
-
-        @Hide
-        override fun updateDescription(description: WallpaperDescription) {
-            super.updateDescription(description)
-            return wallpaperEngine.updateDescription(description)
         }
 
         override fun onSurfaceCreated(holder: SurfaceHolder) {
