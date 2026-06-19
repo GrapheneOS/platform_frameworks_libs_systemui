@@ -20,14 +20,13 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ambientcue_first_time_edu_icon_description" msgid="8682130412386617196">"চিহ্ন"</string>
-    <string name="ambientcue_first_time_edu_title" msgid="1256537396470965403">"সহায়ক পৰামৰ্শ পাওক"</string>
-    <!-- no translation found for ambientcue_first_time_edu_text (4886667965322069406) -->
-    <skip />
+    <string name="ambientcue_first_time_edu_title" msgid="3758280503612741246">"সঠিক সময়ত পৰামৰ্শ"</string>
+    <string name="ambientcue_first_time_edu_text" msgid="4230342653019391868">"আপোনাৰ ঠিক প্ৰয়োজনৰ সময়ত ব্যক্তিগতকৃত, সময় ৰাহি কৰা পৰামৰ্শ লাভ কৰক"</string>
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"বন্ধ কৰক"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"বিস্তাৰ কৰক"</string>
     <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"এম্বিয়েণ্ট সম্পৰ্কীয় পৰামৰ্শৰ চিহ্ন"</string>
-    <!-- no translation found for ambientcue_long_press_edu_text (3870204884512810507) -->
-    <skip />
+    <string name="ambientcue_long_press_edu_text" msgid="4563136281225158169">"পৰামৰ্শসমূহ কেনেকৈ সৃষ্টি কৰা হয় চাবলৈ স্পৰ্শ কৰি ধৰি ৰাখক"</string>
     <string name="ambient_cue_autofill_action" msgid="785096378962859438">"স্বয়ংপূৰ্তি"</string>
     <string name="ambient_cue_loading_failure" msgid="4854941039607226009">"কিবা ভুল হ’ল"</string>
+    <string name="ambientcue_settings_button" msgid="5353647980339667040">"ছেটিং"</string>
 </resources>

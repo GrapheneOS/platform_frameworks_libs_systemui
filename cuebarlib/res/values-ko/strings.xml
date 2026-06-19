@@ -20,14 +20,13 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ambientcue_first_time_edu_icon_description" msgid="8682130412386617196">"아이콘"</string>
-    <string name="ambientcue_first_time_edu_title" msgid="1256537396470965403">"유용한 추천 받기"</string>
-    <!-- no translation found for ambientcue_first_time_edu_text (4886667965322069406) -->
-    <skip />
+    <string name="ambientcue_first_time_edu_title" msgid="3758280503612741246">"적시에 제공되는 추천"</string>
+    <string name="ambientcue_first_time_edu_text" msgid="4230342653019391868">"필요할 때 바로 맞춤 추천을 받아 시간을 절약해 보세요."</string>
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"닫기"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"펼치기"</string>
     <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"대기 모드 추천 아이콘"</string>
-    <!-- no translation found for ambientcue_long_press_edu_text (3870204884512810507) -->
-    <skip />
+    <string name="ambientcue_long_press_edu_text" msgid="4563136281225158169">"길게 터치하여 추천이 어떻게 생성되는지 확인하세요."</string>
     <string name="ambient_cue_autofill_action" msgid="785096378962859438">"자동 완성"</string>
     <string name="ambient_cue_loading_failure" msgid="4854941039607226009">"문제 발생"</string>
+    <string name="ambientcue_settings_button" msgid="5353647980339667040">"설정"</string>
 </resources>
