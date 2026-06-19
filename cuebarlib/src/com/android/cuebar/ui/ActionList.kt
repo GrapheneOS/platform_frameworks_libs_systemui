@@ -29,6 +29,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
@@ -139,9 +140,9 @@ fun ActionList(
     val smartScrimAlpha by
         animateFloatAsState(
             if (expanded) {
-                0.5f
+                0.25f
             } else if (visible) {
-                0.3f
+                0.15f
             } else {
                 0f
             }
@@ -213,26 +214,23 @@ fun ActionList(
                 ),
         )
 
-    var smartScrimAlphaBoost by remember { mutableFloatStateOf(0f) }
+    val smartScrimAlphaBoost = remember { Animatable(0f) }
 
     LaunchedEffect(visible) {
         if (visible) {
-            animate(
-                initialValue = 0f,
+            smartScrimAlphaBoost.animateTo(
                 targetValue = 0f,
                 animationSpec =
                     keyframes {
                         durationMillis = 2000
                         0f at 0
-                        0.2f at 500
-                        0.2f at 1500
+                        0.1f at 500
+                        0.1f at 1500
                         0f at 2000
                     },
-            ) { value, _ ->
-                smartScrimAlphaBoost = value
-            }
+            )
         } else {
-            smartScrimAlphaBoost = 0f
+            smartScrimAlphaBoost.animateTo(0f, animationSpec = tween(500))
         }
     }
     val isValidHeight = containerHeightPx > 0
@@ -414,7 +412,7 @@ fun ActionList(
                 }
                 .drawBehind {
                     val targetScrimAlpha =
-                        if (!hasRichCard) smartScrimAlpha + smartScrimAlphaBoost else 0f
+                        if (!hasRichCard) smartScrimAlpha + smartScrimAlphaBoost.value else 0f
                     if (targetScrimAlpha == 0f) {
                         return@drawBehind
                     }
