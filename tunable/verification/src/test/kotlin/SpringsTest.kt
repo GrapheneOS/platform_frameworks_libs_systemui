@@ -36,10 +36,9 @@ class SpringsTest {
                 )
                 .build()
 
-        val spec = params.createSpringSpec<Float>(MaterialMotionDomain.Spatial, fakeMotionScheme)
+        val springSpec =
+            params.createSpringSpec<Float>(MaterialMotionDomain.Spatial, fakeMotionScheme)
 
-        assertThat(spec).isInstanceOf(SpringSpec::class.java)
-        val springSpec = spec as SpringSpec<Float>
         assertThat(springSpec.dampingRatio).isEqualTo(0.75f)
         assertThat(springSpec.stiffness).isEqualTo(150f)
     }

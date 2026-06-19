@@ -19,23 +19,25 @@ package com.android.tunable.impl
 import androidx.annotation.VisibleForTesting
 import com.android.tunable.TunableDefinition
 import com.android.tunable.TunableValue
+import com.android.tunable.proto.TunableSchema
+import com.android.tunable.proto.TunableValue as TunableValueProto
+import com.android.tunable.proto.TunableVersion
 import com.google.protobuf.MessageLite
+import com.google.protobuf.Parser
 
 /**
  * Defines a runtime-configurable tunable parameter. Instances of this class are generated
- * automatically by the codegen tool (see `tunable_definitions_gen_defaults` in soong) and should
- * not be instantiated manually.
- *
- * @property id The unique global settings key
- * @property default The fallback default protobuf message instance.
- * @property schemaBytes The binary reflection schema (DescriptorProto) used by remote clients.
+ * automatically by the codegen tool (see `tunable_definitions_gen_defaults` in soong) and must not
+ * be instantiated manually.
  */
 class TunableDefinitionImpl<T : MessageLite>
 @VisibleForTesting
-internal constructor(
+constructor(
     override val id: String,
+    internal val parser: Parser<T>,
     internal val default: T,
-    internal val schemaBytes: ByteArray,
+    internal val version: TunableVersion,
+    @get:VisibleForTesting val schemaBytes: ByteArray,
 ) : TunableDefinition<T>, TunableValue<T> {
 
     override val value: T
@@ -43,13 +45,45 @@ internal constructor(
 
     override fun dispose() {}
 
+    internal val defaultTunableValueMessage by lazy {
+        TunableValueProto.newBuilder()
+            .setVersion(version)
+            .setData(
+                // This should use "pack()" instead of manually creating the type
+                com.google.protobuf.Any.newBuilder()
+                    .setTypeUrl("tunables/$id")
+                    .setValue(default.toByteString())
+                    .build()
+            )
+            .build()
+    }
+
     companion object {
+        /**
+         * Factory to create a [TunableDefinition].
+         *
+         * Must be called only by the generated code.
+         *
+         * @param id The unique global settings key
+         * @param schemaBytes The serialized [TunableSchema] binaries.
+         * @param parser The parser to deserialize protocol buffers of type [T]
+         */
         fun <T : MessageLite> createDefinitionInternalDoNotCallManuallyOrElse(
             id: String,
-            default: T,
             schemaBytes: ByteArray,
-        ): TunableDefinition<T> {
-            return TunableDefinitionImpl(id, default, schemaBytes)
+            parser: Parser<T>,
+        ): TunableDefinitionImpl<T> {
+
+            val tunableSchema = TunableSchema.parseFrom(schemaBytes)
+            val defaultValue = parser.parseFrom(tunableSchema.defaultData.value)
+
+            return TunableDefinitionImpl(
+                id = id,
+                parser = parser,
+                schemaBytes = schemaBytes,
+                default = defaultValue,
+                version = tunableSchema.version,
+            )
         }
     }
 }
