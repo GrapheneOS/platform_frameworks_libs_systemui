@@ -20,14 +20,13 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ambientcue_first_time_edu_icon_description" msgid="8682130412386617196">"ଆଇକନ"</string>
-    <string name="ambientcue_first_time_edu_title" msgid="1256537396470965403">"ଉପଯୋଗୀ ପରାମର୍ଶ ପାଆନ୍ତୁ"</string>
-    <!-- no translation found for ambientcue_first_time_edu_text (4886667965322069406) -->
-    <skip />
+    <string name="ambientcue_first_time_edu_title" msgid="3758280503612741246">"ସଠିକ ସମୟରେ ପରାମର୍ଶ"</string>
+    <string name="ambientcue_first_time_edu_text" msgid="4230342653019391868">"ଆପଣ ଆବଶ୍ୟକ କରୁଥିବା ସମୟରେ ହିଁ ପର୍ସନାଲାଇଜ୍ଡ, ସମୟ-ସେଭ କରୁଥିବା ପରାମର୍ଶଗୁଡ଼ିକ ପାଆନ୍ତୁ"</string>
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"ବନ୍ଦ କରନ୍ତୁ"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"ବିସ୍ତାର କରନ୍ତୁ"</string>
     <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"ଆମ୍ବିଏଣ୍ଟ ପରାମର୍ଶ ଆଇକନ"</string>
-    <!-- no translation found for ambientcue_long_press_edu_text (3870204884512810507) -->
-    <skip />
+    <string name="ambientcue_long_press_edu_text" msgid="4563136281225158169">"ପରାମର୍ଶଗୁଡ଼ିକ କିପରି ଜେନେରେଟ ହୁଏ ତାହା ଦେଖିବା ପାଇଁ ସ୍ପର୍ଶ କରି ଧରି ରଖନ୍ତୁ"</string>
     <string name="ambient_cue_autofill_action" msgid="785096378962859438">"ଅଟୋଫିଲ"</string>
     <string name="ambient_cue_loading_failure" msgid="4854941039607226009">"କିଛି ତ୍ରୁଟି ହୋଇଛି"</string>
+    <string name="ambientcue_settings_button" msgid="5353647980339667040">"ସେଟିଂସ"</string>
 </resources>

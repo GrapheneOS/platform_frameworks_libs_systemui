@@ -20,14 +20,13 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ambientcue_first_time_edu_icon_description" msgid="8682130412386617196">"Icona"</string>
-    <string name="ambientcue_first_time_edu_title" msgid="1256537396470965403">"Obtén suggeriments útils"</string>
-    <!-- no translation found for ambientcue_first_time_edu_text (4886667965322069406) -->
-    <skip />
+    <string name="ambientcue_first_time_edu_title" msgid="3758280503612741246">"Suggeriments en el moment oportú"</string>
+    <string name="ambientcue_first_time_edu_text" msgid="4230342653019391868">"Obtén suggeriments personalitzats que t\'estalviaran temps just quan els necessitis"</string>
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"Tanca"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"desplegar"</string>
     <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"Icona de suggeriments d\'ambient"</string>
-    <!-- no translation found for ambientcue_long_press_edu_text (3870204884512810507) -->
-    <skip />
+    <string name="ambientcue_long_press_edu_text" msgid="4563136281225158169">"Mantén premut per veure com es generen els suggeriments"</string>
     <string name="ambient_cue_autofill_action" msgid="785096378962859438">"emplenament automàtic"</string>
     <string name="ambient_cue_loading_failure" msgid="4854941039607226009">"Hi ha hagut un error"</string>
+    <string name="ambientcue_settings_button" msgid="5353647980339667040">"Configuració"</string>
 </resources>
