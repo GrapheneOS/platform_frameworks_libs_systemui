@@ -20,7 +20,7 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ambientcue_first_time_edu_icon_description" msgid="8682130412386617196">"आइकन"</string>
-    <string name="ambientcue_first_time_edu_title" msgid="3758280503612741246">"सही समयमा प्राप्त सुझावहरू"</string>
+    <string name="ambientcue_first_time_edu_title" msgid="3758280503612741246">"सही समयमा सुझावहरू"</string>
     <string name="ambientcue_first_time_edu_text" msgid="4230342653019391868">"आफूलाई चाहिएकै बेला पर्सनलाइज गरिएका र समय बचत गर्ने सुझावहरू प्राप्त गर्नुहोस्"</string>
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"बन्द गर्नुहोस्"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"एक्स्पान्ड गर्नुहोस्"</string>
