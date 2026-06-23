@@ -41,6 +41,7 @@ android_library {
     javacflags: ["-Adagger.fastInit=enabled"],
     kotlincflags: ["-Xjvm-default=all"],
     plugins: ["dagger2-compiler"],
+    enable_ksp: true,
     dxflags: ["--multi-dex"],
 }
 
@@ -87,6 +88,7 @@ android_app {
     ],
     use_embedded_native_libs: true,
     plugins: ["dagger2-compiler"],
+    enable_ksp: true,
     optimize: {
         enabled: true,
         shrink: true,
