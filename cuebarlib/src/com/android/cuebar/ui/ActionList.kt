@@ -26,10 +26,9 @@ import android.service.personalcontext.insight.ContextInsight
 import android.view.Surface.ROTATION_270
 import android.view.Surface.ROTATION_90
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
@@ -56,6 +55,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -93,6 +93,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.android.cuebar.ui.compose.OverscrollEffect
 import com.android.cuebar.ui.compose.modifier.eduBalloon
@@ -108,6 +109,7 @@ import com.android.personalcontext.ace.client.clientsdk.ui.rememberSessionState
 import com.android.systemui.shared.Flags.enableSage
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.drop
 
 @Composable
@@ -624,27 +626,39 @@ private fun ActionListItem(
                         chipWidthPx = it.width
                     }
                     .onGloballyPositioned { onRadiusChanged(it.size.width / 2f) }
-                    .graphicsLayer {
+                    .offset {
                         val chipsTotalHeightPx =
                             childHeights.sum().toFloat() + columnSpacingPx * (childHeights.size - 1)
-                        if (portrait || taskBarMode) {
-                            translationY = (1f - translation) * appxColumnY
-                            translationX = 0f
-                        } else {
-                            if (rotation == ROTATION_90) {
-                                translationY =
+                        val y =
+                            if (portrait || taskBarMode) {
+                                (1f - translation) * appxColumnY
+                            } else {
+                                if (rotation == ROTATION_90 || rotation == ROTATION_270) {
                                     (1f - translation) *
                                         (pillCenter.y - pillWidth - chipsTotalHeightPx +
                                             appxColumnY)
-                                translationX = (1f - translation) * chipWidthPx.toFloat()
-                            } else if (rotation == ROTATION_270) {
-                                translationY =
-                                    (1f - translation) *
-                                        (pillCenter.y - pillWidth - chipsTotalHeightPx +
-                                            appxColumnY)
-                                translationX = (translation - 1f) * chipWidthPx.toFloat()
+                                } else {
+                                    0f
+                                }
                             }
-                        }
+                        val x =
+                            if (portrait || taskBarMode) {
+                                0f
+                            } else {
+                                if (rotation == ROTATION_90) {
+                                    (1f - translation) * chipWidthPx.toFloat()
+                                } else if (rotation == ROTATION_270) {
+                                    (translation - 1f) * chipWidthPx.toFloat()
+                                } else {
+                                    0f
+                                }
+                            }
+                        // Protect against NaN values during initialization or layout transitions
+                        val safeX = if (x.isNaN()) 0f else x
+                        val safeY = if (y.isNaN()) 0f else y
+                        IntOffset(safeX.roundToInt(), safeY.roundToInt())
+                    }
+                    .graphicsLayer {
                         scaleX = scale
                         scaleY = scale
                         transformOrigin =
