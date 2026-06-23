@@ -17,7 +17,9 @@
 package com.android.cuebar.data
 
 import android.graphics.Rect
+import android.service.personalcontext.RenderToken
 import android.service.personalcontext.insight.ContextInsight
+import android.service.personalcontext.insight.PublishedContextInsight
 import androidx.annotation.VisibleForTesting
 import com.android.cuebar.logger.AceLoggingContext
 import com.android.launcher3.util.ListenableRef
@@ -71,7 +73,4 @@ interface AmbientCueRepository {
     fun reportCloseEvent(loggingContext: AceLoggingContext?)
 
     fun onInsightEgressed(insight: ContextInsight, loggingContext: AceLoggingContext?)
-
-    /** Triggers a dummy insight for TAPL/Scenario testing. */
-    @VisibleForTesting fun injectTestInsightForCueBar()
 }
