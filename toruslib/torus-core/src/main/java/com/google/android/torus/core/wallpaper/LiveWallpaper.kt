@@ -16,6 +16,7 @@
 
 package com.google.android.torus.core.wallpaper
 
+import android.annotation.Hide
 import android.app.WallpaperColors
 import android.app.wallpaper.WallpaperDescription
 import android.content.BroadcastReceiver
@@ -32,6 +33,7 @@ import android.view.SurfaceHolder
 import com.google.android.torus.core.content.ConfigurationChangeListener
 import com.google.android.torus.core.engine.TorusEngine
 import com.google.android.torus.core.engine.listener.TorusTouchListener
+import com.google.android.torus.core.engine.listener.UpdateDescriptionListener
 import com.google.android.torus.core.wallpaper.listener.LiveWallpaperEventListener
 import com.google.android.torus.core.wallpaper.listener.LiveWallpaperKeyguardEventListener
 import java.io.FileDescriptor
@@ -290,6 +292,13 @@ abstract class LiveWallpaper : WallpaperService() {
         override fun onApplyWallpaper(which: Int): WallpaperDescription? {
             super.onApplyWallpaper(which)
             return wallpaperEngine.applyWallpaper(which)
+        }
+
+        @Hide
+        override fun updateDescription(description: WallpaperDescription) {
+            if (wallpaperEngine is UpdateDescriptionListener) {
+                (wallpaperEngine as UpdateDescriptionListener).onUpdateDescription(description)
+            }
         }
 
         override fun onSurfaceCreated(holder: SurfaceHolder) {
