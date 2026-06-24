@@ -19,7 +19,10 @@ package com.android.cuebar.ui.viewmodel
 import android.app.ActivityTaskManager
 import android.os.SystemClock
 import android.service.personalcontext.insight.ContextInsight
+import android.service.personalcontext.insight.DisplayInsight
 import android.service.personalcontext.insight.interaction.InsightEvent
+import com.android.personalcontext.ace.client.prototype.PrototypeInsightUtils.isPrototypeInsight
+import com.android.personalcontext.ace.client.prototype.clientaction.ClientActionInsight
 import android.util.Log
 import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.getValue
@@ -161,13 +164,18 @@ constructor(
 
     fun onInsightEgressed(insight: ContextInsight) {
         val loggingContext = currentSessionContext
-        // Trigger fade out of AmbientCueContainer
-        isFadingForEgress = true
-        scope.launch {
-            delay(INSIGHT_EGRESS_DELAY_MS)
-            withContext(uiExecutor.asCoroutineDispatcher()) {
-                ambientCueInteractor.onInsightEgressed(insight, loggingContext)
+
+        if (insight is DisplayInsight || insight.isPrototypeInsight<ClientActionInsight>()) {
+            // Trigger fade out of AmbientCueContainer
+            isFadingForEgress = true
+            scope.launch {
+                delay(INSIGHT_EGRESS_DELAY_MS)
+                withContext(uiExecutor.asCoroutineDispatcher()) {
+                    ambientCueInteractor.onInsightEgressed(insight, loggingContext)
+                }
             }
+        } else {
+            Log.w(TAG, "Received unknown egressed insight")
         }
     }
 
