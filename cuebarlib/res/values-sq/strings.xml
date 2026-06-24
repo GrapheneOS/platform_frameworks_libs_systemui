@@ -20,16 +20,13 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="ambientcue_first_time_edu_icon_description" msgid="8682130412386617196">"Ikona"</string>
-    <!-- no translation found for ambientcue_first_time_edu_title (3758280503612741246) -->
-    <skip />
-    <!-- no translation found for ambientcue_first_time_edu_text (4230342653019391868) -->
-    <skip />
+    <string name="ambientcue_first_time_edu_title" msgid="3758280503612741246">"Sugjerimet në kohën e duhur"</string>
+    <string name="ambientcue_first_time_edu_text" msgid="4230342653019391868">"Merr sugjerime të personalizuara që të kursejnë kohë pikërisht kur të nevojiten"</string>
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"Mbyll"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"zgjero"</string>
     <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"Ikona e sugjerimeve të ambientit"</string>
     <string name="ambientcue_long_press_edu_text" msgid="4563136281225158169">"Prek dhe mbaj të shtypur për të shikuar se si gjenerohen sugjerimet"</string>
     <string name="ambient_cue_autofill_action" msgid="785096378962859438">"plotëso automatikisht"</string>
     <string name="ambient_cue_loading_failure" msgid="4854941039607226009">"Ndodhi një gabim"</string>
-    <!-- no translation found for ambientcue_settings_button (5353647980339667040) -->
-    <skip />
+    <string name="ambientcue_settings_button" msgid="5353647980339667040">"Cilësimet"</string>
 </resources>
