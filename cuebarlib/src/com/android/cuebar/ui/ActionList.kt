@@ -106,6 +106,8 @@ import com.android.personalcontext.ace.client.clientsdk.ui.AceEmbeddedSurfaceVie
 import com.android.personalcontext.ace.client.clientsdk.ui.modifiers.animateEmbeddedContentSize
 import com.android.personalcontext.ace.client.clientsdk.ui.rememberOverlapState
 import com.android.personalcontext.ace.client.clientsdk.ui.rememberSessionState
+import com.android.personalcontext.ace.client.prototype.PrototypeHintUtils.toContextHint
+import com.android.personalcontext.ace.client.prototype.richcard.RichCardHint
 import com.android.systemui.shared.Flags.enableSage
 import kotlin.math.abs
 import kotlin.math.max
@@ -385,12 +387,35 @@ fun ActionList(
 
     // Create the AceRichCardState if there is a RichCard action. We will only ever have one
     // RichCard AceEmbeddedSurfaceView at a time.
-    val hasRichCard = remember(actions) { actions.any { it.actionType == ActionType.RICH_CARD } }
+    val richCardAction =
+        remember(actions) { actions.find { it.actionType == ActionType.RICH_CARD } }
+    val hasRichCard = richCardAction != null
     val sessionState = rememberSessionState()
     val overlapState = rememberOverlapState(AceEmbeddedOverlapBehavior.KeepZOrderOnTop)
+    val richCardContextHint =
+        remember(richCardAction, wasEverExpanded) {
+            if (
+                wasEverExpanded &&
+                    richCardAction != null &&
+                    richCardAction.clientSessionId != null &&
+                    richCardAction.cardIds.isNotEmpty()
+            ) {
+                RichCardHint(
+                        clientSessionId = richCardAction.clientSessionId,
+                        cardIds = richCardAction.cardIds,
+                    )
+                    .toContextHint()
+            } else {
+                null
+            }
+        }
     val aceRichCardState =
-        remember(hasRichCard, sessionState, overlapState) {
-            if (hasRichCard) AceRichCardState(sessionState, overlapState) else null
+        remember(hasRichCard, sessionState, overlapState, richCardContextHint) {
+            if (hasRichCard && richCardContextHint != null) {
+                AceRichCardState(sessionState, overlapState, richCardContextHint)
+            } else {
+                null
+            }
         }
 
     Column(
@@ -577,10 +602,7 @@ private fun ActionListItem(
     aceRichCardState: AceRichCardState?,
 ) {
     val isRichCard =
-        enableSage() &&
-            action.actionType == ActionType.RICH_CARD &&
-            aceRichCardState != null &&
-            action.richCardContextHint != null
+        enableSage() && action.actionType == ActionType.RICH_CARD && aceRichCardState != null
 
     val scale by
         animateFloatAsState(
@@ -645,7 +667,12 @@ private fun ActionListItem(
 
     if (isRichCard && isContentLoaded) {
         val hints =
-            remember(action.richCardContextHint) { setOfNotNull(action.richCardContextHint) }
+            remember(aceRichCardState) { setOfNotNull(aceRichCardState?.richCardContextHint) }
+        LaunchedEffect(aceRichCardState?.richCardContextHint?.hintId) {
+            aceRichCardState?.richCardContextHint?.let {
+                action.onLiveDataRequested?.invoke(it.hintId.toString())
+            }
+        }
         RichCard(
             hints = hints,
             aceRichCardState = aceRichCardState,
@@ -795,4 +822,5 @@ private class ProgressTracker {
 data class AceRichCardState(
     val sessionState: AceEmbeddedSessionState,
     val overlapState: AceEmbeddedOverlapState,
+    val richCardContextHint: ContextHint,
 )
