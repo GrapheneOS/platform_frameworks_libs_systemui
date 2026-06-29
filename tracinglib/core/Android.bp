@@ -41,6 +41,10 @@ java_library {
         "kotlinx_coroutines",
         "kotlinx_coroutines_android",
         "com_android_systemui_flags_lib",
+        "perfetto_trace_lib",
+    ],
+    libs: [
+        "error_prone_annotations",
     ],
     kotlincflags: [
         "-jvm-default=no-compatibility",

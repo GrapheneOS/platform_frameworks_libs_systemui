@@ -19,7 +19,9 @@ package com.android.app.tracing
 import android.annotation.SuppressLint
 import android.os.Trace
 import com.android.app.tracing.TraceUtils.traceAsync
-import com.android.app.tracing.TrackGroupUtils.trackGroup
+import com.android.internal.dev.perfetto.sdk.PerfettoTrace
+import com.android.internal.dev.perfetto.sdk.PerfettoTrack
+import com.google.errorprone.annotations.CompileTimeConstant
 import java.util.concurrent.ThreadLocalRandom
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
@@ -103,6 +105,33 @@ internal inline fun <T> traceBlocking(sectionName: String, crossinline block: ()
 @OptIn(ExperimentalContracts::class)
 public object TraceUtils {
     public const val TAG: String = "TraceUtils"
+
+    @JvmField
+    public val DEFAULT_CATEGORY: PerfettoTrace.Category =
+        android.os.PerfettoCategories.SYSUI_TRACK_GROUPS_CATEGORY
+
+    @JvmStatic
+    @Deprecated("Use Perfetto native track grouping instead")
+    public fun trackGroup(groupName: String, trackName: String): String =
+        TrackGroupUtils.getLegacyTrackName(trackName, groupName)
+
+    private val trackCache =
+        java.util.concurrent.ConcurrentHashMap<Pair<String, String?>, PerfettoTrack>()
+
+    @JvmStatic
+    public fun createPerfettoTrack(
+        @CompileTimeConstant trackName: String,
+        @CompileTimeConstant trackGroup: String? = null,
+    ): PerfettoTrack {
+        return trackCache.getOrPut(trackName to trackGroup) {
+            if (trackGroup != null) {
+                PerfettoTrack.process(trackGroup).child(trackName)
+            } else {
+                PerfettoTrack.process(trackName)
+            }
+        }
+    }
+
     public const val DEFAULT_TRACK_NAME: String = "AsyncTraces"
 
     @JvmStatic
@@ -229,11 +258,18 @@ public object TraceUtils {
 
     /** Starts an async slice, and returns a runnable that stops the slice. */
     @JvmStatic
+    @JvmOverloads
     public fun traceAsyncClosable(
         traceTag: Long = Trace.TRACE_TAG_APP,
-        trackName: String,
+        @CompileTimeConstant trackName: String,
         sliceName: String,
+        category: PerfettoTrace.Category? = DEFAULT_CATEGORY,
     ): () -> Unit {
+        if (category != null && category.isEnabled) {
+            val track = createPerfettoTrack(trackName)
+            PerfettoTrace.begin(category, sliceName).usingTrack(track).emit()
+            return { PerfettoTrace.end(category).usingTrack(track).emit() }
+        }
         val cookie = ThreadLocalRandom.current().nextInt()
         Trace.asyncTraceForTrackBegin(traceTag, trackName, sliceName, cookie)
         return { Trace.asyncTraceForTrackEnd(traceTag, trackName, cookie) }
@@ -244,13 +280,36 @@ public object TraceUtils {
     @JvmOverloads
     public fun traceAsyncClosable(
         traceTag: Long = Trace.TRACE_TAG_APP,
-        trackGroupName: String,
-        trackName: String,
+        @CompileTimeConstant trackGroupName: String,
+        @CompileTimeConstant trackName: String,
         sliceName: String,
+        category: PerfettoTrace.Category? = DEFAULT_CATEGORY,
     ): () -> Unit {
-        val groupedTrackName = trackGroup(trackGroupName, trackName)
+        if (category != null && category.isEnabled) {
+            val track = createPerfettoTrack(trackName, trackGroupName)
+            PerfettoTrace.begin(category, sliceName).usingTrack(track).emit()
+            return { PerfettoTrace.end(category).usingTrack(track).emit() }
+        }
+        val groupedTrackName = TrackGroupUtils.getLegacyTrackName(trackName, trackGroupName)
         val cookie = ThreadLocalRandom.current().nextInt()
         Trace.asyncTraceForTrackBegin(traceTag, groupedTrackName, sliceName, cookie)
         return { Trace.asyncTraceForTrackEnd(traceTag, groupedTrackName, cookie) }
+    }
+
+    /** Emits an instant event on a track. */
+    @JvmStatic
+    @JvmOverloads
+    public fun instantForTrack(
+        traceTag: Long,
+        @CompileTimeConstant trackName: String,
+        sliceName: String,
+        category: PerfettoTrace.Category? = DEFAULT_CATEGORY,
+    ) {
+        if (category != null && category.isEnabled) {
+            val track = createPerfettoTrack(trackName)
+            PerfettoTrace.instant(category, sliceName).usingTrack(track).emit()
+            return
+        }
+        Trace.instantForTrack(traceTag, trackName, sliceName)
     }
 }
