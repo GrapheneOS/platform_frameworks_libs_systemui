@@ -44,6 +44,8 @@ import androidx.compose.foundation.gestures.DraggableAnchors
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.gestures.animateTo
+import androidx.compose.foundation.gestures.snapTo
+import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.gestures.snapping.SnapPosition.End
 import androidx.compose.foundation.gestures.snapping.SnapPosition.Start
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -55,7 +57,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -64,18 +65,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Alignment.Companion.BottomCenter
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -88,12 +87,12 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.android.cuebar.ui.compose.OverscrollEffect
 import com.android.cuebar.ui.compose.modifier.eduBalloon
@@ -104,13 +103,15 @@ import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedOverlap
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedSessionState
 import com.android.personalcontext.ace.client.clientsdk.ui.AceEmbeddedOverlapState
 import com.android.personalcontext.ace.client.clientsdk.ui.AceEmbeddedSurfaceView
+import com.android.personalcontext.ace.client.clientsdk.ui.modifiers.animateEmbeddedContentSize
 import com.android.personalcontext.ace.client.clientsdk.ui.rememberOverlapState
 import com.android.personalcontext.ace.client.clientsdk.ui.rememberSessionState
 import com.android.systemui.shared.Flags.enableSage
 import kotlin.math.abs
 import kotlin.math.max
-import kotlin.math.roundToInt
+import kotlin.math.min
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 
 @Composable
 fun ActionList(
@@ -181,6 +182,9 @@ fun ActionList(
     val minGradientHeightPx = with(density) { minGradientHeight.toPx() }
     val scrimVerticalPaddingPx = with(density) { scrimVerticalPadding.toPx() }
 
+    val interactionSource = remember { MutableInteractionSource() }
+    val isDragged by interactionSource.collectIsDraggedAsState()
+
     val scope = rememberCoroutineScope()
     val overscrollEffect = remember {
         OverscrollEffect(
@@ -192,14 +196,18 @@ fun ActionList(
                 spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = overscrollStiffness),
         )
     }
+
     // A ratio from 0..1 representing the expansion of the list
-    val progress by remember {
-        derivedStateOf {
-            // We combine the anchor offset with the overscroll offset to animate
-            abs(anchoredDraggableState.offset + overscrollEffect.offset.value) /
-                max(1, containerHeightPx)
+    val rawOffset = if (anchoredDraggableState.offset.isNaN()) 0f else anchoredDraggableState.offset
+    val overscroll =
+        if (overscrollEffect.offset.value.isNaN()) 0f else overscrollEffect.offset.value
+    val rawProgress = abs(rawOffset + overscroll) / max(1, containerHeightPx).toFloat()
+
+    val progressTracker = remember { ProgressTracker() }
+    val progress =
+        remember(rawProgress, anchoredDraggableState.targetValue, isDragged) {
+            progressTracker.getSmoothed(rawProgress, anchoredDraggableState.targetValue, isDragged)
         }
-    }
     LaunchedEffect(progress) {
         if (progress == 0f) {
             onDismiss()
@@ -362,8 +370,6 @@ fun ActionList(
         }
     }
 
-    val interactionSource = remember { MutableInteractionSource() }
-    val isDragged by interactionSource.collectIsDraggedAsState()
     LaunchedEffect(Unit) {
         // The user has just released a drag and the anchoredDraggable will animate towards
         // a settled position. In this case we don't know where the animation will settle towards
@@ -398,12 +404,17 @@ fun ActionList(
                     interactionSource = interactionSource,
                 )
                 .onGloballyPositioned { layoutCoordinates ->
-                    containerHeightPx = layoutCoordinates.size.height
+                    val newHeight = layoutCoordinates.size.height
+                    val heightChanged = containerHeightPx != newHeight
+                    containerHeightPx = newHeight
                     containerWidthPx = layoutCoordinates.size.width
                     actionListCenterPositionX =
                         layoutCoordinates.positionInWindow().x + layoutCoordinates.size.width / 2
                     actionListCenterPositionY =
                         layoutCoordinates.positionInWindow().y + layoutCoordinates.size.height / 2
+                    val previouslyAtEnd =
+                        anchoredDraggableState.currentValue == End &&
+                            anchoredDraggableState.targetValue == End
                     anchoredDraggableState.updateAnchors(
                         DraggableAnchors {
                             Start at 0f // Hidden
@@ -411,6 +422,13 @@ fun ActionList(
                         },
                         newTarget = if (visible && expanded) End else Start,
                     )
+                    // When the RichCard expands, the container height updates every frame and
+                    // AnchoredDraggableState repeated restarts its spring animation to catch up to
+                    // the new height. This stalls the expansion animation as the velocity is reset.
+                    // Thus, we snapTo(End) which avoids the stalled expansion animation.
+                    if (heightChanged && previouslyAtEnd && !isDragged) {
+                        scope.launch { anchoredDraggableState.snapTo(End) }
+                    }
                 }
                 .drawBehind {
                     val targetScrimAlpha =
@@ -514,11 +532,6 @@ fun ActionList(
             }
         }
 
-        val childHeights =
-            remember(actions) {
-                mutableStateListOf<Int>().apply { repeat(actions.size) { add(0) } }
-            }
-
         actions.forEachIndexed { index, action ->
             ActionListItem(
                 action = action,
@@ -526,11 +539,12 @@ fun ActionList(
                 progress = progress,
                 portrait = portrait,
                 taskBarMode = taskBarMode,
+                isContentLoaded = wasEverExpanded,
                 rotation = rotation,
                 pillCenter = pillCenter,
                 pillWidth = pillWidth,
                 columnSpacingPx = columnSpacingPx,
-                childHeights = childHeights,
+                containerHeightPx = containerHeightPx,
                 onRadiusChanged = { radius = max(radius, it) },
                 onInsightEgressed = onInsightEgressed,
                 scaleStiffnessMultiplier = scaleStiffnessMultiplier,
@@ -549,11 +563,12 @@ private fun ActionListItem(
     progress: Float,
     portrait: Boolean,
     taskBarMode: Boolean,
+    isContentLoaded: Boolean,
     rotation: Int,
     pillCenter: Offset,
     pillWidth: Float,
     columnSpacingPx: Float,
-    childHeights: SnapshotStateList<Int>,
+    containerHeightPx: Int,
     onRadiusChanged: (Float) -> Unit,
     onInsightEgressed: (ContextInsight) -> Unit,
     scaleStiffnessMultiplier: Int,
@@ -561,13 +576,21 @@ private fun ActionListItem(
     translateStiffnessMultiplier: Int,
     aceRichCardState: AceRichCardState?,
 ) {
+    val isRichCard =
+        enableSage() &&
+            action.actionType == ActionType.RICH_CARD &&
+            aceRichCardState != null &&
+            action.richCardContextHint != null
+
     val scale by
         animateFloatAsState(
             progress,
             animationSpec =
                 spring(
                     dampingRatio = scaleDampingRatio,
-                    stiffness = Spring.StiffnessLow + index * index * scaleStiffnessMultiplier,
+                    stiffness =
+                        if (isRichCard) Spring.StiffnessMedium
+                        else Spring.StiffnessLow + index * index * scaleStiffnessMultiplier,
                 ),
         )
     val translation by
@@ -575,101 +598,62 @@ private fun ActionListItem(
             progress,
             animationSpec =
                 spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    dampingRatio = Spring.DampingRatioLowBouncy,
                     stiffness = Spring.StiffnessLow + index * index * translateStiffnessMultiplier,
                 ),
         )
 
-    val richCardContextHint = action.richCardContextHint
+    var itemWidthPx by remember { mutableIntStateOf(0) }
+    var itemHeightPx by remember { mutableIntStateOf(0) }
+    var layoutYInColumn by remember { mutableFloatStateOf(0f) }
 
-    if (
-        enableSage() &&
-            action.actionType == ActionType.RICH_CARD &&
-            aceRichCardState != null &&
-            richCardContextHint != null
-    ) {
+    val actionListItemModifier =
+        Modifier.onSizeChanged {
+                itemWidthPx = it.width
+                itemHeightPx = it.height
+            }
+            .onGloballyPositioned {
+                onRadiusChanged(it.size.width / 2f)
+                layoutYInColumn = it.positionInParent().y
+            }
+            .graphicsLayer {
+                val distanceToBottom = containerHeightPx - layoutYInColumn - itemHeightPx
+                if (portrait || taskBarMode) {
+                    translationY = (1f - translation) * distanceToBottom
+                    translationX = 0f
+                } else {
+                    if (rotation == ROTATION_90) {
+                        translationY =
+                            (1f - translation) * (pillCenter.y - pillWidth - layoutYInColumn)
+                        translationX = (1f - translation) * itemWidthPx.toFloat()
+                    } else if (rotation == ROTATION_270) {
+                        translationY =
+                            (1f - translation) * (pillCenter.y - pillWidth - layoutYInColumn)
+                        translationX = (translation - 1f) * itemWidthPx.toFloat()
+                    }
+                }
+                scaleX = scale
+                scaleY = scale
+                transformOrigin =
+                    if (portrait || taskBarMode) {
+                        TransformOrigin(0.5f, 1f)
+                    } else {
+                        if (rotation == ROTATION_90) TransformOrigin(1f, 0f)
+                        else TransformOrigin(0f, 0f)
+                    }
+            }
+
+    if (isRichCard && isContentLoaded) {
+        val hints =
+            remember(action.richCardContextHint) { setOfNotNull(action.richCardContextHint) }
         RichCard(
-            hints = setOf(richCardContextHint),
+            hints = hints,
             aceRichCardState = aceRichCardState,
             onInsightEgressed = onInsightEgressed,
-            modifier =
-                Modifier.fillMaxWidth()
-                    .graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                        alpha = progress
-                        transformOrigin = TransformOrigin(0.5f, 1f)
-                    }
-                    .onSizeChanged {
-                        if (index < childHeights.size) {
-                            childHeights[index] = it.height
-                        }
-                    },
+            modifier = Modifier.fillMaxWidth().then(actionListItemModifier),
         )
     } else {
-        var appxColumnY by remember(childHeights) { mutableFloatStateOf(0f) }
-        LaunchedEffect(childHeights) {
-            appxColumnY =
-                childHeights.subList(index, childHeights.size).sum() +
-                    columnSpacingPx * max((childHeights.size - index - 1f), 0f)
-        }
-
-        var chipWidthPx by remember { mutableIntStateOf(0) }
-
-        Chip(
-            action = action,
-            modifier =
-                Modifier.onSizeChanged {
-                        if (index < childHeights.size) {
-                            childHeights[index] = it.height
-                        }
-                        chipWidthPx = it.width
-                    }
-                    .onGloballyPositioned { onRadiusChanged(it.size.width / 2f) }
-                    .offset {
-                        val chipsTotalHeightPx =
-                            childHeights.sum().toFloat() + columnSpacingPx * (childHeights.size - 1)
-                        val y =
-                            if (portrait || taskBarMode) {
-                                (1f - translation) * appxColumnY
-                            } else {
-                                if (rotation == ROTATION_90 || rotation == ROTATION_270) {
-                                    (1f - translation) *
-                                        (pillCenter.y - pillWidth - chipsTotalHeightPx +
-                                            appxColumnY)
-                                } else {
-                                    0f
-                                }
-                            }
-                        val x =
-                            if (portrait || taskBarMode) {
-                                0f
-                            } else {
-                                if (rotation == ROTATION_90) {
-                                    (1f - translation) * chipWidthPx.toFloat()
-                                } else if (rotation == ROTATION_270) {
-                                    (translation - 1f) * chipWidthPx.toFloat()
-                                } else {
-                                    0f
-                                }
-                            }
-                        // Protect against NaN values during initialization or layout transitions
-                        val safeX = if (x.isNaN()) 0f else x
-                        val safeY = if (y.isNaN()) 0f else y
-                        IntOffset(safeX.roundToInt(), safeY.roundToInt())
-                    }
-                    .graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                        transformOrigin =
-                            if (portrait || taskBarMode) {
-                                TransformOrigin(0.5f, 1f)
-                            } else {
-                                if (rotation == ROTATION_90) TransformOrigin(1f, 0f)
-                                else TransformOrigin(0f, 0f)
-                            }
-                    },
-        )
+        Chip(action = action, modifier = actionListItemModifier)
     }
 }
 
@@ -712,7 +696,11 @@ private fun RichCard(
         hints = hints,
         backgroundColor = Color.Transparent,
         constraintsModifier = Modifier.fillMaxWidth().wrapContentHeight(),
-        modifier = modifier,
+        modifier =
+            modifier.animateEmbeddedContentSize(
+                overlapState = aceRichCardState.overlapState,
+                alignment = BottomCenter,
+            ),
         errorContent = {
             Box(
                 modifier =
@@ -730,6 +718,78 @@ private fun RichCard(
             }
         },
     )
+}
+
+/**
+ * ProgressTracker smoothes out the expand/collapse animation when ActionList dynamically resizes
+ * (i.e. when RichCard resizes) by enforcing strict monotonicity only during animations.
+ *
+ * Example: If containerHeightPx increases during the expansion, the raw progress (abs(offset) /
+ * containerHeightPx) will suddenly drop as containerHeightPx increases. Thus, the expansion of the
+ * container stalls or even shrinks as the progress dips.
+ */
+private class ProgressTracker {
+    /**
+     * Tracks the max or min progress achieved during the current animation. Used as an anchor to
+     * prevent the progress from going backwards.
+     */
+    var progressLimit = 0f
+
+    /** Tracks the previous target to detect when a new animation has started. */
+    var lastTarget: SnapPosition = Start
+
+    /** Tracks if the user was dragging in the previous frame. */
+    var lastIsDragged = false
+
+    /**
+     * Processes the raw progress value and returns a monotonic value during animations.
+     *
+     * @param raw The raw progress fraction calculated from offset and container height.
+     * @param target The current animation target (Start or End).
+     * @param dragged True if the user's finger is currently dragging the container.
+     * @return A smoothed, monotonically increasing/decreasing progress value.
+     */
+    fun getSmoothed(raw: Float, target: SnapPosition, dragged: Boolean): Float {
+        // If user is dragging, honor the raw value. Monotonicity not enforced during drag.
+        if (dragged) {
+            lastIsDragged = true
+            return raw
+        }
+
+        // If the user releases a drag, or if the animation target changed, reset anchor.
+        if (lastIsDragged || lastTarget != target) {
+            lastIsDragged = false
+            lastTarget = target
+            progressLimit = raw
+            return raw
+        }
+
+        return when (target) {
+            // If we are animating towards End (expanding), the progress must monotonically
+            // increase towards 1.0f.
+            End -> {
+                // Handle overscroll
+                if (raw >= 1f) {
+                    progressLimit = 1f
+                    raw
+                } else {
+                    max(raw, progressLimit).also { progressLimit = it }
+                }
+            }
+            // If we are animating towards Start (collapsing), the progress must monotonically
+            // decrease towards 0.0f.
+            Start -> {
+                // Handle overscroll
+                if (raw <= 0f) {
+                    progressLimit = 0f
+                    raw
+                } else {
+                    min(raw, progressLimit).also { progressLimit = it }
+                }
+            }
+            else -> raw
+        }
+    }
 }
 
 data class AceRichCardState(
