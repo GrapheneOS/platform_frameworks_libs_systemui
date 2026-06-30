@@ -90,15 +90,8 @@ public object FlowTracing {
         track: PerfettoTrack,
         category: PerfettoTrace.Category? = TraceUtils.DEFAULT_CATEGORY,
     ): Flow<T> {
-        val cat = category
-        if (cat != null && cat.isEnabled) {
-            val counterTrack = track.child("emissionCount")
-            var count = 0
-            return onEach {
-                count += 1
-                PerfettoTrace.counter(cat, count.toLong()).usingTrack(counterTrack).emit()
-            }
-        }
+        // TODO(b/433012486): Native Perfetto SDK currently drops counter events emitted on
+        // grouped/nested tracks. Avoid emitting native counter events until supported.
         return this
     }
 

@@ -184,14 +184,8 @@ public constructor(
             i: Int,
             category: PerfettoTrace.Category? = DEFAULT_CATEGORY,
         ) {
-            if (category != null && category.isEnabled) {
-                val track =
-                    trackCache.getOrPut(groupName to trackName) {
-                        PerfettoTrack.process(groupName).child(trackName)
-                    }
-                PerfettoTrace.counter(category, i.toLong()).usingTrack(track).emit()
-                return
-            }
+            // TODO(b/433012486): Native Perfetto SDK currently drops counter events emitted on
+            // grouped/nested tracks. Fall back to legacy ATrace counter until supported.
             if (Trace.isEnabled()) {
                 Trace.traceCounter(
                     Trace.TRACE_TAG_APP,
