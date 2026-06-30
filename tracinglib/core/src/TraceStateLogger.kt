@@ -175,13 +175,8 @@ private class PerfettoTraceStateBackend(
         logOnlyIfDifferent: Boolean,
     ): String? {
         if (logOnlyIfDifferent && previousValue == stringValue) return previousValue
-        val longValue =
-            when (newValue) {
-                is Number -> newValue.toLong()
-                is Boolean -> if (newValue) 1L else 0L
-                else -> 0L
-            }
-        PerfettoTrace.counter(category, longValue).usingTrack(track).emit()
+        // TODO(b/433012486): Native Perfetto SDK currently drops counter events emitted on
+        // grouped/nested tracks. Avoid emitting native counter events until supported.
         if (logcat) {
             android.util.Log.d(resolvedName, "newValue: $stringValue")
         }
