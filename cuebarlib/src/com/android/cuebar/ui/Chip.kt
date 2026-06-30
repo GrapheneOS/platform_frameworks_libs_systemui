@@ -50,13 +50,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.android.compose.ui.graphics.painter.rememberDrawablePainter
+import com.android.cuebar.ui.compose.modifier.energyEffects
 import com.android.cuebar.ui.viewmodel.ActionType
 import com.android.cuebar.ui.viewmodel.ActionViewModel
 import com.android.cuebarlib.R
-import com.android.cuebar.ui.compose.modifier.energyEffects
 
 @Composable
-fun Chip(action: ActionViewModel, modifier: Modifier = Modifier) {
+fun Chip(action: ActionViewModel, onClicked: () -> Unit, modifier: Modifier = Modifier) {
     val density = LocalDensity.current
     val config = LocalConfiguration.current
     val isBoldTextEnabled = config.fontWeightAdjustment > 0
@@ -80,9 +80,7 @@ fun Chip(action: ActionViewModel, modifier: Modifier = Modifier) {
                 .energyEffects(width = 288.dp, visible = true)
                 .defaultMinSize(minHeight = 48.dp)
                 .widthIn(max = 288.dp)
-                .semantics {
-                    action.contentDescription?.let { contentDescription = it }
-                }
+                .semantics { action.contentDescription?.let { contentDescription = it } }
                 .pointerInput(Unit) {
                     awaitPointerEventScope {
                         while (true) {
@@ -107,6 +105,7 @@ fun Chip(action: ActionViewModel, modifier: Modifier = Modifier) {
                     onClick = {
                         haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                         action.onPerformAction()
+                        onClicked()
                     },
                     onLongClick = {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)

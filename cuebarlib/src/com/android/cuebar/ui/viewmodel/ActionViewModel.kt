@@ -22,7 +22,6 @@ data class ActionViewModel(
     val icon: IconViewModel,
     val label: String,
     val attribution: String? = null,
-    val onExpand: () -> Unit,
     val onPerformAction: () -> Unit,
     val onPerformSecondaryAction: () -> Unit,
     val onLiveDataRequested: ((String) -> Unit)? = null,
