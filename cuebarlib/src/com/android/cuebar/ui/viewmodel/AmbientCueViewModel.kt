@@ -21,8 +21,6 @@ import android.os.SystemClock
 import android.service.personalcontext.insight.ContextInsight
 import android.service.personalcontext.insight.DisplayInsight
 import android.service.personalcontext.insight.interaction.InsightEvent
-import com.android.personalcontext.ace.client.prototype.PrototypeInsightUtils.isPrototypeInsight
-import com.android.personalcontext.ace.client.prototype.clientaction.ClientActionInsight
 import android.util.Log
 import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.getValue
@@ -32,21 +30,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.toComposeRect
 import com.android.cuebar.data.ActionModel
 import com.android.cuebar.data.AmbientCueActions
-import com.android.cuebar.logger.AceLoggingContext
-import com.android.cuebar.logger.AmbientCueAceLogger
-import com.android.cuebar.logger.AmbientCueLogger
-import com.android.cuebar.ui.viewmodel.ActionType
-import com.android.cuebar.ui.viewmodel.ActionViewModel
-import com.android.cuebar.ui.viewmodel.IconViewModel
-import com.android.cuebar.ui.viewmodel.PillStyleViewModel
 import com.android.cuebar.data.CueBarPrefs
 import com.android.cuebar.data.TaskbarSessionInfo
 import com.android.cuebar.domain.interactor.AmbientCueInteractor
+import com.android.cuebar.logger.AceLoggingContext
+import com.android.cuebar.logger.AmbientCueAceLogger
+import com.android.cuebar.logger.AmbientCueLogger
+import com.android.personalcontext.ace.client.prototype.PrototypeInsightUtils.isPrototypeInsight
+import com.android.personalcontext.ace.client.prototype.clientaction.ClientActionInsight
 import com.android.systemui.shared.Flags.cueBarAceMigration
 import com.android.systemui.shared.Flags.enableSage
-import javax.inject.Inject
 import java.io.PrintWriter
 import java.util.concurrent.Executor
+import javax.inject.Inject
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
@@ -165,17 +161,17 @@ constructor(
     fun onInsightEgressed(insight: ContextInsight) {
         val loggingContext = currentSessionContext
 
-        if (insight is DisplayInsight || insight.isPrototypeInsight<ClientActionInsight>()) {
-            // Trigger fade out of AmbientCueContainer
-            isFadingForEgress = true
-            scope.launch {
-                delay(INSIGHT_EGRESS_DELAY_MS)
-                withContext(uiExecutor.asCoroutineDispatcher()) {
-                    ambientCueInteractor.onInsightEgressed(insight, loggingContext)
-                }
-            }
-        } else {
+        if (insight !is DisplayInsight && !insight.isPrototypeInsight<ClientActionInsight>()) {
             Log.w(TAG, "Received unknown egressed insight")
+            return
+        }
+        // Trigger fade out of AmbientCueContainer
+        isFadingForEgress = true
+        scope.launch {
+            delay(INSIGHT_EGRESS_DELAY_MS)
+            withContext(uiExecutor.asCoroutineDispatcher()) {
+                ambientCueInteractor.onInsightEgressed(insight, loggingContext)
+            }
         }
     }
 
@@ -302,8 +298,7 @@ constructor(
         val isTaskBarVisible = taskbarSessionInfo.isTaskBarVisible
         pillStyle =
             when {
-                isDesktopFormFactor ->
-                    PillStyleViewModel.DesktopPillStyle
+                isDesktopFormFactor -> PillStyleViewModel.DesktopPillStyle
                 isGestureNav && !isTaskBarVisible -> PillStyleViewModel.NavBarPillStyle
                 else -> {
                     val position =
@@ -336,9 +331,7 @@ constructor(
         updateActionViewModelList()
 
         isVisible =
-            isRootAttached &&
-                !taskbarSessionInfo.isOccludedBySystemUi &&
-                actions.isNotEmpty()
+            isRootAttached && !taskbarSessionInfo.isOccludedBySystemUi && actions.isNotEmpty()
 
         if (!isVisible && isExpanded) {
             collapse()
@@ -520,9 +513,7 @@ constructor(
         )
         pw.println("$prefix  isSessionStarted: $isSessionStarted")
         pw.println("$prefix   isImeVisible(source): ${taskbarSessionInfo.isImeVisible}")
-        pw.println(
-            "$prefix   isOccluded(source): ${taskbarSessionInfo.isOccludedBySystemUi}"
-        )
+        pw.println("$prefix   isOccluded(source): ${taskbarSessionInfo.isOccludedBySystemUi}")
     }
 
     interface Factory {
