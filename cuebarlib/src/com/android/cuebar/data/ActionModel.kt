@@ -18,7 +18,6 @@ package com.android.cuebar.data
 
 import android.app.ActivityTaskManager.INVALID_TASK_ID
 import android.graphics.drawable.Drawable
-import android.service.personalcontext.hint.ContextHint
 import com.android.systemui.plugins.annotations.ProvidesInterface
 
 @ProvidesInterface(version = ActionModel.VERSION)
@@ -28,16 +27,18 @@ data class ActionModel(
     val attribution: String?,
     val onPerformAction: () -> Unit,
     val onPerformSecondaryAction: () -> Unit,
+    val onLiveDataRequested: ((String) -> Unit)? = null,
     val taskId: Int = INVALID_TASK_ID,
     val actionType: String? = null,
     val oneTapEnabled: Boolean = false,
     val oneTapDelayMs: Long = 0L,
     val isEnabledWithImeVisible: Boolean = false,
-    val richCardContextHint: ContextHint? = null,
+    val clientSessionId: String? = null,
+    val cardIds: List<String> = emptyList(),
     val contentDescription: String? = null,
 ) {
     companion object {
-        const val VERSION = 4
+        const val VERSION = 5
     }
 }
 
