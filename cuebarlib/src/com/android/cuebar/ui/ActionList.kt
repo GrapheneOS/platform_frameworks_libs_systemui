@@ -576,6 +576,7 @@ fun ActionList(
                 scaleDampingRatio = scaleDampingRatio,
                 translateStiffnessMultiplier = translateStiffnessMultiplier,
                 aceRichCardState = aceRichCardState,
+                onDismiss = onDismiss,
             )
         }
     }
@@ -600,6 +601,7 @@ private fun ActionListItem(
     scaleDampingRatio: Float,
     translateStiffnessMultiplier: Int,
     aceRichCardState: AceRichCardState?,
+    onDismiss: () -> Unit,
 ) {
     val isRichCard =
         enableSage() && action.actionType == ActionType.RICH_CARD && aceRichCardState != null
@@ -680,7 +682,7 @@ private fun ActionListItem(
             modifier = Modifier.fillMaxWidth().then(actionListItemModifier),
         )
     } else {
-        Chip(action = action, modifier = actionListItemModifier)
+        Chip(action = action, onClicked = onDismiss, modifier = actionListItemModifier)
     }
 }
 

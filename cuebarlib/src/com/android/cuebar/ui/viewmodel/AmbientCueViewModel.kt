@@ -226,7 +226,7 @@ constructor(
                 pendingClickJob =
                     scope.launch {
                         withContext(uiExecutor.asCoroutineDispatcher()) {
-                            currentRichCardAction.onExpand()
+                            currentRichCardAction.onPerformAction()
                         }
                     }
                 expand()
@@ -437,11 +437,7 @@ constructor(
                             ),
                         label = action.label,
                         attribution = action.attribution,
-                        onExpand = { action.onPerformAction() },
-                        onPerformAction = {
-                            action.onPerformAction()
-                            collapse()
-                        },
+                        onPerformAction = { action.onPerformAction() },
                         onPerformSecondaryAction = {
                             action.onPerformSecondaryAction()
                             hide()
