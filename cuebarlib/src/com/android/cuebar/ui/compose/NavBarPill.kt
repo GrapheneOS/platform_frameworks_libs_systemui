@@ -111,6 +111,7 @@ fun NavBarPill(
     onCloseClick: () -> Unit = {},
     onCloseEducation: () -> Unit = {},
     onAnimationStateChange: (Int, AmbientCueAnimationState) -> Unit = { _, _ -> },
+    includeSmartScrim: Boolean = true,
 ) {
     val maxPillWidth = MAX_PILL_WIDTH
     val smartScrimColor = MaterialTheme.colorScheme.primaryFixedDim
@@ -232,26 +233,27 @@ fun NavBarPill(
         verticalArrangement = Arrangement.Bottom,
         modifier =
             modifier.defaultMinSize(minWidth = 412.dp, minHeight = 50.dp).drawBehind {
-                // SmartScrim
-                val smartScrimRadius = 50.dp.toPx()
-                val smartScrimBrush =
-                    Brush.radialGradient(
-                        colors = listOf(smartScrimColor, smartScrimColor.copy(alpha = 0f)),
-                        center = Offset.Zero,
-                        radius = smartScrimRadius * 0.9f,
-                    )
-                translate(size.width / 2f, size.height + smartScrimOffset.dp.toPx()) {
-                    scale(
-                        scaleX = size.width / (smartScrimRadius * 2),
-                        scaleY = 1f,
-                        pivot = Offset.Zero,
-                    ) {
-                        drawCircle(
-                            brush = smartScrimBrush,
-                            alpha = smartScrimAlpha + smartScrimAlphaBoost.value,
-                            radius = smartScrimRadius,
+                if (includeSmartScrim) {
+                    val smartScrimRadius = 50.dp.toPx()
+                    val smartScrimBrush =
+                        Brush.radialGradient(
+                            colors = listOf(smartScrimColor, smartScrimColor.copy(alpha = 0f)),
                             center = Offset.Zero,
+                            radius = smartScrimRadius * 0.9f,
                         )
+                    translate(size.width / 2f, size.height + smartScrimOffset.dp.toPx()) {
+                        scale(
+                            scaleX = size.width / (smartScrimRadius * 2),
+                            scaleY = 1f,
+                            pivot = Offset.Zero,
+                        ) {
+                            drawCircle(
+                                brush = smartScrimBrush,
+                                alpha = smartScrimAlpha + smartScrimAlphaBoost.value,
+                                radius = smartScrimRadius,
+                                center = Offset.Zero,
+                            )
+                        }
                     }
                 }
             },
