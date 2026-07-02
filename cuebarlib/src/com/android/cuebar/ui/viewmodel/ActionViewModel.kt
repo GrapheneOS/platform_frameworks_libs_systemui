@@ -17,19 +17,19 @@
 package com.android.cuebar.ui.viewmodel
 
 import android.graphics.drawable.Drawable
-import android.service.personalcontext.hint.ContextHint
 
 data class ActionViewModel(
     val icon: IconViewModel,
     val label: String,
     val attribution: String? = null,
-    val onExpand: () -> Unit,
     val onPerformAction: () -> Unit,
     val onPerformSecondaryAction: () -> Unit,
+    val onLiveDataRequested: ((String) -> Unit)? = null,
     val actionType: ActionType,
     val oneTapEnabled: Boolean = false,
     val oneTapDelayMs: Long = 0L,
-    val richCardContextHint: ContextHint? = null,
+    val clientSessionId: String? = null,
+    val cardIds: List<String> = emptyList(),
     val contentDescription: String? = null,
 )
 

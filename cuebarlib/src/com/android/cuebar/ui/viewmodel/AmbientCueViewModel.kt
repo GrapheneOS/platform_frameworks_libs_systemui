@@ -106,6 +106,20 @@ constructor(
     var onVisibilityChanged: (Boolean) -> Unit = {}
     private var isSessionStarted = false
 
+    private val listeners = mutableListOf<AutoCloseable>()
+    private var deactivateCueBarJob: Job? = null
+    private var actionUpdateJob: Job? = null
+    private var pendingClickJob: Job? = null
+
+    private var lastUnfilteredActions: List<ActionModel>? = null
+    private var lastImeVisible: Boolean? = null
+
+    init {
+        if (cueBarAceMigration()) {
+            registerListeners()
+        }
+    }
+
     fun expand() {
         if (!isExpanded) {
             isExpanded = true
@@ -175,11 +189,6 @@ constructor(
         }
     }
 
-    private val listeners = mutableListOf<AutoCloseable>()
-    private var deactivateCueBarJob: Job? = null
-    private var actionUpdateJob: Job? = null
-    private var pendingClickJob: Job? = null
-
     fun onPillLongClick() {
         pendingClickJob?.cancel()
         val oneTapAction = actions.firstOrNull { it.oneTapEnabled }
@@ -217,7 +226,7 @@ constructor(
                 pendingClickJob =
                     scope.launch {
                         withContext(uiExecutor.asCoroutineDispatcher()) {
-                            currentRichCardAction.onExpand()
+                            currentRichCardAction.onPerformAction()
                         }
                     }
                 expand()
@@ -228,12 +237,6 @@ constructor(
 
     fun cancelClick() {
         pendingClickJob?.cancel()
-    }
-
-    init {
-        if (cueBarAceMigration()) {
-            registerListeners()
-        }
     }
 
     private fun registerListeners() {
@@ -408,6 +411,12 @@ constructor(
      */
     private fun updateActionViewModelList() {
         val isImeVisible = taskbarSessionInfo.isImeVisible
+        if (lastUnfilteredActions === currentUnfilteredActions && lastImeVisible == isImeVisible) {
+            return
+        }
+        lastUnfilteredActions = currentUnfilteredActions
+        lastImeVisible = isImeVisible
+
         val filteredActions =
             if (isImeVisible) {
                 currentUnfilteredActions.filter { it.isEnabledWithImeVisible }
@@ -428,16 +437,13 @@ constructor(
                             ),
                         label = action.label,
                         attribution = action.attribution,
-                        onExpand = { action.onPerformAction() },
-                        onPerformAction = {
-                            action.onPerformAction()
-                            collapse()
-                        },
+                        onPerformAction = { action.onPerformAction() },
                         onPerformSecondaryAction = {
                             action.onPerformSecondaryAction()
                             hide()
                             cueBarPrefs.longPressSeen = false
                         },
+                        onLiveDataRequested = action.onLiveDataRequested,
                         actionType =
                             when (action.actionType) {
                                 "ma" -> ActionType.MA
@@ -447,7 +453,8 @@ constructor(
                             },
                         oneTapEnabled = action.oneTapEnabled,
                         oneTapDelayMs = action.oneTapDelayMs,
-                        richCardContextHint = action.richCardContextHint,
+                        clientSessionId = action.clientSessionId,
+                        cardIds = action.cardIds,
                         contentDescription = action.contentDescription,
                     )
                 }
