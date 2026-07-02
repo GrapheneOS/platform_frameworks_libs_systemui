@@ -439,7 +439,9 @@ fun ActionList(
                         layoutCoordinates.positionInWindow().y + layoutCoordinates.size.height / 2
                     val previouslyAtEnd =
                         anchoredDraggableState.currentValue == End &&
-                            anchoredDraggableState.targetValue == End
+                            anchoredDraggableState.targetValue == End &&
+                            visible &&
+                            expanded
                     anchoredDraggableState.updateAnchors(
                         DraggableAnchors {
                             Start at 0f // Hidden
