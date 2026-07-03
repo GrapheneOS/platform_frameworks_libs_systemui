@@ -79,15 +79,15 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import com.android.compose.ui.graphics.painter.rememberDrawablePainter
-import com.android.cuebar.ui.viewmodel.ActionType
-import com.android.cuebar.ui.viewmodel.ActionViewModel
 import com.android.cuebar.ui.compose.modifier.DefaultEnergyEffectsProvider
 import com.android.cuebar.ui.compose.modifier.EnergyEffects
-import com.android.cuebar.ui.compose.modifier.energyEffects
-import com.android.cuebarlib.R
 import com.android.cuebar.ui.compose.modifier.animatedActionBorder
+import com.android.cuebar.ui.compose.modifier.energyEffects
 import com.android.cuebar.ui.utils.AmbientCueAnimationState
 import com.android.cuebar.ui.utils.FilterUtils
+import com.android.cuebar.ui.viewmodel.ActionType
+import com.android.cuebar.ui.viewmodel.ActionViewModel
+import com.android.cuebarlib.R
 import kotlinx.coroutines.delay
 
 @Composable
@@ -104,6 +104,7 @@ fun ShortPill(
     onLongClick: () -> Unit = {},
     onCloseClick: () -> Unit = {},
     onAnimationStateChange: (Int, AmbientCueAnimationState) -> Unit = { _, _ -> },
+    includeSmartScrim: Boolean = true,
 ) {
     val backgroundColor = if (isSystemInDarkTheme()) Color.Black else Color.White
     val scrimColor = MaterialTheme.colorScheme.primaryFixedDim
@@ -201,31 +202,33 @@ fun ShortPill(
                 val halfHeight = size.height / 2f
                 val smartScrimRadius = 50.dp.toPx()
                 if (!(halfWidth > 0) || !(halfHeight > 0)) return@drawBehind
-                val scrimBrush =
-                    Brush.radialGradient(
-                        colors = listOf(scrimColor, scrimColor.copy(alpha = 0f)),
-                        center = Offset.Zero,
-                        radius = if (horizontal) smartScrimRadius * 0.9f else halfHeight,
-                    )
-                translate(
-                    left =
-                        if (horizontal) halfWidth
-                        else {
-                            if (rotation == ROTATION_90) size.width else 0f
-                        },
-                    top = if (taskBarMode) size.height else halfHeight,
-                ) {
-                    scale(
-                        scaleX = if (horizontal) 4.12f else 0.3f,
-                        scaleY = 1f,
-                        pivot = Offset.Zero,
-                    ) {
-                        drawCircle(
-                            brush = scrimBrush,
-                            alpha = smartScrimAlpha + smartScrimAlphaBoost.value,
-                            radius = if (horizontal) smartScrimRadius else halfHeight,
+                if (includeSmartScrim) {
+                    val scrimBrush =
+                        Brush.radialGradient(
+                            colors = listOf(scrimColor, scrimColor.copy(alpha = 0f)),
                             center = Offset.Zero,
+                            radius = if (horizontal) smartScrimRadius * 0.9f else halfHeight,
                         )
+                    translate(
+                        left =
+                            if (horizontal) halfWidth
+                            else {
+                                if (rotation == ROTATION_90) size.width else 0f
+                            },
+                        top = if (taskBarMode) size.height else halfHeight,
+                    ) {
+                        scale(
+                            scaleX = if (horizontal) 4.12f else 0.3f,
+                            scaleY = 1f,
+                            pivot = Offset.Zero,
+                        ) {
+                            drawCircle(
+                                brush = scrimBrush,
+                                alpha = smartScrimAlpha + smartScrimAlphaBoost.value,
+                                radius = if (horizontal) smartScrimRadius else halfHeight,
+                                center = Offset.Zero,
+                            )
+                        }
                     }
                 }
             }

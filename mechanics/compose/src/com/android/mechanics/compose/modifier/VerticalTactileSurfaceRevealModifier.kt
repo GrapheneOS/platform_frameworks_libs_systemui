@@ -145,9 +145,7 @@ private class VerticalTactileSurfaceRevealNode(
     // is called.
     private var lookAheadHeight by mutableFloatStateOf(Float.NaN)
     private var layoutOffsetY by mutableFloatStateOf(Float.NaN)
-
-    // Created lazily upon first lookahead and disposed in `onDetach`.
-    private var revealHeight: ManagedMotionValue? = null
+    private lateinit var revealHeight: ManagedMotionValue
 
     var effectSpec by mutableStateOf(effectSpec)
     var overrideSpec: MotionBuilderContext.(lookAheadHeight: Float) -> MotionSpec? by
@@ -163,21 +161,34 @@ private class VerticalTactileSurfaceRevealNode(
 
     override fun onAttach() {
         motionDriver = findMotionDriver()
+        revealHeight =
+            motionDriver
+                .managedMotionValue(
+                    spec = {
+                        val lookAheadHeight = lookAheadHeight
+                        val layoutOffsetY = layoutOffsetY
+                        if (lookAheadHeight.isNaN() || layoutOffsetY.isNaN()) {
+                            return@managedMotionValue MotionSpec.InitiallyUndefined
+                        }
+
+                        overrideSpec(lookAheadHeight)
+                            ?: spatialMotionSpec(Mapping.Zero) {
+                                between(
+                                    start = layoutOffsetY,
+                                    end = layoutOffsetY + lookAheadHeight,
+                                    effect = effectSpec,
+                                )
+                            }
+                    },
+                    label = "TactileSurfaceReveal(${label.orEmpty()})",
+                )
+                .also { delegate(DebugMotionValueNode(it)) }
     }
 
     override fun onDetach() {
-        revealHeight?.dispose()
-        revealHeight = null
-    }
-
-    private fun MotionBuilderContext.spec(): MotionSpec {
-        val lookAheadHeight = lookAheadHeight
-        require(lookAheadHeight.fastIsFinite()) { "Initialized after lookahead measurement" }
-        return overrideSpec(lookAheadHeight)
-            ?: spatialMotionSpec(Mapping.Zero) {
-                val start = layoutOffsetY
-                between(start = start, end = start + lookAheadHeight, effect = effectSpec)
-            }
+        revealHeight.dispose()
+        lookAheadHeight = Float.NaN
+        layoutOffsetY = Float.NaN
     }
 
     override fun MeasureScope.measure(
@@ -199,15 +210,6 @@ private class VerticalTactileSurfaceRevealNode(
         lookAheadHeight = placeable.height.toFloat()
         return layout(placeable.width, placeable.height) {
             layoutOffsetY = with(motionDriver) { lookAheadDriverOffset() }.y + deltaY
-            if (revealHeight == null) {
-                val managedMotionValue =
-                    motionDriver.managedMotionValue(
-                        spec = { spec() },
-                        label = "TactileSurfaceReveal(${label.orEmpty()})",
-                    )
-                revealHeight = managedMotionValue
-                delegate(DebugMotionValueNode(managedMotionValue))
-            }
             placeable.place(IntOffset.Zero)
         }
     }
@@ -238,7 +240,7 @@ private class VerticalTactileSurfaceRevealNode(
     }
 
     private fun validRevealHeightOrNull(): Float? {
-        return revealHeight?.output?.takeIf { it.fastIsFinite() }?.fastCoerceIn(0f, lookAheadHeight)
+        return revealHeight.output.takeIf { it.fastIsFinite() }?.fastCoerceIn(0f, lookAheadHeight)
     }
 
     private fun GraphicsLayerScope.approachGraphicsLayer(heightRevealed: Float) {
@@ -255,7 +257,11 @@ private class VerticalTactileSurfaceRevealNode(
             val phase1MarginXMax =
                 effectSpec.phase1MarginX.toPx().fastCoerceAtMost(phase2HeightStart)
             val phase1Progress =
-                (phase2HeightStart - heightRevealed).fastCoerceAtLeast(0f) / phase2HeightStart
+                if (phase2HeightStart > 0f) {
+                    (phase2HeightStart - heightRevealed).fastCoerceAtLeast(0f) / phase2HeightStart
+                } else {
+                    0f
+                }
             val offsetX = phase1MarginXMax * phase1Progress
             val offsetY = -translationY
 

@@ -65,7 +65,8 @@ public class CustomDynamicColors {
                     CustomDynamicColors::surfaceEffect2,
                     CustomDynamicColors::surfaceEffect3,
                     CustomDynamicColors::surfaceEffect0Fallback,
-                    CustomDynamicColors::surfaceEffect4);
+                    CustomDynamicColors::surfaceEffect4,
+                    CustomDynamicColors::genWidget);
 
     private CustomDynamicColors() {}
 
@@ -483,6 +484,16 @@ public class CustomDynamicColors {
                 .build();
     }
 
+    /** Color for Generative UX widgets. */
+    public static DynamicColor genWidget() {
+        return new DynamicColor.Builder()
+                .setName("gen_widget")
+                .setPalette((s) -> s.primaryPalette)
+                .setTone((s) -> s.isDark ? 45.0 : 75.0)
+                .setIsBackground(true)
+                .build();
+    }
+
     private static double findBestToneForChroma(
             double hue, double chroma, double tone, boolean byDecreasingTone) {
         double answer = tone;
@@ -525,4 +536,5 @@ public class CustomDynamicColors {
         double answer = findBestToneForChroma(palette.getHue(), palette.getChroma(), 0, false);
         return MathUtils.clampDouble(lowerBound, upperBound, answer);
     }
+
 }

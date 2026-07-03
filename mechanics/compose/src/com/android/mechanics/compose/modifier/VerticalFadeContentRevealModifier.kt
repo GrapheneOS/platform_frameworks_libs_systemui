@@ -83,8 +83,7 @@ private class FadeContentRevealNode(
     // is called.
     private var lookAheadHeight by mutableFloatStateOf(Float.NaN)
     private var layoutOffsetY by mutableFloatStateOf(Float.NaN)
-    // Created lazily upon first lookahead and disposed in `onDetach`.
-    private var revealAlpha: ManagedMotionValue? = null
+    private lateinit var revealAlpha: ManagedMotionValue
 
     var overrideSpec: MotionBuilderContext.() -> MotionSpec? by mutableStateOf(overrideSpec)
 
@@ -98,18 +97,30 @@ private class FadeContentRevealNode(
 
     override fun onAttach() {
         motionDriver = findMotionDriver()
+        revealAlpha =
+            motionDriver
+                .managedMotionValue(
+                    spec = {
+                        val lookAheadHeight = lookAheadHeight
+                        val layoutOffsetY = layoutOffsetY
+                        if (lookAheadHeight.isNaN() || layoutOffsetY.isNaN()) {
+                            return@managedMotionValue MotionSpec.InitiallyUndefined
+                        }
+
+                        overrideSpec()
+                            ?: effectsMotionSpec(Mapping.Zero) {
+                                after(layoutOffsetY + lookAheadHeight, FixedValue.One)
+                            }
+                    },
+                    label = "FadeContentReveal(${label.orEmpty()})",
+                )
+                .also { delegate(DebugMotionValueNode(it)) }
     }
 
     override fun onDetach() {
-        revealAlpha?.dispose()
-        revealAlpha = null
-    }
-
-    private fun MotionBuilderContext.spec(): MotionSpec {
-        return overrideSpec()
-            ?: effectsMotionSpec(Mapping.Zero) {
-                after(layoutOffsetY + lookAheadHeight, FixedValue.One)
-            }
+        revealAlpha.dispose()
+        lookAheadHeight = Float.NaN
+        layoutOffsetY = Float.NaN
     }
 
     override fun MeasureScope.measure(
@@ -132,17 +143,6 @@ private class FadeContentRevealNode(
         lookAheadHeight = targetHeight
         return layout(placeable.width, placeable.height) {
             layoutOffsetY = with(motionDriver) { lookAheadDriverOffset() }.y + deltaY
-
-            if (revealAlpha == null) {
-                val maxHeightDriven =
-                    motionDriver.managedMotionValue(
-                        spec = { spec() },
-                        label = "FadeContentReveal(${label.orEmpty()})",
-                    )
-                revealAlpha = maxHeightDriven
-                delegate(DebugMotionValueNode(maxHeightDriven))
-            }
-
             placeable.place(IntOffset.Zero)
         }
     }
@@ -174,6 +174,6 @@ private class FadeContentRevealNode(
     }
 
     private fun validRevealAlphaOrNull(): Float? {
-        return revealAlpha?.output?.takeIf { it.fastIsFinite() }?.fastCoerceIn(0f, 1f)
+        return revealAlpha.output.takeIf { it.fastIsFinite() }?.fastCoerceIn(0f, 1f)
     }
 }

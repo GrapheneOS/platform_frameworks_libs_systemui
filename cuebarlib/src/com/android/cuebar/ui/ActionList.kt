@@ -133,6 +133,7 @@ fun ActionList(
     pillHeight: Float = 0f,
     rotation: Int = 0,
     taskBarMode: Boolean = false,
+    includeSmartScrim: Boolean = true,
 ) {
     val density = LocalDensity.current
     val minOverscrollDelta = (-8).dp
@@ -515,32 +516,40 @@ fun ActionList(
                                 )
                             }
 
-                        val leftOrUpBrush =
-                            Brush.radialGradient(
-                                colors =
-                                    listOf(leftGradientColor, leftGradientColor.copy(alpha = 0f)),
-                                center = leftOrUpGradientCenter,
+                        if (includeSmartScrim) {
+                            val leftOrUpBrush =
+                                Brush.radialGradient(
+                                    colors =
+                                        listOf(
+                                            leftGradientColor,
+                                            leftGradientColor.copy(alpha = 0f),
+                                        ),
+                                    center = leftOrUpGradientCenter,
+                                    radius = radius,
+                                )
+                            val rightOrDownBrush =
+                                Brush.radialGradient(
+                                    colors =
+                                        listOf(
+                                            rightGradientColor,
+                                            rightGradientColor.copy(alpha = 0f),
+                                        ),
+                                    center = rightOrDownGradientCenter,
+                                    radius = radius * 0.85f,
+                                )
+                            drawCircle(
+                                brush = leftOrUpBrush,
+                                alpha = targetScrimAlpha,
                                 radius = radius,
+                                center = leftOrUpGradientCenter,
                             )
-                        val rightOrDownBrush =
-                            Brush.radialGradient(
-                                colors =
-                                    listOf(rightGradientColor, rightGradientColor.copy(alpha = 0f)),
+                            drawCircle(
+                                brush = rightOrDownBrush,
+                                alpha = targetScrimAlpha,
+                                radius = radius,
                                 center = rightOrDownGradientCenter,
-                                radius = radius * 0.85f,
                             )
-                        drawCircle(
-                            brush = leftOrUpBrush,
-                            alpha = targetScrimAlpha,
-                            radius = radius,
-                            center = leftOrUpGradientCenter,
-                        )
-                        drawCircle(
-                            brush = rightOrDownBrush,
-                            alpha = targetScrimAlpha,
-                            radius = radius,
-                            center = rightOrDownGradientCenter,
-                        )
+                        }
                     }
                 }
                 .padding(padding),

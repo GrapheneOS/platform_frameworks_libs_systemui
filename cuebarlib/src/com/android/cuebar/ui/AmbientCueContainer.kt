@@ -247,6 +247,7 @@ private fun TaskBarAnd3ButtonAmbientCue(
         pillHeight = pillSize.height,
         rotation = rotation,
         taskBarMode = largeScreen,
+        includeSmartScrim = !viewModel.isDesktopFormFactor,
     )
     ShortPill(
         actions = actions,
@@ -287,6 +288,7 @@ private fun TaskBarAnd3ButtonAmbientCue(
         onLongClick = { viewModel.onPillLongClick() },
         onCloseClick = { viewModel.close() },
         onAnimationStateChange = onAnimationStateChange,
+        includeSmartScrim = !viewModel.isDesktopFormFactor,
     )
 }
 
@@ -332,6 +334,7 @@ private fun NavBarAmbientCue(
                 start = ACTIONS_HORIZONTAL_PADDING.dp,
                 end = ACTIONS_HORIZONTAL_PADDING.dp,
             ),
+        includeSmartScrim = !viewModel.isDesktopFormFactor,
     )
     NavBarPill(
         actions = actions,
@@ -346,6 +349,7 @@ private fun NavBarAmbientCue(
         onCloseClick = { viewModel.close() },
         onCloseEducation = { viewModel.disableFirstTimeHint() },
         onAnimationStateChange = onAnimationStateChange,
+        includeSmartScrim = !viewModel.isDesktopFormFactor,
     )
 }
 
@@ -390,6 +394,7 @@ private fun DesktopAmbientCue(
                     end = endPadding,
                 ),
             horizontalAlignment = Alignment.End,
+            includeSmartScrim = !viewModel.isDesktopFormFactor,
         )
         ShortPill(
             actions = actions,
@@ -405,6 +410,7 @@ private fun DesktopAmbientCue(
             onClick = { viewModel.expand() },
             onCloseClick = { viewModel.close() },
             onAnimationStateChange = onAnimationStateChange,
+            includeSmartScrim = !viewModel.isDesktopFormFactor,
         )
     }
 }
