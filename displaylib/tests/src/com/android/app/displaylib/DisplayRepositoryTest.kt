@@ -17,6 +17,7 @@ package com.android.app.displaylib
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SmallTest
+import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
@@ -28,4 +29,13 @@ import org.junit.runner.RunWith
  *
  * In case of changes, update tests in sysui.
  */
-@SmallTest @RunWith(AndroidJUnit4::class) class DisplayRepositoryTest
+@SmallTest
+@RunWith(AndroidJUnit4::class)
+class DisplayRepositoryTest {
+    @Test
+    fun testsAreInSysui() {
+        throw Exception(
+            "Tests for display repository are in SystemUI: frameworks/base/packages/SystemUI/multivalentTestsForDevice/src/com/android/systemui/display/data/repository/DisplayRepositoryTest.kt"
+        )
+    }
+}

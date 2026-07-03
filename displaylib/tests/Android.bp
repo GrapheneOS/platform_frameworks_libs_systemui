@@ -23,12 +23,16 @@ android_test {
     static_libs: [
         "displaylib",
         "androidx.test.ext.junit",
+        "androidx.test.ext.junit-nodeps",
+        "androidx.test.runner",
+        "androidx.test.runner-nodeps",
         "androidx.test.rules",
+        "junit",
         "truth",
         "//frameworks/libs/systemui:tracinglib-platform",
     ],
     srcs: [
-        "tests/src/**/*.kt",
+        "src/**/*.kt",
     ],
     kotlincflags: ["-Xjvm-default=all"],
     test_suites: ["device-tests"],
