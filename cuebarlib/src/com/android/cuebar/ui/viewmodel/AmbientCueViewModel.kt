@@ -60,7 +60,7 @@ constructor(
     private val taskbarSessionInfo: TaskbarSessionInfo,
     private val ambientCueLogger: AmbientCueLogger,
     private val ambientCueAceLogger: AmbientCueAceLogger,
-    private val isDesktopFormFactor: Boolean,
+    val isDesktopFormFactor: Boolean,
     private val scope: CoroutineScope,
     private val uiExecutor: Executor,
 ) {
