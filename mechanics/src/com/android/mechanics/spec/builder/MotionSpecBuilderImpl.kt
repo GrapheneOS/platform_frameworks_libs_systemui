@@ -41,6 +41,7 @@ internal class MotionSpecBuilderImpl(
     override val defaultSpring: SpringParameters,
     private val resetSpring: SpringParameters,
     private val baseSemantics: List<SemanticValue<*>>,
+    private val inputOffset: () -> Float = { 0f },
     motionBuilderContext: MotionBuilderContext,
 ) : MotionSpecBuilderScope, MotionBuilderContext by motionBuilderContext, EffectApplyScope {
 
@@ -63,6 +64,7 @@ internal class MotionSpecBuilderImpl(
                 directionalMotionSpec(baseMapping),
                 resetSpring = resetSpring,
                 semantics = baseSemantics,
+                inputOffset = inputOffset,
             )
         }
 
@@ -112,6 +114,7 @@ internal class MotionSpecBuilderImpl(
             resetSpring,
             segmentHandlers.toMap(),
             semantics = baseSemantics,
+            inputOffset = inputOffset,
         )
     }
 
