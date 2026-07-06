@@ -255,12 +255,22 @@ constructor(
         }
         val oldVisibility = isVisible
         val globallyFocusedTaskId = taskbarSessionInfo.globallyFocusedTaskId
+        val isTestMode = ambientCueInteractor.isTestMode.value
+        val hasActions = currentUnfilteredActions.isNotEmpty()
+        val isAmbientCueEnabled = taskbarSessionInfo.isAmbientCueEnabled
+        val isNotDeactivated = !ambientCueInteractor.isDeactivated.value
+        val isTaskFocused = globallyFocusedTaskId == targetTaskId
         val isRootAttached =
-            ambientCueInteractor.isTestMode.value ||
-                currentUnfilteredActions.isNotEmpty() &&
-                    taskbarSessionInfo.isAmbientCueEnabled &&
-                    !ambientCueInteractor.isDeactivated.value &&
-                    globallyFocusedTaskId == targetTaskId
+            isTestMode || (hasActions && isAmbientCueEnabled && isNotDeactivated && isTaskFocused)
+
+        Log.d(
+            TAG,
+            "recalculateStates: isRootAttached=$isRootAttached " +
+                "(isTestMode=$isTestMode, hasActions=$hasActions, " +
+                "isAmbientCueEnabled=$isAmbientCueEnabled, isNotDeactivated=$isNotDeactivated, " +
+                "isTaskFocused=$isTaskFocused [focusedId=$globallyFocusedTaskId, targetId=$targetTaskId])",
+        )
+
         if (isRootAttached && !isSessionStarted) {
             isSessionStarted = true
             var maCount = 0
