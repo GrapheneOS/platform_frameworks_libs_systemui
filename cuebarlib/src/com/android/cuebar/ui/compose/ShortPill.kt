@@ -73,21 +73,22 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import com.android.compose.ui.graphics.painter.rememberDrawablePainter
-import com.android.cuebar.ui.viewmodel.ActionType
-import com.android.cuebar.ui.viewmodel.ActionViewModel
 import com.android.cuebar.ui.compose.modifier.DefaultEnergyEffectsProvider
 import com.android.cuebar.ui.compose.modifier.EnergyEffects
-import com.android.cuebar.ui.compose.modifier.energyEffects
-import com.android.cuebarlib.R
 import com.android.cuebar.ui.compose.modifier.animatedActionBorder
+import com.android.cuebar.ui.compose.modifier.energyEffects
 import com.android.cuebar.ui.utils.AmbientCueAnimationState
 import com.android.cuebar.ui.utils.FilterUtils
+import com.android.cuebar.ui.viewmodel.ActionType
+import com.android.cuebar.ui.viewmodel.ActionViewModel
+import com.android.cuebarlib.R
 import kotlinx.coroutines.delay
 
 @Composable
@@ -478,7 +479,7 @@ private fun CloseButton(onCloseClick: () -> Unit, modifier: Modifier = Modifier)
 private fun Icon(action: ActionViewModel, backgroundColor: Color, modifier: Modifier = Modifier) {
     Image(
         painter = rememberDrawablePainter(action.icon.small),
-        contentDescription = stringResource(id = R.string.ambient_cue_icon_content_description),
+        contentDescription = action.contentDescription ?: action.label,
         modifier =
             modifier
                 .padding(2.dp)
