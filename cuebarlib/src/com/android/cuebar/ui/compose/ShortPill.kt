@@ -73,6 +73,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -268,6 +269,7 @@ fun ShortPill(
                                     Modifier.combinedClickable(
                                         indication = null,
                                         interactionSource = null,
+                                        role = Role.Button,
                                         // Set expand action when the action is not one-tap action.
                                         onClickLabel =
                                             if (
@@ -370,6 +372,7 @@ fun ShortPill(
                                 if (expanded) Modifier
                                 else
                                     Modifier.combinedClickable(
+                                        role = Role.Button,
                                         onClick = onClick,
                                         onLongClick = onLongClick,
                                     )

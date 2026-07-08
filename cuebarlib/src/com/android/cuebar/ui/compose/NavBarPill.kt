@@ -78,6 +78,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -321,6 +322,7 @@ fun NavBarPill(
                                 if (expanded) Modifier
                                 else
                                     Modifier.combinedClickable(
+                                        role = Role.Button,
                                         // Set expand action (two-tap) when the action does not
                                         // support one-tap or when the text label is truncated.
                                         onClickLabel =
