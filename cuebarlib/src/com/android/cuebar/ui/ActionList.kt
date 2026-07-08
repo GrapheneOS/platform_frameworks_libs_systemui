@@ -440,7 +440,9 @@ fun ActionList(
                         layoutCoordinates.positionInWindow().y + layoutCoordinates.size.height / 2
                     val previouslyAtEnd =
                         anchoredDraggableState.currentValue == End &&
-                            anchoredDraggableState.targetValue == End
+                            anchoredDraggableState.targetValue == End &&
+                            visible &&
+                            expanded
                     anchoredDraggableState.updateAnchors(
                         DraggableAnchors {
                             Start at 0f // Hidden
@@ -586,6 +588,7 @@ fun ActionList(
                 translateStiffnessMultiplier = translateStiffnessMultiplier,
                 aceRichCardState = aceRichCardState,
                 onDismiss = onDismiss,
+                expanded = expanded,
             )
         }
     }
@@ -611,6 +614,7 @@ private fun ActionListItem(
     translateStiffnessMultiplier: Int,
     aceRichCardState: AceRichCardState?,
     onDismiss: () -> Unit,
+    expanded: Boolean,
 ) {
     val isRichCard =
         enableSage() && action.actionType == ActionType.RICH_CARD && aceRichCardState != null
@@ -679,9 +683,11 @@ private fun ActionListItem(
     if (isRichCard && isContentLoaded) {
         val hints =
             remember(aceRichCardState) { setOfNotNull(aceRichCardState?.richCardContextHint) }
-        LaunchedEffect(aceRichCardState?.richCardContextHint?.hintId) {
+        LaunchedEffect(aceRichCardState?.richCardContextHint?.hintId, expanded) {
             aceRichCardState?.richCardContextHint?.let {
-                action.onLiveDataRequested?.invoke(it.hintId.toString())
+                if (expanded) {
+                    action.onLiveDataRequested?.invoke(it.hintId.toString())
+                }
             }
         }
         RichCard(

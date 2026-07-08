@@ -73,6 +73,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
@@ -481,7 +482,7 @@ private fun CloseButton(onCloseClick: () -> Unit, modifier: Modifier = Modifier)
 private fun Icon(action: ActionViewModel, backgroundColor: Color, modifier: Modifier = Modifier) {
     Image(
         painter = rememberDrawablePainter(action.icon.small),
-        contentDescription = stringResource(id = R.string.ambient_cue_icon_content_description),
+        contentDescription = action.contentDescription ?: action.label,
         modifier =
             modifier
                 .padding(2.dp)

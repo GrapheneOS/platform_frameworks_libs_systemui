@@ -322,8 +322,7 @@ fun NavBarPill(
                                 else
                                     Modifier.combinedClickable(
                                         // Set expand action (two-tap) when the action does not
-                                        // support one-tap
-                                        // or when the text label is truncated.
+                                        // support one-tap or when the text label is truncated.
                                         onClickLabel =
                                             if (
                                                 filteredActions.size == 1 &&
@@ -404,7 +403,13 @@ fun NavBarPill(
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                             color = MaterialTheme.colorScheme.onSurface,
-                                            modifier = Modifier.widthIn(0.dp, maxPillWidth - 84.dp),
+                                            modifier =
+                                                Modifier.widthIn(0.dp, maxPillWidth - 84.dp)
+                                                    .semantics {
+                                                        contentDescription =
+                                                            action.contentDescription
+                                                                ?: action.label
+                                                    },
                                             onTextLayout = {
                                                 isTextTruncated = it.hasVisualOverflow
                                             },
@@ -424,7 +429,13 @@ fun NavBarPill(
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                             color = MaterialTheme.colorScheme.onSurface,
-                                            modifier = Modifier.widthIn(0.dp, maxPillWidth - 40.dp),
+                                            modifier =
+                                                Modifier.widthIn(0.dp, maxPillWidth - 40.dp)
+                                                    .semantics {
+                                                        contentDescription =
+                                                            action.contentDescription
+                                                                ?: action.label
+                                                    },
                                             onTextLayout = {
                                                 isTextTruncated = it.hasVisualOverflow
                                             },
@@ -435,7 +446,7 @@ fun NavBarPill(
                                 // Smaller app icons
                                 Image(
                                     painter = rememberDrawablePainter(action.icon.small),
-                                    contentDescription = action.label,
+                                    contentDescription = action.contentDescription ?: action.label,
                                     modifier =
                                         Modifier.then(
                                                 when (index) {

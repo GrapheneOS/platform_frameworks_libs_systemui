@@ -87,6 +87,11 @@ constructor(
     var actions: List<ActionViewModel> by mutableStateOf(emptyList())
         private set
 
+    var targetTaskId: Int by mutableIntStateOf(INVALID_TASK_ID)
+        private set
+
+    var onVisibilityChanged: (Boolean) -> Unit = {}
+
     // Helper to find the rich card in the list of actions
     private val richCardAction: ActionViewModel?
         get() = actions.find { it.actionType == ActionType.RICH_CARD }
@@ -100,10 +105,9 @@ constructor(
     // [currentUnfilteredActions].
     private var currentSessionContext: AceLoggingContext? = null
 
-    var targetTaskId: Int by mutableIntStateOf(INVALID_TASK_ID)
-        private set
+    // Caches the last ContextHint.hintId that we've requested live data for
+    private var lastRequestedHintId: String? = null
 
-    var onVisibilityChanged: (Boolean) -> Unit = {}
     private var isSessionStarted = false
 
     private val listeners = mutableListOf<AutoCloseable>()
@@ -453,7 +457,12 @@ constructor(
                             hide()
                             cueBarPrefs.longPressSeen = false
                         },
-                        onLiveDataRequested = action.onLiveDataRequested,
+                        onLiveDataRequested = { hintId ->
+                            if (hintId != lastRequestedHintId) {
+                                lastRequestedHintId = hintId
+                                action.onLiveDataRequested?.invoke(hintId)
+                            }
+                        },
                         actionType =
                             when (action.actionType) {
                                 "ma" -> ActionType.MA
