@@ -306,7 +306,11 @@ internal class ManagedMotionComputation(
     // ----  CurrentFrameInput ---------------------------------------------------------------------
 
     override val currentInput: Float
-        get() = owner.currentInput
+        get() {
+            val raw = owner.currentInput
+            val offset = spec.inputOffset()
+            return if (offset.isNaN()) raw else raw + offset
+        }
 
     override val currentDirection: InputDirection
         get() = owner.currentDirection
@@ -340,8 +344,12 @@ internal class ManagedMotionComputation(
     override val lastFrameTimeNanos
         get() = owner.lastFrameTimeNanos
 
-    override val lastInput
-        get() = owner.lastInput
+    override val lastInput: Float
+        get() {
+            val raw = owner.lastInput
+            val offset = spec.inputOffset()
+            return if (offset.isNaN()) raw else raw + offset
+        }
 
     override val lastGestureDragOffset
         get() = owner.lastGestureDragOffset

@@ -33,6 +33,7 @@ import com.android.mechanics.spring.SpringParameters
  * @param segmentHandlers allow for custom segment-change logic, when the `MotionValue` runtime
  *   would leave the [SegmentKey].
  * @param semantics semantics applied to the complete [MotionSpec]
+ * @param inputOffset An explicit offset added to the incoming raw input.
  */
 data class MotionSpec(
     val maxDirection: DirectionalMotionSpec,
@@ -40,6 +41,7 @@ data class MotionSpec(
     val resetSpring: SpringParameters = DefaultResetSpring,
     val segmentHandlers: Map<SegmentKey, OnChangeSegmentHandler> = emptyMap(),
     val semantics: List<SemanticValue<*>> = emptyList(),
+    val inputOffset: () -> Float = { 0f },
 ) {
 
     /** The [DirectionalMotionSpec] for the specified [direction]. */

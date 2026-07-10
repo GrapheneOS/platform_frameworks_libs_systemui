@@ -34,8 +34,9 @@ fun MotionBuilderContext.spatialMotionSpec(
     defaultSpring: SpringParameters = this.spatial.default,
     resetSpring: SpringParameters = defaultSpring,
     semantics: List<SemanticValue<*>> = emptyList(),
+    inputOffset: () -> Float = { 0f },
     init: MotionSpecBuilderScope.() -> Unit,
-) = motionSpec(baseMapping, defaultSpring, resetSpring, semantics, init)
+) = motionSpec(baseMapping, defaultSpring, resetSpring, semantics, inputOffset, init)
 
 /**
  * Creates a [MotionSpec] for an effects value.
@@ -50,8 +51,9 @@ fun MotionBuilderContext.effectsMotionSpec(
     defaultSpring: SpringParameters = this.effects.default,
     resetSpring: SpringParameters = defaultSpring,
     semantics: List<SemanticValue<*>> = emptyList(),
+    inputOffset: () -> Float = { 0f },
     init: MotionSpecBuilderScope.() -> Unit,
-) = motionSpec(baseMapping, defaultSpring, resetSpring, semantics, init)
+) = motionSpec(baseMapping, defaultSpring, resetSpring, semantics, inputOffset, init)
 
 /**
  * Creates a [MotionSpec], based on reusable effects.
@@ -62,6 +64,7 @@ fun MotionBuilderContext.effectsMotionSpec(
  * @param resetSpring spring parameters to animate a difference in output, if the difference is
  *   caused by setting this new spec.
  * @param semantics initial semantics that apply before of effects override them.
+ * @param inputOffset An explicit offset added to the incoming raw input.
  * @param init
  */
 fun MotionBuilderContext.motionSpec(
@@ -69,6 +72,7 @@ fun MotionBuilderContext.motionSpec(
     defaultSpring: SpringParameters,
     resetSpring: SpringParameters = defaultSpring,
     semantics: List<SemanticValue<*>> = emptyList(),
+    inputOffset: () -> Float = { 0f },
     init: MotionSpecBuilderScope.() -> Unit,
 ): MotionSpec {
     return MotionSpecBuilderImpl(
@@ -76,6 +80,7 @@ fun MotionBuilderContext.motionSpec(
             defaultSpring,
             resetSpring,
             semantics,
+            inputOffset,
             motionBuilderContext = this,
         )
         .apply(init)
