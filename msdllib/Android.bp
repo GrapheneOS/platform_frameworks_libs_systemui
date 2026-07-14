@@ -36,6 +36,25 @@ android_library {
 }
 
 android_library {
+    name: "msdl-platform",
+    strict_deps: "error",
+    manifest: "AndroidManifest.xml",
+    platform_apis: true,
+    exported_static_libs: [
+        "msdl",
+    ],
+    static_libs: [
+        "androidx.annotation_annotation",
+        "msdl",
+    ],
+    srcs: [
+        "src-platform/**/*.java",
+        "src-platform/**/*.kt",
+    ],
+    kotlincflags: ["-Xjvm-default=all"],
+}
+
+android_library {
     name: "msdl-tests-base",
     strict_deps: "error",
     libs: [
