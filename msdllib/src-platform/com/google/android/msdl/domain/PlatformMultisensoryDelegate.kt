@@ -35,10 +35,16 @@ constructor(
         if (properties is InteractionProperties.DynamicVibrationScale) {
             playDynamicHaptics(token, properties)
         } else {
+            val withAudio =
+                if (properties is InteractionProperties.SoundControlProperties) {
+                    properties.playAudio
+                } else {
+                    true
+                }
             executor.execute {
                 multisensoryManager.playToken(
                     token.toMultisensoryTokenConstant(),
-                    /* withAudio= */ true,
+                    withAudio,
                     /* vibrationAttributes= */ properties?.vibrationAttributes,
                 )
             }
