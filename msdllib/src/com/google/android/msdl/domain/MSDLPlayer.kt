@@ -104,16 +104,13 @@ interface MSDLPlayer {
         /**
          * Create a new [MSDLPlayer] that leverages the [MultisensoryManager] service for playback.
          *
-         * For Playback requests of tokens with [InteractionProperties] are delegated to the device
-         * vibrator is used. For all other playback request, the [MultisensoryManager] is the
-         * delegate to deliver the corresponding feedback.
-         *
          * @param[multisensoryManager] The [MultisensoryManager] that plays tokenized audio-haptic
          *   feedback.
-         * @param[vibrator] The [Vibrator] this player will use for haptic playback when the
-         *   [MultisensoryManager] is not used.
+         * @param[vibrator] The [Vibrator] this player will use for haptic playback.
          * @param[executor] An [Executor] to schedule haptic playback.
          */
+        @JvmStatic
+        @JvmOverloads
         @RequiresFlag("android.os.multisensory.enable_multisensory_feedback")
         fun createDelegatePlayer(
             multisensoryManager: MultisensoryManager,
@@ -135,8 +132,9 @@ interface MSDLPlayer {
             vibrator: Vibrator,
             repository: MSDLRepository,
         ): Map<MSDLToken, Boolean> {
-            val supportedPrimitives =
-                REQUIRED_PRIMITIVES.associateWith { vibrator.arePrimitivesSupported(it).first() }
+            val supportedPrimitives = REQUIRED_PRIMITIVES.associateWith {
+                vibrator.arePrimitivesSupported(it).first()
+            }
             return MSDLToken.entries.associateWith { token ->
                 // For each token, determine if the haptic data from the repository
                 // should use the fallback effect.

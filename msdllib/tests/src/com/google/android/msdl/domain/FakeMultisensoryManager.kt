@@ -27,6 +27,14 @@ class FakeMultisensoryManager : MultisensoryManager() {
         tokensPlayed.add(tokenConstant)
     }
 
+    override fun playToken(
+        tokenConstant: Int,
+        withAudio: Boolean,
+        vibrationAttributes: android.os.VibrationAttributes?,
+    ) {
+        tokensPlayed.add(tokenConstant)
+    }
+
     fun assertTokenPlayed(token: MSDLToken) {
         val expectedInt =
             when (token) {

@@ -26,12 +26,12 @@ import com.google.android.msdl.logging.MSDLEvent
 import com.google.android.msdl.logging.MSDLHistoryLogger
 import java.util.concurrent.Executor
 
-internal class MultisensoryDelegate(
-    private val multisensoryManager: MultisensoryManager,
-    private val vibrator: Vibrator,
-    private val executor: Executor,
+open class MultisensoryDelegate(
+    protected val multisensoryManager: MultisensoryManager,
+    protected val vibrator: Vibrator,
+    protected val executor: Executor,
 ) : MSDLPlayer {
-    private val logger = MSDLHistoryLogger.createLogger()
+    protected val logger = MSDLHistoryLogger.createLogger()
     private val useHapticFallbackForToken = mutableMapOf<MSDLToken, Boolean?>()
 
     init {
@@ -56,7 +56,7 @@ internal class MultisensoryDelegate(
         }
     }
 
-    private fun playDynamicHaptics(
+    protected fun playDynamicHaptics(
         token: MSDLToken,
         properties: InteractionProperties.DynamicVibrationScale,
     ) {
@@ -140,7 +140,7 @@ internal class MultisensoryDelegate(
         """
             .trimIndent()
 
-    private fun MSDLToken.toMultisensoryTokenConstant(): Int =
+    protected fun MSDLToken.toMultisensoryTokenConstant(): Int =
         when (this) {
             MSDLToken.FAILURE_HIGH_EMPHASIS -> MultisensoryManager.TOKEN_FAILURE_HIGH_EMPHASIS
             MSDLToken.FAILURE -> MultisensoryManager.TOKEN_FAILURE
