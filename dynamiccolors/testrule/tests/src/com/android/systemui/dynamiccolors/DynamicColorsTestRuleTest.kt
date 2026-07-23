@@ -18,97 +18,101 @@ package com.android.systemui.dynamiccolors
 
 import android.annotation.SuppressLint
 import android.app.ThemeManager
+import android.content.Context
+import android.content.om.OverlayIdentifier
+import android.content.om.OverlayManager
 import android.content.theming.ThemeInfo
 import android.content.theming.ThemeStyle
 import android.graphics.Color
-import android.os.UserHandle
+import android.os.Build
+import android.os.ServiceManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.ux.material.libmonet.dynamiccolor.DynamicScheme
 import java.io.File
 import java.io.FileWriter
-import java.io.StringWriter
 import java.util.Calendar
-import javax.xml.parsers.DocumentBuilderFactory
-import javax.xml.transform.OutputKeys
-import javax.xml.transform.TransformerFactory
-import javax.xml.transform.dom.DOMSource
-import javax.xml.transform.stream.StreamResult
+import org.junit.AfterClass
 import org.junit.Assert
-import org.junit.ClassRule
+import org.junit.Assume
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.w3c.dom.Document
-import org.w3c.dom.Element
-import org.w3c.dom.Node
 import org.xmlpull.v1.XmlPullParser
 
 @SuppressLint("VisibleForTests")
 @RunWith(AndroidJUnit4::class)
 class DynamicColorsTestRuleTest {
 
-    companion object {
-        @get:ClassRule
-        @JvmStatic
-        val colorsRule = DynamicColorsTestRule(DynamicColorsVersion.values().last())
+    @get:Rule val colorsRule = DynamicColorsTestRule(DynamicColorsVersion.values().last())
 
-        val DEFAULT_THEME_INFO =
-            ThemeInfo(
-                listOf(Color.valueOf(0xFF1A73E8.toInt())),
-                ThemeStyle.TONAL_SPOT,
-                0.0f,
-                DynamicScheme.DEFAULT_SPEC_VERSION.name,
-                DynamicScheme.DEFAULT_PLATFORM.name,
-            )
+    companion object {
+
+        @JvmStatic
+        @AfterClass
+        fun tearDownClass() {
+            val isRobolectric = Build.FINGERPRINT.contains("robolectric")
+            if (!isRobolectric) {
+                val context = InstrumentationRegistry.getInstrumentation().targetContext
+                DynamicColorsTestRule.cleanUp(context)
+            }
+        }
+
+        val DEFAULT_THEME_INFO: ThemeInfo
+            get() =
+                ThemeInfo(
+                    listOf(Color.valueOf(0xFF1A73E8.toInt())),
+                    ThemeStyle.TONAL_SPOT,
+                    0.0f,
+                    DynamicScheme.DEFAULT_SPEC_VERSION.name,
+                    DynamicScheme.DEFAULT_PLATFORM.name,
+                )
     }
 
     @Test
     fun testApplyDynamicColors() {
+        val isRobolectric = Build.FINGERPRINT.contains("robolectric")
+        Assume.assumeFalse("Skipping color application verification in Robolectric", isRobolectric)
+
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val resources = context.resources
+        val frameworkRes =
+            try {
+                context.createPackageContext("android", 0).resources
+            } catch (e: Exception) {
+                context.resources
+            }
 
-        // Load expected color values from XML directly to verify rule was applied
+        // Load expected color values from PaletteGenerator directly to verify rule was applied
         val latestVersion = DynamicColorsVersion.values().last()
-        val xmlResName = "baked_colors_" + latestVersion.name.lowercase()
-        var xmlResId =
-            resources.getIdentifier(xmlResName, "xml", "com.android.systemui.dynamiccolors")
-        if (xmlResId == 0) {
-            xmlResId = resources.getIdentifier(xmlResName, "xml", context.packageName)
-        }
-        Assert.assertNotEquals("$xmlResName XML not found", 0, xmlResId)
+        val groupedColors = PaletteGenerator(context).generate(latestVersion)
 
-        val parser = resources.getXml(xmlResId)
-        try {
-            var eventType = parser.eventType
-            while (eventType != XmlPullParser.END_DOCUMENT) {
-                if (eventType == XmlPullParser.START_TAG && parser.name == "color") {
-                    val name = parser.getAttributeValue(null, "name")
-                    val expectedValueStr = parser.getAttributeValue(null, "value")
-                    if (
-                        name != null && expectedValueStr != null && expectedValueStr.startsWith("#")
-                    ) {
-                        val expectedValue = java.lang.Long.decode(expectedValueStr).toInt()
-
-                        // Check if standard public or app private
-                        var resId = resources.getIdentifier(name, "color", "android")
-                        if (resId == 0) {
-                            resId = resources.getIdentifier(name, "color", context.packageName)
-                        }
-
-                        if (resId != 0) {
-                            val actualValue = context.getColor(resId)
-                            Assert.assertEquals(
-                                "Mismatched color value for $name",
-                                expectedValue,
-                                actualValue,
+        val mismatches = mutableListOf<String>()
+        groupedColors.forEach { (targetPkg, targetPkgColors) ->
+            targetPkgColors.forEach { (resPath, expectedValue) ->
+                val entryName = resPath.substringAfter("/")
+                val resId = frameworkRes.getIdentifier(entryName, "color", targetPkg)
+                if (resId != 0) {
+                    try {
+                        val actualValue = frameworkRes.getColor(resId)
+                        if (expectedValue != actualValue) {
+                            mismatches.add(
+                                "$entryName: expected 0x${"%08X".format(expectedValue)} " +
+                                    "but was 0x${"%08X".format(actualValue)}"
                             )
                         }
+                    } catch (e: Exception) {
+                        mismatches.add("Resource entry $entryName error: ${e.message}")
                     }
+                } else {
+                    android.util.Log.w(
+                        "DynamicColorsTestRuleTest",
+                        "Resource entry $entryName not found in package $targetPkg (possibly flagged/unexposed)",
+                    )
                 }
-                eventType = parser.next()
             }
-        } finally {
-            parser.close()
+        }
+        if (mismatches.isNotEmpty()) {
+            Assert.fail("Mismatched color values:\n" + mismatches.joinToString("\n"))
         }
     }
 
@@ -144,22 +148,23 @@ class DynamicColorsTestRuleTest {
 
     @Test
     fun testVerifyLatestTokensWithPlatform() {
+        val isRobolectric = Build.FINGERPRINT.contains("robolectric")
+        Assume.assumeFalse("Skipping platform verification in Robolectric", isRobolectric)
+
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val platformTokens = mutableMapOf<String, String>()
 
-        // Use ThemeManager as the single absolute source of truth to obtain up-to-date platform
-        // resource paths
+        InstrumentationRegistry.getInstrumentation()
+            .uiAutomation
+            .adoptShellPermissionIdentity(
+                "android.permission.MANAGE_THEMES",
+                "android.permission.CHANGE_OVERLAY_PACKAGES",
+            )
+
         val themeManager = context.getSystemService(ThemeManager::class.java)
         Assert.assertNotNull("ThemeManager service not available", themeManager)
 
         val options = DEFAULT_THEME_INFO
-        Assert.assertNotNull("DEFAULT_THEME_INFO is null", options)
-        Assert.assertNotNull("specVersion inside DEFAULT_THEME_INFO is null", options.specVersion)
-        Assert.assertNotNull("platform inside DEFAULT_THEME_INFO is null", options.platform)
-
-        val specVersion = options.specVersion!!
-        val platform = options.platform!!
-
         val overlay = themeManager.generateDynamicColorOverlay(options)
         Assert.assertNotNull("Failed to generate dynamic color overlay", overlay)
 
@@ -171,69 +176,80 @@ class DynamicColorsTestRuleTest {
             platformTokens[resPath] = hexStr
         }
 
-        // Identify latest version in enum
         val latestVersion = DynamicColorsVersion.values().last()
-        val xmlResName = "baked_colors_" + latestVersion.name.lowercase()
-        var xmlResId =
-            context.resources.getIdentifier(xmlResName, "xml", "com.android.systemui.dynamiccolors")
-        if (xmlResId == 0) {
-            xmlResId = context.resources.getIdentifier(xmlResName, "xml", context.packageName)
-        }
-        Assert.assertNotEquals("Failed to find XML resource for $xmlResName", 0, xmlResId)
-
-        val parser = context.resources.getXml(xmlResId)
         val loadedNames = mutableSetOf<String>()
-        try {
-            var eventType = parser.eventType
-            while (eventType != XmlPullParser.END_DOCUMENT) {
-                if (eventType == XmlPullParser.START_TAG && parser.name == "color") {
-                    val name = parser.getAttributeValue(null, "name")
-                    if (name != null) {
-                        loadedNames.add(name)
+
+        if (latestVersion != DynamicColorsVersion.LEGACY && latestVersion.xmlResName.isNotEmpty()) {
+            val resId =
+                context.resources.getIdentifier(
+                    latestVersion.xmlResName,
+                    "xml",
+                    context.packageName,
+                )
+            if (resId != 0) {
+                context.resources.getXml(resId).use { parser ->
+                    var eventType = parser.eventType
+                    while (eventType != XmlPullParser.END_DOCUMENT) {
+                        if (eventType == XmlPullParser.START_TAG && parser.name == "item") {
+                            val nameAttr = parser.getAttributeValue(null, "name")
+                            if (nameAttr != null) {
+                                loadedNames.add(nameAttr.substringAfter("/"))
+                            }
+                        }
+                        eventType = parser.next()
                     }
                 }
-                eventType = parser.next()
             }
-        } finally {
-            parser.close()
         }
 
         val simplePlatformNames = platformTokens.keys.map { it.substringAfter("/") }.toSet()
         val missingInLatest = simplePlatformNames.filter { !loadedNames.contains(it) }
-        val extraInLatest = loadedNames.filter { !simplePlatformNames.contains(it) }
+        val extraInLatest = loadedNames.filter { name ->
+            !simplePlatformNames.contains(name) &&
+                context.resources.getIdentifier(name, "color", "android") != 0
+        }
 
         val isDifferent = missingInLatest.isNotEmpty() || extraInLatest.isNotEmpty()
 
         if (isDifferent) {
-            val nextVersionNumber = latestVersion.ordinal + 2
-            val nextVersionName = "baked_colors_v$nextVersionNumber"
-            val document =
-                buildXmlDocument(platformTokens, nextVersionNumber, specVersion, platform)
-            val fileName = "${nextVersionName}_generated.xml"
+            val nextVersionNumber = latestVersion.ordinal + 1
+            val xmlCode = buildXmlCode(colorPairs, nextVersionNumber, options)
+            val fileName = "baked_colors_v$nextVersionNumber.xml"
+
             val file = File(context.filesDir, fileName)
-            saveXmlDocument(document, file)
+            FileWriter(file).use { writer -> writer.write(xmlCode) }
 
             Assert.fail(
-                "DynamicColors latest version ($latestVersion) XML has mismatched tokens with platform.\n" +
+                "DynamicColors latest version ($latestVersion) has mismatched tokens with platform.\n" +
                     "Missing in XML: $missingInLatest\n" +
                     "Extra in XML: $extraInLatest\n" +
-                    "Generated updated XML file for version $nextVersionNumber has been saved to: ${file.absolutePath}\n" +
-                    "Please pull this file and update your color resources."
+                    "Generated updated FabricatedOverlay XML file has been saved to: ${file.absolutePath}\n" +
+                    "Please pull this file and place it in res/xml/$fileName."
             )
         }
     }
 
-    private fun buildXmlDocument(
-        platformTokens: Map<String, String>,
-        nextVersionNumber: Int,
-        specVersion: String,
-        platform: String,
-    ): Document {
-        val factory = DocumentBuilderFactory.newInstance()
-        val builder = factory.newDocumentBuilder()
-        val document = builder.newDocument()
-
+    private fun buildXmlCode(
+        colorPairs: Map<String, Color>,
+        versionNumber: Int,
+        themeInfo: ThemeInfo = DEFAULT_THEME_INFO,
+    ): String {
         val currentYear = Calendar.getInstance().get(Calendar.YEAR)
+        val seedColorHex =
+            themeInfo.seedColors?.firstOrNull()?.let { String.format("#%08X", it.toArgb()) }
+                ?: "#FF1A73E8"
+        val styleStr =
+            themeInfo.style?.let {
+                try {
+                    ThemeStyle.name(it)
+                } catch (e: Exception) {
+                    "TONAL_SPOT"
+                }
+            } ?: "TONAL_SPOT"
+        val contrastVal = themeInfo.contrast ?: 0.0f
+        val platformStr = themeInfo.platform ?: DynamicScheme.DEFAULT_PLATFORM.name
+        val specVersionStr = themeInfo.specVersion ?: DynamicScheme.DEFAULT_SPEC_VERSION.name
+
         val copyrightComment =
             """
   Copyright (C) $currentYear The Android Open Source Project
@@ -250,69 +266,66 @@ class DynamicColorsTestRuleTest {
   See the License for the specific language governing permissions and
   limitations under the License.
   """
-        document.appendChild(document.createComment(copyrightComment))
-
-        val rootElement = document.createElement("colors-palette")
-        document.appendWithBreak(rootElement)
 
         val inputComment =
             """
-  Automatically generated version $nextVersionNumber.0 colors.
+  Automatically generated version $versionNumber colors.
 
   Input Configuration:
-  - Seed Color: ${String.format("#%08X", DEFAULT_THEME_INFO.seedColors!![0].toArgb())} (GOOGLE_BLUE)
-  - Style: TONAL_SPOT
-  - Contrast: ${DEFAULT_THEME_INFO.contrast}
-  - Platform: $platform
-  - Spec Version: $specVersion
+  - Seed Color: $seedColorHex (GOOGLE_BLUE)
+  - Style: $styleStr
+  - Contrast: $contrastVal
+  - Platform: $platformStr
+  - Spec Version: $specVersionStr
   """
-        rootElement.appendWithBreak(document.createComment(inputComment))
 
-        // Write flat color entries sorted by their simple names
-        val sortedColors =
-            platformTokens.entries
-                .map { entry ->
-                    val name = entry.key.substringAfter("/")
-                    name to entry.value
+        val itemsXml =
+            colorPairs.entries
+                .map { (resPath, color) ->
+                    val entryName = resPath.substringAfter("/")
+                    val hexVal = String.format("%08X", color.toArgb())
+                    "    <item name=\"color/$entryName\" type=\"color\" value=\"0x$hexVal\" />"
                 }
-                .sortedBy { it.first }
+                .sorted()
+                .joinToString("\n")
 
-        sortedColors.forEach { (name, hex) ->
-            rootElement.appendWithBreak(rootElement.createColorEntry(name, hex), 1)
-        }
-
-        rootElement.appendWithBreak(document.createTextNode(""), 0)
-
-        return document
-    }
-
-    private fun saveXmlDocument(document: Document, file: File) {
-        val transformerFactory = TransformerFactory.newInstance()
-        val transformer = transformerFactory.newTransformer()
-        transformer.setOutputProperty(OutputKeys.MEDIA_TYPE, "application/xml")
-        transformer.setOutputProperty(OutputKeys.METHOD, "xml")
-        transformer.setOutputProperty(OutputKeys.INDENT, "yes")
-        transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4")
-        transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "no")
-
-        val stringWriter = StringWriter()
-        transformer.transform(DOMSource(document), StreamResult(stringWriter))
-
-        FileWriter(file).use { writer -> writer.write(stringWriter.toString()) }
+        return """
+<?xml version="1.0" encoding="utf-8"?>
+<!--$copyrightComment-->
+<fabricated_overlay package="android" name="baked_colors_v$versionNumber">
+    <!--$inputComment-->
+$itemsXml
+</fabricated_overlay>
+"""
+            .trimStart()
     }
 
     @Test
     fun testOverlayLifecycles() {
+        val isRobolectric = Build.FINGERPRINT.contains("robolectric")
+        val useLocalFallback =
+            !isRobolectric && ServiceManager.getService(Context.OVERLAY_SERVICE) == null
+        Assume.assumeFalse("Skipping OMS lifecycle test in Robolectric", isRobolectric)
+        Assume.assumeFalse("Skipping OMS lifecycle test in Local Fallback mode", useLocalFallback)
+
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val om = context.getSystemService(android.content.om.OverlayManager::class.java)
+        val om = context.getSystemService(OverlayManager::class.java)
         val testOverlayName = "LifecycleTestOverlay"
-        val overlayId = "${testOverlayName}_android"
-        val identifier = android.content.om.OverlayIdentifier(context.packageName, overlayId)
+        val version = DynamicColorsVersion.V1
+        val overlayId = "${testOverlayName}_${version.name.lowercase()}_android"
+        InstrumentationRegistry.getInstrumentation()
+            .uiAutomation
+            .adoptShellPermissionIdentity(
+                "android.permission.MANAGE_THEMES",
+                "android.permission.CHANGE_OVERLAY_PACKAGES",
+            )
+        val identifier = OverlayIdentifier(context.packageName, overlayId)
+        val shellIdentifier = OverlayIdentifier("com.android.shell", overlayId)
 
         // 1. Test cleanUpAfter = true: unregister should occur automatically
         val perTestRule =
             DynamicColorsTestRule(
-                version = DynamicColorsVersion.V1,
+                version = version,
                 overlayName = testOverlayName,
                 cleanUpAfter = true,
             )
@@ -322,7 +335,10 @@ class DynamicColorsTestRuleTest {
             perTestRule.apply(
                 object : org.junit.runners.model.Statement() {
                     override fun evaluate() {
-                        val info = om.getOverlayInfo(identifier, UserHandle.SYSTEM)
+                        val shellIdentifier = OverlayIdentifier("com.android.shell", overlayId)
+                        val info =
+                            om.getOverlayInfo(identifier, context.user)
+                                ?: om.getOverlayInfo(shellIdentifier, context.user)
                         isOverlayRegisteredDuringTest = info != null && info.isEnabled()
                     }
                 },
@@ -338,7 +354,9 @@ class DynamicColorsTestRuleTest {
             isOverlayRegisteredDuringTest,
         )
 
-        val infoAfter = om.getOverlayInfo(identifier, UserHandle.SYSTEM)
+        val infoAfter =
+            om.getOverlayInfo(identifier, context.user)
+                ?: om.getOverlayInfo(shellIdentifier, context.user)
         Assert.assertTrue(
             "Overlay should be unregistered after test in PER_TEST mode",
             infoAfter == null || !infoAfter.isEnabled(),
@@ -364,8 +382,11 @@ class DynamicColorsTestRuleTest {
             )
 
         manualStatement.evaluate()
+        Thread.sleep(100)
 
-        val infoManualAfter = om.getOverlayInfo(identifier, UserHandle.SYSTEM)
+        val infoManualAfter =
+            om.getOverlayInfo(identifier, context.user)
+                ?: om.getOverlayInfo(shellIdentifier, context.user)
         Assert.assertTrue(
             "Overlay should stay registered in MANUAL mode",
             infoManualAfter != null && infoManualAfter.isEnabled(),
@@ -373,26 +394,14 @@ class DynamicColorsTestRuleTest {
 
         // Now call manual cleanUp
         DynamicColorsTestRule.cleanUp(context, overlayName = testOverlayName)
+        Thread.sleep(100)
 
-        val infoManualAfterCleanup = om.getOverlayInfo(identifier, UserHandle.SYSTEM)
+        val infoManualAfterCleanup =
+            om.getOverlayInfo(identifier, context.user)
+                ?: om.getOverlayInfo(shellIdentifier, context.user)
         Assert.assertTrue(
             "Overlay should be removed after manual cleanup",
             infoManualAfterCleanup == null || !infoManualAfterCleanup.isEnabled(),
         )
     }
-}
-
-private fun Node.appendWithBreak(child: Node, indentLevel: Int = 1): Node {
-    val doc = if (this is Document) this else this.ownerDocument
-    val node = doc.createTextNode("\n" + "    ".repeat(indentLevel))
-    this.appendChild(node)
-    return this.appendChild(child)
-}
-
-private fun Element.createColorEntry(name: String, value: String): Element {
-    val doc = this.ownerDocument
-    val child = doc.createElement("color")
-    child.setAttribute("name", name)
-    child.setAttribute("value", value)
-    return child
 }

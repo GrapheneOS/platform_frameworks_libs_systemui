@@ -50,6 +50,7 @@ android_test {
         "androidx.test.rules",
         "com.android.tunable",
         "com.android.tunable_types",
+        "com.android.tunable_persisted",
         "com.android.tunable.verification_tunable",
         "com_android_systemui_shared_flags_lib",
         "flag-junit",

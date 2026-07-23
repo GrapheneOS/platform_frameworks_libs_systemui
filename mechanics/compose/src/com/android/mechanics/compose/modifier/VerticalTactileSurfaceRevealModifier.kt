@@ -166,16 +166,18 @@ private class VerticalTactileSurfaceRevealNode(
                 .managedMotionValue(
                     spec = {
                         val lookAheadHeight = lookAheadHeight
-                        if (lookAheadHeight.isNaN()) {
+                        val layoutOffsetY = layoutOffsetY
+                        if (lookAheadHeight.isNaN() || layoutOffsetY.isNaN()) {
                             return@managedMotionValue MotionSpec.InitiallyUndefined
                         }
 
                         overrideSpec(lookAheadHeight)
-                            ?: spatialMotionSpec(
-                                baseMapping = Mapping.Zero,
-                                inputOffset = { -layoutOffsetY },
-                            ) {
-                                between(start = 0f, end = lookAheadHeight, effect = effectSpec)
+                            ?: spatialMotionSpec(Mapping.Zero) {
+                                between(
+                                    start = layoutOffsetY,
+                                    end = layoutOffsetY + lookAheadHeight,
+                                    effect = effectSpec,
+                                )
                             }
                     },
                     label = "TactileSurfaceReveal(${label.orEmpty()})",

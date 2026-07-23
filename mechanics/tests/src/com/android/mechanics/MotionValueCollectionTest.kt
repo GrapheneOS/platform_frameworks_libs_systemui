@@ -32,7 +32,6 @@ import com.android.mechanics.testing.VerifyTimeSeriesResult
 import com.android.mechanics.testing.animateValueTo
 import com.android.mechanics.testing.goldenTest
 import com.android.mechanics.testing.nullableDataPoints
-import com.android.mechanics.testing.output
 import com.android.mechanics.testing.whenActive
 import com.google.common.truth.Truth.assertThat
 import kotlin.test.assertFailsWith
@@ -126,28 +125,6 @@ class MotionValueCollectionTest : MotionBuilderContext by FakeMotionSpecBuilderC
 
         val exception = assertFailsWith<IllegalArgumentException> { collection.keepRunning() }
         assertThat(exception.message).contains("keepRunning started without a valid input")
-    }
-
-    @Test
-    fun inputOffset_offsetsInput() {
-        goldenTest(
-            spec = MotionSpec.Identity,
-            createDerived = { collection ->
-                listOf(
-                    collection.create(
-                        spec = { MotionSpec.Identity.copy(inputOffset = { 3f }) },
-                        label = "offsetTest",
-                    )
-                )
-            },
-            verifyTimeSeries = { VerifyTimeSeriesResult.SkipGoldenVerification },
-        ) {
-            animateValueTo(10f)
-            awaitStable()
-
-            val derivedValue = motionValues.first { it.label == "offsetTest" }
-            assertThat(derivedValue.output).isEqualTo(13f)
-        }
     }
 
     private fun goldenTest(

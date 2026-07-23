@@ -27,6 +27,6 @@
     <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"ဝန်းကျင်အကြံပြုချက်များ သင်္ကေတ"</string>
     <string name="ambientcue_long_press_edu_text" msgid="4563136281225158169">"အကြံပြုချက်များ ထုတ်လုပ်ပုံကို ကြည့်ရန် တို့ထိ၍ ဖိထားပါ"</string>
     <string name="ambient_cue_autofill_action" msgid="785096378962859438">"အော်တိုဖြည့်"</string>
-    <string name="ambient_cue_loading_failure" msgid="4854941039607226009">"တစ်ခုခု မှားသွားသည်"</string>
+    <string name="ambient_cue_loading_failure" msgid="4854941039607226009">"တစ်ခုခုမှားသွားသည်"</string>
     <string name="ambientcue_settings_button" msgid="5353647980339667040">"ဆက်တင်များ"</string>
 </resources>

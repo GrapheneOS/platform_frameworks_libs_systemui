@@ -1,0 +1,2 @@
+# proto-file: versioned_config.proto
+# proto-message: com.android.tunable.verification.VersionedConfig

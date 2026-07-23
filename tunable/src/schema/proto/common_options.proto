@@ -7,6 +7,10 @@ import "google/protobuf/descriptor.proto";
 // Identifies the root message as a tunable unit
 message TunableUnitMetadata {
   string name = 1;
+  // Version number to allow evolving the tunable definition without retaining
+  // backwards-compatibility, at the cost of discarding previous tuned values.
+  // Values with a different revision number will be ignored.
+  int32 revision = 2 [default = 0];
 }
 
 // General metadata for any message

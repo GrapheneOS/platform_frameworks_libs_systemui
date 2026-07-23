@@ -32,7 +32,11 @@ import com.android.systemui.shared.Flags.FLAG_TUNABLE
 import com.android.tunable.TunableRegistry
 import com.android.tunable.createTunableRegistry
 import com.android.tunable.impl.TunableDefinitionImpl
+import com.android.tunable.proto.TunableSchema
+import com.android.tunable.proto.TunableValue
+import com.android.tunable.proto.TunableVersion
 import com.google.common.truth.Truth.assertThat
+import com.google.protobuf.Any
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -102,16 +106,18 @@ class TunableVerificationTest {
         // Verify schema file was written
         val directBootContext = context.createDeviceProtectedStorageContext()
         val schemaFile =
-            File(File(directBootContext.filesDir, "tunables"), "${definition.id}.schema.binarypb")
+            File(
+                File(directBootContext.filesDir, "tunables"),
+                "${definition.id}.tunable_schema.binarypb",
+            )
         assertThat(schemaFile.exists()).isTrue()
 
         val expectedSchemaBytes = (definition as TunableDefinitionImpl<*>).schemaBytes
         assertThat(schemaFile.readBytes()).isEqualTo(expectedSchemaBytes)
 
-        val decodedValue =
-            VerificationConfig.parseFrom(
-                Base64.decode(storedValue, Base64.URL_SAFE or Base64.NO_WRAP)
-            )
+        val tunableValue =
+            TunableValue.parseFrom(Base64.decode(storedValue, Base64.URL_SAFE or Base64.NO_WRAP))
+        val decodedValue = VerificationConfig.parseFrom(tunableValue.data.value)
         assertThat(decodedValue.testValue).isEqualTo(42f)
         repository.dispose()
     }
@@ -123,11 +129,21 @@ class TunableVerificationTest {
         val state = repository.getTunable(VerificationConfigTunable.definition)
         runCurrent()
 
-        val id = VerificationConfigTunable.definition.id
+        val definition = VerificationConfigTunable.definition
+        val tunableSchema = TunableSchema.parseFrom(definition.schemaBytes)
 
         val newValue = VerificationConfig.newBuilder().setTestValue(88f).build()
+        val wrappedValue =
+            TunableValue.newBuilder()
+                .setVersion(tunableSchema.version)
+                .setData(
+                    Any.newBuilder()
+                        .setTypeUrl("tunables/${definition.id}")
+                        .setValue(newValue.toByteString())
+                )
+                .build()
         val encodedNewValue =
-            Base64.encodeToString(newValue.toByteArray(), Base64.URL_SAFE or Base64.NO_WRAP)
+            Base64.encodeToString(wrappedValue.toByteArray(), Base64.URL_SAFE or Base64.NO_WRAP)
 
         putSettingsString(valueSettingName, encodedNewValue)
 
@@ -147,13 +163,25 @@ class TunableVerificationTest {
     @Test
     @EnableFlags(FLAG_TUNABLE)
     fun getTunable_readsExistingValueFromSettings() = runTunableTest {
+        val definition = VerificationConfigTunable.definition
+        val tunableSchema = TunableSchema.parseFrom(definition.schemaBytes)
+
         val existingValue = VerificationConfig.newBuilder().setTestValue(99f).build()
+        val wrappedValue =
+            TunableValue.newBuilder()
+                .setVersion(tunableSchema.version)
+                .setData(
+                    Any.newBuilder()
+                        .setTypeUrl("tunables/${definition.id}")
+                        .setValue(existingValue.toByteString())
+                )
+                .build()
         val encodedExisting =
-            Base64.encodeToString(existingValue.toByteArray(), Base64.URL_SAFE or Base64.NO_WRAP)
+            Base64.encodeToString(wrappedValue.toByteArray(), Base64.URL_SAFE or Base64.NO_WRAP)
         putSettingsString(valueSettingName, encodedExisting)
 
         val repository = createRepository()
-        val state = repository.getTunable(VerificationConfigTunable.definition)
+        val state = repository.getTunable(definition)
 
         assertThat(state.value.testValue).isEqualTo(99f)
         repository.dispose()
@@ -198,11 +226,25 @@ class TunableVerificationTest {
     @Test
     @EnableFlags(FLAG_TUNABLE)
     fun getTunable_upgradePath_overwritesInvalidValueWhenSchemaChanges() = runTunableTest {
+        val upgradedSchema =
+            TunableSchema.newBuilder()
+                .setVersion(TunableVersion.newBuilder().setRevision(2))
+                .setDefaultData(
+                    Any.newBuilder()
+                        .setValue(
+                            VerificationConfig.newBuilder()
+                                .setTestValue(123f)
+                                .build()
+                                .toByteString()
+                        )
+                )
+                .build()
+
         val upgradedDefinition =
-            TunableDefinitionImpl<VerificationConfig>(
+            TunableDefinitionImpl.createDefinitionInternalDoNotCallManuallyOrElse(
                 id = VerificationConfigTunable.definition.id,
-                default = VerificationConfig.newBuilder().setTestValue(123f).build(),
-                schemaBytes = "upgraded_schema_v2".toByteArray(),
+                schemaBytes = upgradedSchema.toByteArray(),
+                parser = VerificationConfig.parser(),
             )
 
         // Pre-populate settings with invalid proto data
@@ -213,10 +255,13 @@ class TunableVerificationTest {
         val schemaFile =
             File(
                 File(directBootContext.filesDir, "tunables"),
-                "${upgradedDefinition.id}.schema.binarypb",
+                "${upgradedDefinition.id}.tunable_schema.binarypb",
             )
         schemaFile.parentFile?.mkdirs()
-        schemaFile.writeBytes("old_schema_v1".toByteArray())
+
+        val oldVersion = TunableVersion.newBuilder().setRevision(1).build()
+        val oldSchema = TunableSchema.newBuilder().setVersion(oldVersion).build()
+        schemaFile.writeBytes(oldSchema.toByteArray())
 
         // Instantiate a new repository to simulate application startup with the upgraded definition
         val newRepo = createRepository()
@@ -233,10 +278,9 @@ class TunableVerificationTest {
         val storedValue = getSettingsString(valueSettingName)
         assertThat(storedValue).isNotNull()
 
-        val decodedStored =
-            VerificationConfig.parseFrom(
-                Base64.decode(storedValue, Base64.URL_SAFE or Base64.NO_WRAP)
-            )
+        val tunableValue =
+            TunableValue.parseFrom(Base64.decode(storedValue, Base64.URL_SAFE or Base64.NO_WRAP))
+        val decodedStored = VerificationConfig.parseFrom(tunableValue.data.value)
         assertThat(decodedStored.testValue).isEqualTo(123f)
 
         // Verify schema file was upgraded
@@ -258,9 +302,20 @@ class TunableVerificationTest {
         state.dispose()
 
         // Update settings externally
+        val definition = VerificationConfigTunable.definition
+        val tunableSchema = TunableSchema.parseFrom(definition.schemaBytes)
         val newValue = VerificationConfig.newBuilder().setTestValue(77f).build()
+        val wrappedValue =
+            TunableValue.newBuilder()
+                .setVersion(tunableSchema.version)
+                .setData(
+                    Any.newBuilder()
+                        .setTypeUrl("tunables/${definition.id}")
+                        .setValue(newValue.toByteString())
+                )
+                .build()
         val encodedNewValue =
-            Base64.encodeToString(newValue.toByteArray(), Base64.URL_SAFE or Base64.NO_WRAP)
+            Base64.encodeToString(wrappedValue.toByteArray(), Base64.URL_SAFE or Base64.NO_WRAP)
         putSettingsString(valueSettingName, encodedNewValue)
 
         // Allow observer to trigger
@@ -276,6 +331,35 @@ class TunableVerificationTest {
 
     @Test
     @EnableFlags(FLAG_TUNABLE)
+    fun getTunable_versionMismatch_fallsBackToDefault() = runTunableTest {
+        val definition = VerificationConfigTunable.definition
+
+        // Save a value with mismatched version 99
+        val mismatchedVersion = TunableVersion.newBuilder().setRevision(99).build()
+        val existingValue = VerificationConfig.newBuilder().setTestValue(99f).build()
+        val wrappedValue =
+            TunableValue.newBuilder()
+                .setVersion(mismatchedVersion)
+                .setData(
+                    Any.newBuilder()
+                        .setTypeUrl("tunables/${definition.id}")
+                        .setValue(existingValue.toByteString())
+                )
+                .build()
+        val encodedExisting =
+            Base64.encodeToString(wrappedValue.toByteArray(), Base64.URL_SAFE or Base64.NO_WRAP)
+        putSettingsString(valueSettingName, encodedExisting)
+
+        val repository = createRepository()
+        val state = repository.getTunable(definition)
+
+        // Expect it to use the default value (42f) due to version mismatch
+        assertThat(state.value.testValue).isEqualTo(42f)
+        repository.dispose()
+    }
+
+    @Test
+    @EnableFlags(FLAG_TUNABLE)
     fun codeGenerator_usesExplicitOptionName() = runTunableTest {
         val repository = createRepository()
         // Verify that the generated property on TunableRegistry correctly extracted
@@ -286,6 +370,17 @@ class TunableVerificationTest {
         assertThat(state.someFactor).isEqualTo(10f)
         assertThat(CustomNamedConfigTunable.definition.id)
             .isEqualTo("com.android.tunable.verification.CustomNamedConfig")
+        repository.dispose()
+    }
+
+    @Test
+    @EnableFlags(FLAG_TUNABLE)
+    fun codeGenerator_extractsVersionFromProto() = runTunableTest {
+        val repository = createRepository()
+        val definition = VersionedConfigTunable.definition
+        val tunableSchema = TunableSchema.parseFrom(definition.schemaBytes)
+
+        assertThat(tunableSchema.version.revision).isEqualTo(42)
         repository.dispose()
     }
 

@@ -102,16 +102,14 @@ private class FadeContentRevealNode(
                 .managedMotionValue(
                     spec = {
                         val lookAheadHeight = lookAheadHeight
-                        if (lookAheadHeight.isNaN()) {
+                        val layoutOffsetY = layoutOffsetY
+                        if (lookAheadHeight.isNaN() || layoutOffsetY.isNaN()) {
                             return@managedMotionValue MotionSpec.InitiallyUndefined
                         }
 
                         overrideSpec()
-                            ?: effectsMotionSpec(
-                                baseMapping = Mapping.Zero,
-                                inputOffset = { -layoutOffsetY },
-                            ) {
-                                after(lookAheadHeight, FixedValue.One)
+                            ?: effectsMotionSpec(Mapping.Zero) {
+                                after(layoutOffsetY + lookAheadHeight, FixedValue.One)
                             }
                     },
                     label = "FadeContentReveal(${label.orEmpty()})",

@@ -30,6 +30,7 @@ java_library {
         "androidx.compose.material3_material3",
         "androidx.compose.runtime_runtime",
         "androidx.compose.ui_ui",
+        "com.android.tunable_persisted",
         "com.android.tunable_types",
         "com_android_systemui_shared_flags_lib",
         "kotlinx_coroutines",
@@ -64,6 +65,7 @@ genrule_defaults {
         "definitions_generator",
     ],
     tool_files: [
+        ":libprotobuf-internal-any-proto",
         ":libprotobuf-internal-descriptor-proto",
         ":tunable_proto_includes",
     ],
@@ -72,6 +74,8 @@ genrule_defaults {
         "--proto_include_path=frameworks/libs/systemui/tunable/src/schema/proto " +
         "--proto_include_path=frameworks/libs/systemui/tunable/src/types/proto " +
         "--proto_include_path=external/protobuf/src " +
+        "--schema_include_path=frameworks/libs/systemui/tunable/src/persisted/proto " +
+        "--schema_include_path=external/protobuf/src " +
         "--output_srcjar=$(out) $(in)",
 }
 
@@ -92,17 +96,48 @@ java_defaults {
 
 // ---- Implementation
 
+java_library {
+    name: "com.android.tunable_persisted",
+    strict_deps: "error",
+    srcs: [
+        "src/persisted/proto/*.proto",
+        // TODO: b/526575810 - any proto must be included from a library, not compiled from source.
+        ":libprotobuf-internal-any-proto",
+    ],
+    proto: {
+        type: "lite",
+        include_dirs: ["external/protobuf/src"],
+    },
+    static_libs: [
+        "libprotobuf-java-lite",
+    ],
+
+    kotlincflags: [
+        "-Xjvm-default=all",
+    ],
+
+    visibility: [
+        "//frameworks/libs/systemui/tunable:__subpackages__",
+    ],
+}
+
 python_binary_host {
     name: "definitions_generator",
     srcs: ["tools/definitions_generator.py"],
     main: "tools/definitions_generator.py",
 }
 
+// Filegroup to get the protobuf files in the sandbox if the generator
 filegroup {
     name: "tunable_proto_includes",
     srcs: [
+        // Schema and types are meant to be on the proto_include_path of the
+        // tunable_definitions_gen_defaults
         "src/schema/proto/*.proto",
         "src/types/proto/*.proto",
+        // The persisted protos are included for the definitions_generator to
+        // create the actual bytes of the TunableSchema
+        "src/persisted/proto/*.proto",
     ],
     visibility: ["//visibility:public"],
 }
