@@ -32,6 +32,7 @@ import com.android.tunable.TunableDefinition
 import com.android.tunable.TunableRegistry
 import com.android.tunable.TunableValue
 import com.android.tunable.impl.SettingsRepository.Companion.TAG
+import com.android.tunable.proto.TunableValue as TunableValueProto
 import com.google.protobuf.MessageLite
 import java.io.File
 import java.util.Base64.getUrlDecoder
@@ -131,7 +132,8 @@ private class TunableImpl<T : MessageLite>(val definition: TunableDefinitionImpl
             val schemaChanged = ensureSchemaPublished(schemaDirectory)
             if (existingValue == null || schemaChanged) {
                 val encodedDefault =
-                    getUrlEncoder().encodeToString(definition.default.toByteArray())
+                    getUrlEncoder()
+                        .encodeToString(definition.defaultTunableValueMessage.toByteArray())
                 Settings.Global.putString(resolver, valueKey, encodedDefault)
             }
         }
@@ -146,7 +148,7 @@ private class TunableImpl<T : MessageLite>(val definition: TunableDefinitionImpl
 
         isSchemaUpdated = true
 
-        val schemaFile = File(schemaDirectory, "$id.schema.binarypb")
+        val schemaFile = File(schemaDirectory, "$id.tunable_schema.binarypb")
         val schemaChanged =
             try {
                 !(schemaFile.exists() &&
@@ -173,13 +175,35 @@ private class TunableImpl<T : MessageLite>(val definition: TunableDefinitionImpl
     }
 
     private fun parseValueOrNull(serializedValue: String?): T? {
-        return try {
+        if (serializedValue.isNullOrEmpty()) return null
+        val tunableValue: TunableValueProto
+        try {
             val bytes = getUrlDecoder().decode(serializedValue)
-            val parser = definition.default.parserForType
-            @Suppress("UNCHECKED_CAST")
-            parser.parseFrom(bytes) as T
+            tunableValue = TunableValueProto.parseFrom(bytes)
         } catch (e: Exception) {
             Log.w(TAG, "Failed to parse value for tunable [$id]", e)
+            return null
+        }
+
+        return if (tunableValue.version.revision == definition.version.revision) {
+            try {
+                definition.parser.parseFrom(tunableValue.data.value) as T
+            } catch (e: Exception) {
+                Log.w(
+                    TAG,
+                    "Failed to parse value for tunable [$id], " +
+                        "typeUrl=${tunableValue.data.typeUrl}",
+                    e,
+                )
+                null
+            }
+        } else {
+            Log.i(
+                TAG,
+                "Tunable [$id] revision mismatch: " +
+                    "expected ${definition.version.revision}, " +
+                    "got ${tunableValue.version.revision}.",
+            )
             null
         }
     }

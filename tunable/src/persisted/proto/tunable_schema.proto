@@ -1,0 +1,34 @@
+edition = "2024";
+
+package com.android.tunable.proto;
+
+import "google/protobuf/any.proto";
+
+// Root message for a Tunable's current value.
+message TunableValue {
+  // The version information for this tunable value.
+  TunableVersion version = 1;
+
+  // The serialized protobuf message of the configuration value.
+  google.protobuf.Any data = 2;
+}
+
+// Root message for a Tunable's schema.
+message TunableSchema {
+  // The version information for this schema.
+  TunableVersion version = 1;
+
+  // The schema descriptor (serialized google.protobuf.FileDescriptorSet).
+  google.protobuf.Any descriptor = 2;
+
+  // The serialized default configuration value (matching the schema).
+  google.protobuf.Any default_data = 3;
+}
+
+// Version metadata for schemas and values.
+message TunableVersion {
+  // A version that can be increased manually for breaking changes.
+  // Backing code is expected to work with all compatible protobuf values
+  // within the same version.
+  int32 revision = 1;
+}
