@@ -51,6 +51,8 @@ import androidx.compose.ui.util.fastIsFinite
 import com.android.mechanics.ManagedMotionValue
 import com.android.mechanics.debug.DebugMotionValueNode
 import com.android.mechanics.effects.VerticalTactileSurfaceRevealEffect
+import com.android.mechanics.effects.VerticalTactileSurfaceRevealEffect.EffectKey.BottomEdgeEffect
+import com.android.mechanics.effects.VerticalTactileSurfaceRevealEffect.EffectKey.TopEdgeEffect
 import com.android.mechanics.spec.Mapping
 import com.android.mechanics.spec.MotionSpec
 import com.android.mechanics.spec.builder.MotionBuilderContext
@@ -167,7 +169,7 @@ private class VerticalTactileSurfaceRevealNode(
                                 between(
                                     start = layoutOffsetY,
                                     end = layoutOffsetY + lookAheadHeight,
-                                    effect = effectSpec,
+                                    effect = effectSpec.bottomEdge,
                                 )
                             }
                     },
@@ -231,7 +233,9 @@ private class VerticalTactileSurfaceRevealNode(
     }
 
     private fun validRevealHeightOrNull(): Float? {
-        return revealHeight.output.takeIf { it.fastIsFinite() }?.fastCoerceIn(0f, lookAheadHeight)
+        val height = lookAheadHeight
+        if (height.isNaN()) return null
+        return revealHeight.output.takeIf { it.fastIsFinite() }?.fastCoerceIn(0f, height)
     }
 
     private fun GraphicsLayerScope.approachGraphicsLayer(heightRevealed: Float) {
@@ -240,13 +244,27 @@ private class VerticalTactileSurfaceRevealNode(
         // Center the element vertically (translationY + shape) and clip
         clip = true
         val heightLeft = heightRevealed - maxHeight
-        translationY = heightLeft / 2f
+        val effectKey =
+            checkNotNull(revealHeight[VerticalTactileSurfaceRevealEffect.Effect]) {
+                "No effect semantics found"
+            }
+        val direction =
+            when (effectKey) {
+                TopEdgeEffect -> -1
+                BottomEdgeEffect -> 1
+            }
+        val activeEdge =
+            when (effectKey) {
+                TopEdgeEffect -> effectSpec.topEdge
+                BottomEdgeEffect -> effectSpec.bottomEdge
+            }
+
+        translationY = (heightLeft / 2f) * direction
         shape = GenericShape { placeableSize, _ ->
-            val effectSpec = effectSpec
-            val phase2HeightStart = maxHeight * effectSpec.phase2HeightPercentStart
+            val phase2HeightStart = maxHeight * activeEdge.phase2HeightPercentStart
 
             val phase1MarginXMax =
-                effectSpec.phase1MarginX.toPx().fastCoerceAtMost(phase2HeightStart)
+                activeEdge.phase1MarginX.toPx().fastCoerceAtMost(phase2HeightStart)
             val phase1Progress =
                 if (phase2HeightStart > 0f) {
                     (phase2HeightStart - heightRevealed).fastCoerceAtLeast(0f) / phase2HeightStart
@@ -254,7 +272,7 @@ private class VerticalTactileSurfaceRevealNode(
                     0f
                 }
             val offsetX = phase1MarginXMax * phase1Progress
-            val offsetY = -translationY
+            val offsetY = -heightLeft / 2f
 
             val rect =
                 Rect(
@@ -262,7 +280,7 @@ private class VerticalTactileSurfaceRevealNode(
                     Size(placeableSize.width - (offsetX * 2f), heightRevealed),
                 )
 
-            val radiusMax = effectSpec.maxCornerSize().toPx().fastCoerceAtMost(maxHeight / 2f)
+            val radiusMax = activeEdge.maxCornerSize().toPx().fastCoerceAtMost(maxHeight / 2f)
             val radius = (heightRevealed / 2f).fastCoerceAtMost(radiusMax)
 
             animatedValuesForTests?.let {
@@ -278,7 +296,7 @@ private class VerticalTactileSurfaceRevealNode(
             }
         }
 
-        val fullyVisibleMinHeight = effectSpec.phase1HeightMin.toPx()
+        val fullyVisibleMinHeight = activeEdge.phase1HeightMin.toPx()
         if (fullyVisibleMinHeight != 0f) {
             val revealAlpha = (heightRevealed / fullyVisibleMinHeight).fastCoerceAtLeast(0f)
             if (revealAlpha < 1f) {
