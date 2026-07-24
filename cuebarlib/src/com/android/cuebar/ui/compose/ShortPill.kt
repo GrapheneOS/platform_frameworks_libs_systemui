@@ -77,6 +77,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
@@ -107,14 +108,14 @@ fun ShortPill(
     onCloseClick: () -> Unit = {},
     onAnimationStateChange: (Int, AmbientCueAnimationState) -> Unit = { _, _ -> },
     includeSmartScrim: Boolean = true,
+    isDesktop: Boolean = false,
 ) {
+    val dimens = if (isDesktop) DesktopDimensions else MobileDimensions
     val backgroundColor = if (isSystemInDarkTheme()) Color.Black else Color.White
     val scrimColor = MaterialTheme.colorScheme.primaryFixedDim
-    val minSize = 48.dp
-    val closeButtonSize = 28.dp
-    // (shortPillBoxWidth, shortPillBoxLength) is the smallest size to fully cover recent app area.
-    val shortPillBoxWidth = 48.dp
-    val shortPillBoxLength = 68.dp
+    val minSize = if (dimens.pillHeight != Dp.Unspecified) dimens.pillHeight else 48.dp
+    val shortPillBoxWidth = if (dimens.pillHeight != Dp.Unspecified) dimens.pillHeight else 48.dp
+
     val transitionTween: TweenSpec<Float> = tween(250, delayMillis = 200)
     val showAnimationInProgress = remember { mutableStateOf(false) }
     val hideAnimationInProgress = remember { mutableStateOf(false) }
@@ -187,13 +188,12 @@ fun ShortPill(
     val config = LocalConfiguration.current
     val isBoldTextEnabled by remember { derivedStateOf { config.fontWeightAdjustment > 0 } }
     val fontScale = config.fontScale
+    val baseTypography =
+        if (isDesktop) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelMedium
     val actionTextStyle =
-        MaterialTheme.typography.labelMedium.copy(
+        baseTypography.copy(
             fontWeight = if (isBoldTextEnabled) FontWeight.Bold else FontWeight.Medium,
-            fontSize =
-                with(density) {
-                    (MaterialTheme.typography.labelMedium.fontSize.value * fontScale).dp.toSp()
-                },
+            fontSize = with(density) { (baseTypography.fontSize.value * fontScale).dp.toSp() },
         )
 
     Box(
@@ -235,16 +235,15 @@ fun ShortPill(
                 }
             }
     ) {
-        val scaleAnimationModifier =
-            Modifier.graphicsLayer {
-                scaleY = enterProgress
-                scaleX = enterProgress
-            }
+        val scaleAnimationModifier = Modifier.graphicsLayer {
+            scaleY = enterProgress
+            scaleX = enterProgress
+        }
         val fadeOutModifier = Modifier.graphicsLayer { alpha = expansionAlpha }
         val pillModifier =
-            Modifier.energyEffects(width = shortPillBoxLength, visible = visible)
-                .widthIn(0.dp, minSize * 2)
-                .padding(4.dp)
+            Modifier.energyEffects(width = dimens.pillBoxLength, visible = visible)
+                .widthIn(0.dp, dimens.maxPillWidth)
+                .padding(dimens.outerPadding)
 
         val filteredActions = FilterUtils.filterActions(actions)
         val expandActionLabel = stringResource(id = R.string.ambient_cue_expand_action)
@@ -252,16 +251,16 @@ fun ShortPill(
         // The layout for the un-expanded state (pill + side button)
         if (horizontal) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(dimens.closeButtonGap),
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = fadeOutModifier.then(scaleAnimationModifier),
             ) {
-                Spacer(modifier = Modifier.size(closeButtonTouchTargetSize))
+                Spacer(modifier = Modifier.size(dimens.closeButtonTouchTargetSize))
 
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier =
-                        Modifier.widthIn(shortPillBoxLength, minSize * 2)
+                        Modifier.widthIn(dimens.pillBoxLength, dimens.maxPillWidth)
                             .height(shortPillBoxWidth)
                             .then(
                                 if (expanded) Modifier
@@ -292,12 +291,29 @@ fun ShortPill(
                     Box {
                         Row(
                             horizontalArrangement =
-                                Arrangement.spacedBy(-4.dp, Alignment.CenterHorizontally),
+                                Arrangement.spacedBy(
+                                    dimens.iconSpacing,
+                                    Alignment.CenterHorizontally,
+                                ),
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = pillModifier.defaultMinSize(minWidth = minSize),
+                            modifier =
+                                pillModifier
+                                    .defaultMinSize(
+                                        minWidth = dimens.pillMinWidth,
+                                        minHeight = dimens.pillHeight,
+                                    )
+                                    .padding(
+                                        horizontal = dimens.pillHorizontalPadding,
+                                        vertical = dimens.pillVerticalPadding,
+                                    ),
                         ) {
                             filteredActions.take(3).fastForEach { action ->
-                                Icon(action, backgroundColor)
+                                Icon(
+                                    action = action,
+                                    backgroundColor = backgroundColor,
+                                    iconSize = dimens.iconSize,
+                                    isDesktop = isDesktop,
+                                )
                                 if (actions.size == 1) {
                                     Text(
                                         text = action.label,
@@ -305,7 +321,8 @@ fun ShortPill(
                                         style = actionTextStyle,
                                         overflow = TextOverflow.Ellipsis,
                                         maxLines = 1,
-                                        modifier = Modifier.padding(horizontal = 8.dp),
+                                        modifier =
+                                            Modifier.padding(horizontal = dimens.textPaddingStart),
                                     )
                                 } else if (
                                     filteredActions.size == 1 &&
@@ -318,7 +335,9 @@ fun ShortPill(
                                         style = actionTextStyle,
                                         overflow = TextOverflow.Ellipsis,
                                         maxLines = 1,
-                                        modifier = Modifier.padding(start = 8.dp).weight(1f),
+                                        modifier =
+                                            Modifier.padding(start = dimens.textPaddingStart)
+                                                .weight(1f),
                                     )
                                     Text(
                                         text = "+${action.icon.repeatCount}",
@@ -336,7 +355,7 @@ fun ShortPill(
                                     // Prevent the border from being invisible due to blur.
                                     .animatedActionBorder(
                                         strokeWidth = 1.dp,
-                                        cornerRadius = 16.dp,
+                                        cornerRadius = dimens.pillCornerRadius,
                                         visible = visible,
                                     )
                                     .blur(
@@ -345,7 +364,7 @@ fun ShortPill(
                                     )
                                     .animatedActionBorder(
                                         strokeWidth = 1.dp,
-                                        cornerRadius = 16.dp,
+                                        cornerRadius = dimens.pillCornerRadius,
                                         visible = visible,
                                     )
                             )
@@ -353,7 +372,12 @@ fun ShortPill(
                     }
                 }
 
-                CloseButton(onCloseClick = onCloseClick, modifier = Modifier.size(closeButtonSize))
+                CloseButton(
+                    onCloseClick = onCloseClick,
+                    modifier = Modifier.size(dimens.closeButtonSize),
+                    touchTargetSize = dimens.closeButtonTouchTargetSize,
+                    iconPadding = dimens.closeButtonIconPadding,
+                )
             }
         } else { // Vertical
             Column(
@@ -361,13 +385,13 @@ fun ShortPill(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = fadeOutModifier.then(scaleAnimationModifier),
             ) {
-                Spacer(modifier = Modifier.size(closeButtonSize))
+                Spacer(modifier = Modifier.size(dimens.closeButtonSize))
 
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier =
                         Modifier.widthIn(shortPillBoxWidth, minSize * 2)
-                            .height(shortPillBoxLength)
+                            .height(dimens.pillBoxLength)
                             .then(
                                 if (expanded) Modifier
                                 else
@@ -385,11 +409,19 @@ fun ShortPill(
                     Box {
                         Column(
                             verticalArrangement =
-                                Arrangement.spacedBy(-4.dp, Alignment.CenterVertically),
+                                Arrangement.spacedBy(
+                                    dimens.iconSpacing,
+                                    Alignment.CenterVertically,
+                                ),
                             modifier = pillModifier.defaultMinSize(minHeight = minSize),
                         ) {
                             filteredActions.take(3).fastForEach { action ->
-                                Icon(action, backgroundColor)
+                                Icon(
+                                    action = action,
+                                    backgroundColor = backgroundColor,
+                                    iconSize = dimens.iconSize,
+                                    isDesktop = isDesktop,
+                                )
                             }
                         }
 
@@ -400,7 +432,7 @@ fun ShortPill(
                                     // Prevent the border from being invisible due to blur.
                                     .animatedActionBorder(
                                         strokeWidth = 1.dp,
-                                        cornerRadius = 16.dp,
+                                        cornerRadius = dimens.pillCornerRadius,
                                         visible = visible,
                                     )
                                     .blur(
@@ -409,7 +441,7 @@ fun ShortPill(
                                     )
                                     .animatedActionBorder(
                                         strokeWidth = 1.dp,
-                                        cornerRadius = 16.dp,
+                                        cornerRadius = dimens.pillCornerRadius,
                                         visible = visible,
                                     )
                             )
@@ -417,7 +449,12 @@ fun ShortPill(
                     }
                 }
 
-                CloseButton(onCloseClick = onCloseClick, modifier = Modifier.size(closeButtonSize))
+                CloseButton(
+                    onCloseClick = onCloseClick,
+                    modifier = Modifier.size(dimens.closeButtonSize),
+                    touchTargetSize = dimens.closeButtonTouchTargetSize,
+                    iconPadding = dimens.closeButtonIconPadding,
+                )
             }
         }
 
@@ -427,24 +464,28 @@ fun ShortPill(
                 Box(modifier = Modifier.align(Alignment.CenterEnd)) {
                     CloseButton(
                         onCloseClick = onCloseClick,
-                        modifier = Modifier.size(closeButtonSize),
+                        modifier = Modifier.size(dimens.closeButtonSize),
+                        touchTargetSize = dimens.closeButtonTouchTargetSize,
+                        iconPadding = dimens.closeButtonIconPadding,
                     )
                 }
             } else {
                 with(density) {
                     val offsetX =
                         pillContentPosition.x.toDp() + (pillContentSize.width.toDp() / 2) -
-                            (closeButtonTouchTargetSize / 2)
+                            (dimens.closeButtonTouchTargetSize / 2)
                     val offsetY =
                         pillContentPosition.y.toDp() + (pillContentSize.height.toDp() / 2) -
-                            (closeButtonTouchTargetSize / 2)
+                            (dimens.closeButtonTouchTargetSize / 2)
                     CloseButton(
                         onCloseClick = onCloseClick,
                         modifier =
                             Modifier.offset(x = offsetX, y = offsetY)
-                                .size(closeButtonSize)
+                                .size(dimens.closeButtonSize)
                                 .graphicsLayer { alpha = 1f - expansionAlpha } // Fade IN
                                 .then(scaleAnimationModifier),
+                        touchTargetSize = dimens.closeButtonTouchTargetSize,
+                        iconPadding = dimens.closeButtonIconPadding,
                     )
                 }
             }
@@ -453,12 +494,17 @@ fun ShortPill(
 }
 
 @Composable
-private fun CloseButton(onCloseClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun CloseButton(
+    onCloseClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    touchTargetSize: Dp = 36.dp,
+    iconPadding: Dp = 6.dp,
+) {
     // Expand the clickable area.
     Box(
         contentAlignment = Alignment.Center,
         modifier =
-            Modifier.size(closeButtonTouchTargetSize)
+            Modifier.size(touchTargetSize)
                 .clickable(onClick = onCloseClick, interactionSource = null, indication = null),
     ) {
         // Close button
@@ -475,25 +521,31 @@ private fun CloseButton(onCloseClick: () -> Unit, modifier: Modifier = Modifier)
                 contentDescription =
                     stringResource(id = R.string.underlay_close_button_content_description),
                 tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(6.dp),
+                modifier = Modifier.padding(iconPadding),
             )
         }
     }
 }
 
 @Composable
-private fun Icon(action: ActionViewModel, backgroundColor: Color, modifier: Modifier = Modifier) {
+private fun Icon(
+    action: ActionViewModel,
+    backgroundColor: Color,
+    modifier: Modifier = Modifier,
+    iconSize: Dp = 16.dp,
+    isDesktop: Boolean = false,
+) {
     Image(
-        painter = rememberDrawablePainter(action.icon.small),
+        painter = rememberDrawablePainter(if (isDesktop) action.icon.large else action.icon.small),
         contentDescription = action.contentDescription ?: action.label,
         modifier =
             modifier
-                .padding(2.dp)
+                .padding(if (isDesktop) 0.dp else 2.dp)
                 .then(
                     if (action.actionType == ActionType.MR) {
-                        Modifier.size(16.dp)
+                        Modifier.size(iconSize)
                     } else {
-                        Modifier.size(16.dp)
+                        Modifier.size(iconSize)
                             .border(
                                 width = 0.5.dp,
                                 color = MaterialTheme.colorScheme.outline,
@@ -506,6 +558,62 @@ private fun Icon(action: ActionViewModel, backgroundColor: Color, modifier: Modi
     )
 }
 
-private val closeButtonTouchTargetSize = 36.dp
+/** Visual specification dimensions for [ShortPill]. */
+private data class ShortPillDimensions(
+    val pillMinWidth: Dp,
+    val pillHeight: Dp,
+    val maxPillWidth: Dp,
+    val outerPadding: Dp,
+    val pillHorizontalPadding: Dp,
+    val pillVerticalPadding: Dp,
+    val pillCornerRadius: Dp,
+    val pillBoxLength: Dp,
+    val iconSize: Dp,
+    val iconSpacing: Dp,
+    val closeButtonSize: Dp,
+    val closeButtonTouchTargetSize: Dp,
+    val closeButtonIconPadding: Dp,
+    val closeButtonGap: Dp,
+    val textPaddingStart: Dp,
+)
+
+private val DesktopDimensions =
+    ShortPillDimensions(
+        pillMinWidth = 108.dp,
+        pillHeight = 36.dp,
+        maxPillWidth = 108.dp,
+        outerPadding = 0.dp,
+        pillHorizontalPadding = 12.dp,
+        pillVerticalPadding = 6.dp,
+        pillCornerRadius = 18.dp,
+        pillBoxLength = 108.dp,
+        iconSize = 24.dp,
+        iconSpacing = 8.dp,
+        closeButtonSize = 36.dp,
+        closeButtonTouchTargetSize = 48.dp,
+        closeButtonIconPadding = 8.dp,
+        closeButtonGap = 8.dp,
+        textPaddingStart = 8.dp,
+    )
+
+private val MobileDimensions =
+    ShortPillDimensions(
+        pillMinWidth = 48.dp,
+        pillHeight = Dp.Unspecified,
+        maxPillWidth = 96.dp,
+        outerPadding = 4.dp,
+        pillHorizontalPadding = 0.dp,
+        pillVerticalPadding = 0.dp,
+        pillCornerRadius = 16.dp,
+        pillBoxLength = 68.dp,
+        iconSize = 16.dp,
+        iconSpacing = (-4).dp,
+        closeButtonSize = 28.dp,
+        closeButtonTouchTargetSize = 36.dp,
+        closeButtonIconPadding = 6.dp,
+        closeButtonGap = 6.dp,
+        textPaddingStart = 8.dp,
+    )
+
 private const val BLUR_DURATION_MILLIS = 1500L
 private const val BLUR_FADE_DURATION_MILLIS = 500
