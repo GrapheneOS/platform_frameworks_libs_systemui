@@ -26,6 +26,7 @@ android_library {
     resource_dirs: ["res"],
     srcs: [
         "src/**/*.kt",
+        "src/**/*.java",
     ],
     static_libs: [
         "monet",
@@ -35,7 +36,6 @@ android_library {
         "androidx.test.runner",
         "androidx.test.rules",
         "androidx.test.core",
-        "androidx.test.core-nodeps",
         "androidx.test.monitor-nodeps",
         "junit",
     ],

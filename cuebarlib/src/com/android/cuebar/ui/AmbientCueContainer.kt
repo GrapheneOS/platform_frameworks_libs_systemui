@@ -232,7 +232,12 @@ private fun TaskBarAnd3ButtonAmbientCue(
                     start = ACTIONS_HORIZONTAL_PADDING.dp,
                     end = ACTIONS_HORIZONTAL_PADDING.dp,
                     top = ACTIONS_TOP_PADDING.dp,
-                    bottom = SHORT_PILL_ACTIONS_VERTICAL_PADDING.dp,
+                    bottom =
+                        if (viewModel.isDesktopFormFactor) {
+                            SHORT_PILL_ACTIONS_VERTICAL_PADDING_DESKTOP.dp
+                        } else {
+                            SHORT_PILL_ACTIONS_VERTICAL_PADDING.dp
+                        },
                 )
             } else {
                 if (rotation == ROTATION_90) {
@@ -249,6 +254,7 @@ private fun TaskBarAnd3ButtonAmbientCue(
         taskBarMode = largeScreen,
         includeSmartScrim = !viewModel.isDesktopFormFactor,
     )
+    val bottomPadding = if (viewModel.isDesktopFormFactor) 16.dp else 12.dp
     ShortPill(
         actions = actions,
         visible = visible,
@@ -258,13 +264,14 @@ private fun TaskBarAnd3ButtonAmbientCue(
         taskBarMode = largeScreen,
         modifier =
             if (pillPositionInWindow == null) {
-                modifier.padding(bottom = 12.dp, end = 24.dp).onGloballyPositioned {
+                modifier.padding(bottom = bottomPadding, end = 24.dp).onGloballyPositioned {
                     pillCenter = it.boundsInParent().center
                 }
             } else {
                 Modifier.graphicsLayer {
+                        val verticalOffset = if (viewModel.isDesktopFormFactor) 16.dp.toPx() else 0f
                         translationX = pillCenter.x - size.width / 2
-                        translationY = pillCenter.y - size.height / 2
+                        translationY = pillCenter.y - size.height / 2 - verticalOffset
                         pillSize = Size(pillPositionInWindow.width, pillPositionInWindow.height)
                     }
                     .onGloballyPositioned { layoutCoordinates ->
@@ -289,6 +296,7 @@ private fun TaskBarAnd3ButtonAmbientCue(
         onCloseClick = { viewModel.close() },
         onAnimationStateChange = onAnimationStateChange,
         includeSmartScrim = !viewModel.isDesktopFormFactor,
+        isDesktop = viewModel.isDesktopFormFactor,
     )
 }
 
@@ -367,7 +375,8 @@ private fun DesktopAmbientCue(
     LaunchedEffect(expanded, shortPillWindowRegion) {
         onShouldInterceptTouches(true, if (expanded) null else shortPillWindowRegion)
     }
-    val endPadding = 6.dp
+    val endPadding = if (viewModel.isDesktopFormFactor) DESKTOP_END_PADDING_DP.dp else 6.dp
+    val bottomPadding = if (viewModel.isDesktopFormFactor) DESKTOP_BOTTOM_PADDING_DP.dp else 0.dp
     Box(
         modifier =
             modifier
@@ -390,7 +399,12 @@ private fun DesktopAmbientCue(
             padding =
                 PaddingValues(
                     top = ACTIONS_TOP_PADDING.dp,
-                    bottom = shortPillHeightDp,
+                    bottom =
+                        if (viewModel.isDesktopFormFactor) {
+                            shortPillHeightDp + bottomPadding + 16.dp
+                        } else {
+                            shortPillHeightDp
+                        },
                     end = endPadding,
                 ),
             horizontalAlignment = Alignment.End,
@@ -404,13 +418,14 @@ private fun DesktopAmbientCue(
             taskBarMode = true,
             centerEndExpandedCloseButton = true,
             modifier =
-                modifier.padding(end = endPadding).onGloballyPositioned {
+                modifier.padding(bottom = bottomPadding, end = endPadding).onGloballyPositioned {
                     shortPillWindowRegion = it.boundsInWindow()
                 },
             onClick = { viewModel.expand() },
             onCloseClick = { viewModel.close() },
             onAnimationStateChange = onAnimationStateChange,
             includeSmartScrim = !viewModel.isDesktopFormFactor,
+            isDesktop = viewModel.isDesktopFormFactor,
         )
     }
 }
@@ -422,6 +437,9 @@ private const val NAV_BAR_PILL_LARGE_WIDTH_DP = NAV_BAR_LARGE_WIDTH_DP + 4
 
 private const val NAV_BAR_HEIGHT_DP = 24 // R.dimen.taskbar_stashed_size from Launcher
 private const val SHORT_PILL_ACTIONS_VERTICAL_PADDING = 38
+private const val SHORT_PILL_ACTIONS_VERTICAL_PADDING_DESKTOP = 72
+private const val DESKTOP_END_PADDING_DP = 16
+private const val DESKTOP_BOTTOM_PADDING_DP = 16
 private const val NAV_BAR_ACTIONS_PADDING = NAV_BAR_HEIGHT_DP + 24
 private const val ACTIONS_HORIZONTAL_PADDING = 8
 private const val ACTIONS_TOP_PADDING = 42
