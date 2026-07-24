@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
+<?xml version="1.0" encoding="UTF-8"?><!--
   Copyright (C) 2026 The Android Open Source Project
 
   Licensed under the Apache License, Version 2.0 (the "License");
@@ -14,9 +13,9 @@
   See the License for the specific language governing permissions and
   limitations under the License.
   -->
-<fabricated_overlay package="android" name="baked_colors_v1">
+<colors-palette>
     <!--
-  Automatically generated version 1.0 colors.
+  Automatically generated version 2.0 colors.
 
   Input Configuration:
   - Seed Color: #FF1A73E8 (GOOGLE_BLUE)
@@ -25,326 +24,324 @@
   - Platform: PHONE
   - Spec Version: SPEC_2025
   -->
-    <item name="color/system_accent1_0_dark" type="color" value="0xFFFFFFFF" />
-    <item name="color/system_accent1_0_light" type="color" value="0xFFFFFFFF" />
-    <item name="color/system_accent1_1000_dark" type="color" value="0xFF000000" />
-    <item name="color/system_accent1_1000_light" type="color" value="0xFF000000" />
-    <item name="color/system_accent1_100_dark" type="color" value="0xFFD8E2FF" />
-    <item name="color/system_accent1_100_light" type="color" value="0xFFD8E2FF" />
-    <item name="color/system_accent1_10_dark" type="color" value="0xFFFEFBFF" />
-    <item name="color/system_accent1_10_light" type="color" value="0xFFFEFBFF" />
-    <item name="color/system_accent1_200_dark" type="color" value="0xFFB6C6ED" />
-    <item name="color/system_accent1_200_light" type="color" value="0xFFB0C7F9" />
-    <item name="color/system_accent1_300_dark" type="color" value="0xFF9BABD1" />
-    <item name="color/system_accent1_300_light" type="color" value="0xFF95ABDC" />
-    <item name="color/system_accent1_400_dark" type="color" value="0xFF8091B5" />
-    <item name="color/system_accent1_400_light" type="color" value="0xFF7B91C0" />
-    <item name="color/system_accent1_500_dark" type="color" value="0xFF67779A" />
-    <item name="color/system_accent1_500_light" type="color" value="0xFF6177A4" />
-    <item name="color/system_accent1_50_dark" type="color" value="0xFFEDF0FF" />
-    <item name="color/system_accent1_50_light" type="color" value="0xFFEDF0FF" />
-    <item name="color/system_accent1_600_dark" type="color" value="0xFF4E5E80" />
-    <item name="color/system_accent1_600_light" type="color" value="0xFF485E8A" />
-    <item name="color/system_accent1_700_dark" type="color" value="0xFF364767" />
-    <item name="color/system_accent1_700_light" type="color" value="0xFF304671" />
-    <item name="color/system_accent1_800_dark" type="color" value="0xFF1F304F" />
-    <item name="color/system_accent1_800_light" type="color" value="0xFF173059" />
-    <item name="color/system_accent1_900_dark" type="color" value="0xFF081B39" />
-    <item name="color/system_accent1_900_light" type="color" value="0xFF001A41" />
-    <item name="color/system_accent2_0_dark" type="color" value="0xFFFFFFFF" />
-    <item name="color/system_accent2_0_light" type="color" value="0xFFFFFFFF" />
-    <item name="color/system_accent2_1000_dark" type="color" value="0xFF000000" />
-    <item name="color/system_accent2_1000_light" type="color" value="0xFF000000" />
-    <item name="color/system_accent2_100_dark" type="color" value="0xFFDBE2F9" />
-    <item name="color/system_accent2_100_light" type="color" value="0xFFDBE2F9" />
-    <item name="color/system_accent2_10_dark" type="color" value="0xFFFEFBFF" />
-    <item name="color/system_accent2_10_light" type="color" value="0xFFFEFBFF" />
-    <item name="color/system_accent2_200_dark" type="color" value="0xFFBFC6DC" />
-    <item name="color/system_accent2_200_light" type="color" value="0xFFBFC6DC" />
-    <item name="color/system_accent2_300_dark" type="color" value="0xFFA3ABC0" />
-    <item name="color/system_accent2_300_light" type="color" value="0xFFA3ABC0" />
-    <item name="color/system_accent2_400_dark" type="color" value="0xFF8991A5" />
-    <item name="color/system_accent2_400_light" type="color" value="0xFF8991A5" />
-    <item name="color/system_accent2_500_dark" type="color" value="0xFF6F778B" />
-    <item name="color/system_accent2_500_light" type="color" value="0xFF6F778B" />
-    <item name="color/system_accent2_50_dark" type="color" value="0xFFEDF0FF" />
-    <item name="color/system_accent2_50_light" type="color" value="0xFFEDF0FF" />
-    <item name="color/system_accent2_600_dark" type="color" value="0xFF565E71" />
-    <item name="color/system_accent2_600_light" type="color" value="0xFF565E71" />
-    <item name="color/system_accent2_700_dark" type="color" value="0xFF3F4759" />
-    <item name="color/system_accent2_700_light" type="color" value="0xFF3F4759" />
-    <item name="color/system_accent2_800_dark" type="color" value="0xFF283041" />
-    <item name="color/system_accent2_800_light" type="color" value="0xFF283041" />
-    <item name="color/system_accent2_900_dark" type="color" value="0xFF131B2C" />
-    <item name="color/system_accent2_900_light" type="color" value="0xFF131B2C" />
-    <item name="color/system_accent3_0_dark" type="color" value="0xFFFFFFFF" />
-    <item name="color/system_accent3_0_light" type="color" value="0xFFFFFFFF" />
-    <item name="color/system_accent3_1000_dark" type="color" value="0xFF000000" />
-    <item name="color/system_accent3_1000_light" type="color" value="0xFF000000" />
-    <item name="color/system_accent3_100_dark" type="color" value="0xFFEDDCFF" />
-    <item name="color/system_accent3_100_light" type="color" value="0xFFEDDCFF" />
-    <item name="color/system_accent3_10_dark" type="color" value="0xFFFFFBFF" />
-    <item name="color/system_accent3_10_light" type="color" value="0xFFFFFBFF" />
-    <item name="color/system_accent3_200_dark" type="color" value="0xFFD3BEEE" />
-    <item name="color/system_accent3_200_light" type="color" value="0xFFD3BEEE" />
-    <item name="color/system_accent3_300_dark" type="color" value="0xFFB7A3D1" />
-    <item name="color/system_accent3_300_light" type="color" value="0xFFB7A3D1" />
-    <item name="color/system_accent3_400_dark" type="color" value="0xFF9C89B5" />
-    <item name="color/system_accent3_400_light" type="color" value="0xFF9C89B5" />
-    <item name="color/system_accent3_500_dark" type="color" value="0xFF816F9A" />
-    <item name="color/system_accent3_500_light" type="color" value="0xFF816F9A" />
-    <item name="color/system_accent3_50_dark" type="color" value="0xFFF8EDFF" />
-    <item name="color/system_accent3_50_light" type="color" value="0xFFF8EDFF" />
-    <item name="color/system_accent3_600_dark" type="color" value="0xFF685780" />
-    <item name="color/system_accent3_600_light" type="color" value="0xFF685780" />
-    <item name="color/system_accent3_700_dark" type="color" value="0xFF4F3F67" />
-    <item name="color/system_accent3_700_light" type="color" value="0xFF4F3F67" />
-    <item name="color/system_accent3_800_dark" type="color" value="0xFF38294F" />
-    <item name="color/system_accent3_800_light" type="color" value="0xFF38294F" />
-    <item name="color/system_accent3_900_dark" type="color" value="0xFF231339" />
-    <item name="color/system_accent3_900_light" type="color" value="0xFF231339" />
-    <item name="color/system_background_dark" type="color" value="0xFF0D0E12" />
-    <item name="color/system_background_light" type="color" value="0xFFFAF9FE" />
-    <item name="color/system_brand_a_dark" type="color" value="0xFFB6C6ED" />
-    <item name="color/system_brand_a_light" type="color" value="0xFF455B87" />
-    <item name="color/system_brand_b_dark" type="color" value="0xFFF9F9FF" />
-    <item name="color/system_brand_b_light" type="color" value="0xFFA3ABC0" />
-    <item name="color/system_brand_c_dark" type="color" value="0xFF8394B8" />
-    <item name="color/system_brand_c_light" type="color" value="0xFF6177A4" />
-    <item name="color/system_brand_d_dark" type="color" value="0xFFEDDCFF" />
-    <item name="color/system_brand_d_light" type="color" value="0xFF9784B1" />
-    <item name="color/system_clock_hour_dark" type="color" value="0xFFB6C6ED" />
-    <item name="color/system_clock_hour_light" type="color" value="0xFF363E4F" />
-    <item name="color/system_clock_minute_dark" type="color" value="0xFFD8E2FF" />
-    <item name="color/system_clock_minute_light" type="color" value="0xFF3E5580" />
-    <item name="color/system_clock_second_dark" type="color" value="0xFFEDDCFF" />
-    <item name="color/system_clock_second_light" type="color" value="0xFF685780" />
-    <item name="color/system_control_activated_dark" type="color" value="0xFF425274" />
-    <item name="color/system_control_activated_light" type="color" value="0xFFB0C7F9" />
-    <item name="color/system_control_highlight_dark" type="color" value="0x33FFFFFF" />
-    <item name="color/system_control_highlight_light" type="color" value="0x1F000000" />
-    <item name="color/system_control_normal_dark" type="color" value="0xFFA8ABB5" />
-    <item name="color/system_control_normal_light" type="color" value="0xFF5C5F68" />
-    <item name="color/system_error_container_dark" type="color" value="0xFF871F21" />
-    <item name="color/system_error_container_light" type="color" value="0xFFFA746F" />
-    <item name="color/system_error_dark" type="color" value="0xFFFA746F" />
-    <item name="color/system_error_dim_dark" type="color" value="0xFFC54D4A" />
-    <item name="color/system_error_dim_light" type="color" value="0xFF67040D" />
-    <item name="color/system_error_light" type="color" value="0xFFA83836" />
-    <item name="color/system_gen_widget_dark" type="color" value="0xFF5A6B8D" />
-    <item name="color/system_gen_widget_light" type="color" value="0xFFA2B9EA" />
-    <item name="color/system_inverse_on_surface_dark" type="color" value="0xFF545559" />
-    <item name="color/system_inverse_on_surface_light" type="color" value="0xFF9C9CA2" />
-    <item name="color/system_inverse_primary_dark" type="color" value="0xFF4F5F81" />
-    <item name="color/system_inverse_primary_light" type="color" value="0xFFB0C7F9" />
-    <item name="color/system_inverse_surface_dark" type="color" value="0xFFFAF9FE" />
-    <item name="color/system_inverse_surface_light" type="color" value="0xFF0D0E12" />
-    <item name="color/system_neutral1_0_dark" type="color" value="0xFFFFFFFF" />
-    <item name="color/system_neutral1_0_light" type="color" value="0xFFFFFFFF" />
-    <item name="color/system_neutral1_1000_dark" type="color" value="0xFF000000" />
-    <item name="color/system_neutral1_1000_light" type="color" value="0xFF000000" />
-    <item name="color/system_neutral1_100_dark" type="color" value="0xFFE3E2E7" />
-    <item name="color/system_neutral1_100_light" type="color" value="0xFFE3E2E7" />
-    <item name="color/system_neutral1_10_dark" type="color" value="0xFFFEFBFF" />
-    <item name="color/system_neutral1_10_light" type="color" value="0xFFFEFBFF" />
-    <item name="color/system_neutral1_200_dark" type="color" value="0xFFC6C6CB" />
-    <item name="color/system_neutral1_200_light" type="color" value="0xFFC6C6CB" />
-    <item name="color/system_neutral1_300_dark" type="color" value="0xFFABABB0" />
-    <item name="color/system_neutral1_300_light" type="color" value="0xFFABABB0" />
-    <item name="color/system_neutral1_400_dark" type="color" value="0xFF909095" />
-    <item name="color/system_neutral1_400_light" type="color" value="0xFF909095" />
-    <item name="color/system_neutral1_500_dark" type="color" value="0xFF76777C" />
-    <item name="color/system_neutral1_500_light" type="color" value="0xFF76777C" />
-    <item name="color/system_neutral1_50_dark" type="color" value="0xFFF1F0F6" />
-    <item name="color/system_neutral1_50_light" type="color" value="0xFFF1F0F6" />
-    <item name="color/system_neutral1_600_dark" type="color" value="0xFF5D5E63" />
-    <item name="color/system_neutral1_600_light" type="color" value="0xFF5D5E63" />
-    <item name="color/system_neutral1_700_dark" type="color" value="0xFF46464B" />
-    <item name="color/system_neutral1_700_light" type="color" value="0xFF46464B" />
-    <item name="color/system_neutral1_800_dark" type="color" value="0xFF2F3035" />
-    <item name="color/system_neutral1_800_light" type="color" value="0xFF2F3035" />
-    <item name="color/system_neutral1_900_dark" type="color" value="0xFF1A1B1F" />
-    <item name="color/system_neutral1_900_light" type="color" value="0xFF1A1B1F" />
-    <item name="color/system_neutral2_0_dark" type="color" value="0xFFFFFFFF" />
-    <item name="color/system_neutral2_0_light" type="color" value="0xFFFFFFFF" />
-    <item name="color/system_neutral2_1000_dark" type="color" value="0xFF000000" />
-    <item name="color/system_neutral2_1000_light" type="color" value="0xFF000000" />
-    <item name="color/system_neutral2_100_dark" type="color" value="0xFFE0E2ED" />
-    <item name="color/system_neutral2_100_light" type="color" value="0xFFE0E2ED" />
-    <item name="color/system_neutral2_10_dark" type="color" value="0xFFFEFBFF" />
-    <item name="color/system_neutral2_10_light" type="color" value="0xFFFEFBFF" />
-    <item name="color/system_neutral2_200_dark" type="color" value="0xFFC4C6D0" />
-    <item name="color/system_neutral2_200_light" type="color" value="0xFFC4C6D0" />
-    <item name="color/system_neutral2_300_dark" type="color" value="0xFFA9ABB5" />
-    <item name="color/system_neutral2_300_light" type="color" value="0xFFA9ABB5" />
-    <item name="color/system_neutral2_400_dark" type="color" value="0xFF8E909A" />
-    <item name="color/system_neutral2_400_light" type="color" value="0xFF8E909A" />
-    <item name="color/system_neutral2_500_dark" type="color" value="0xFF747780" />
-    <item name="color/system_neutral2_500_light" type="color" value="0xFF747780" />
-    <item name="color/system_neutral2_50_dark" type="color" value="0xFFEFF0FB" />
-    <item name="color/system_neutral2_50_light" type="color" value="0xFFEFF0FB" />
-    <item name="color/system_neutral2_600_dark" type="color" value="0xFF5B5E67" />
-    <item name="color/system_neutral2_600_light" type="color" value="0xFF5B5E67" />
-    <item name="color/system_neutral2_700_dark" type="color" value="0xFF44474F" />
-    <item name="color/system_neutral2_700_light" type="color" value="0xFF44474F" />
-    <item name="color/system_neutral2_800_dark" type="color" value="0xFF2D3038" />
-    <item name="color/system_neutral2_800_light" type="color" value="0xFF2D3038" />
-    <item name="color/system_neutral2_900_dark" type="color" value="0xFF181C23" />
-    <item name="color/system_neutral2_900_light" type="color" value="0xFF181C23" />
-    <item name="color/system_on_background_dark" type="color" value="0xFFE3E5F0" />
-    <item name="color/system_on_background_light" type="color" value="0xFF2F323A" />
-    <item name="color/system_on_error_container_dark" type="color" value="0xFFFF9993" />
-    <item name="color/system_on_error_container_light" type="color" value="0xFF6E0A12" />
-    <item name="color/system_on_error_dark" type="color" value="0xFF490006" />
-    <item name="color/system_on_error_light" type="color" value="0xFFFFF7F6" />
-    <item name="color/system_on_primary_container_dark" type="color" value="0xFFD9E3FF" />
-    <item name="color/system_on_primary_container_light" type="color" value="0xFF29406A" />
-    <item name="color/system_on_primary_dark" type="color" value="0xFF304060" />
-    <item name="color/system_on_primary_fixed_dark" type="color" value="0xFF273858" />
-    <item name="color/system_on_primary_fixed_light" type="color" value="0xFF122B54" />
-    <item name="color/system_on_primary_fixed_variant_dark" type="color" value="0xFF445476" />
-    <item name="color/system_on_primary_fixed_variant_light" type="color" value="0xFF324973" />
-    <item name="color/system_on_primary_light" type="color" value="0xFFF9F8FF" />
-    <item name="color/system_on_secondary_container_dark" type="color" value="0xFFB7BFD5" />
-    <item name="color/system_on_secondary_container_light" type="color" value="0xFF4A5264" />
-    <item name="color/system_on_secondary_dark" type="color" value="0xFF384052" />
-    <item name="color/system_on_secondary_fixed_dark" type="color" value="0xFF373F51" />
-    <item name="color/system_on_secondary_fixed_light" type="color" value="0xFF373F51" />
-    <item name="color/system_on_secondary_fixed_variant_dark" type="color" value="0xFF545B6E" />
-    <item name="color/system_on_secondary_fixed_variant_light" type="color" value="0xFF545B6E" />
-    <item name="color/system_on_secondary_light" type="color" value="0xFFF9F8FF" />
-    <item name="color/system_on_shade_active_dark" type="color" value="0xFF081B39" />
-    <item name="color/system_on_shade_active_light" type="color" value="0xFF4E6490" />
-    <item name="color/system_on_shade_active_variant_dark" type="color" value="0xFF364767" />
-    <item name="color/system_on_shade_active_variant_light" type="color" value="0xFF304671" />
-    <item name="color/system_on_shade_inactive_dark" type="color" value="0xFFA9ABB5" />
-    <item name="color/system_on_shade_inactive_light" type="color" value="0xFFE0E2ED" />
-    <item name="color/system_on_shade_inactive_variant_dark" type="color" value="0xFFC4C6D0" />
-    <item name="color/system_on_shade_inactive_variant_light" type="color" value="0xFFC4C6D0" />
-    <item name="color/system_on_surface_dark" type="color" value="0xFFE3E5F0" />
-    <item name="color/system_on_surface_light" type="color" value="0xFF2F323A" />
-    <item name="color/system_on_surface_variant_dark" type="color" value="0xFFA8ABB5" />
-    <item name="color/system_on_surface_variant_light" type="color" value="0xFF5C5F68" />
-    <item name="color/system_on_tertiary_container_dark" type="color" value="0xFF54436B" />
-    <item name="color/system_on_tertiary_container_light" type="color" value="0xFF54436B" />
-    <item name="color/system_on_tertiary_dark" type="color" value="0xFF5C4C75" />
-    <item name="color/system_on_tertiary_fixed_dark" type="color" value="0xFF403157" />
-    <item name="color/system_on_tertiary_fixed_light" type="color" value="0xFF403157" />
-    <item name="color/system_on_tertiary_fixed_variant_dark" type="color" value="0xFF5D4D75" />
-    <item name="color/system_on_tertiary_fixed_variant_light" type="color" value="0xFF5D4D75" />
-    <item name="color/system_on_tertiary_light" type="color" value="0xFFFEF7FF" />
-    <item name="color/system_on_theme_app_dark" type="color" value="0xFFB6C6ED" />
-    <item name="color/system_on_theme_app_light" type="color" value="0xFF1E365F" />
-    <item name="color/system_outline_dark" type="color" value="0xFF72757E" />
-    <item name="color/system_outline_light" type="color" value="0xFF787A84" />
-    <item name="color/system_outline_variant_dark" type="color" value="0xFF454850" />
-    <item name="color/system_outline_variant_light" type="color" value="0xFFAFB1BC" />
-    <item name="color/system_overview_background_dark" type="color" value="0xFF4F525B" />
-    <item name="color/system_overview_background_light" type="color" value="0xFFC4C6D0" />
-    <item name="color/system_palette_key_color_error_dark" type="color" value="0xFFC84F4C" />
-    <item name="color/system_palette_key_color_error_light" type="color" value="0xFFC84F4C" />
-    <item name="color/system_palette_key_color_neutral_dark" type="color" value="0xFF76777C" />
-    <item name="color/system_palette_key_color_neutral_light" type="color" value="0xFF76777C" />
-    <item name="color/system_palette_key_color_neutral_variant_dark" type="color" value="0xFF747780" />
-    <item name="color/system_palette_key_color_neutral_variant_light" type="color" value="0xFF747780" />
-    <item name="color/system_palette_key_color_primary_dark" type="color" value="0xFF67779A" />
-    <item name="color/system_palette_key_color_primary_light" type="color" value="0xFF6177A4" />
-    <item name="color/system_palette_key_color_secondary_dark" type="color" value="0xFF6F778B" />
-    <item name="color/system_palette_key_color_secondary_light" type="color" value="0xFF6F778B" />
-    <item name="color/system_palette_key_color_tertiary_dark" type="color" value="0xFF816F9A" />
-    <item name="color/system_palette_key_color_tertiary_light" type="color" value="0xFF816F9A" />
-    <item name="color/system_primary_container_dark" type="color" value="0xFF425274" />
-    <item name="color/system_primary_container_light" type="color" value="0xFFB0C7F9" />
-    <item name="color/system_primary_dark" type="color" value="0xFFB6C6ED" />
-    <item name="color/system_primary_dim_dark" type="color" value="0xFFA8B9DF" />
-    <item name="color/system_primary_dim_light" type="color" value="0xFF3D537E" />
-    <item name="color/system_primary_fixed_dark" type="color" value="0xFFC7D7FF" />
-    <item name="color/system_primary_fixed_dim_dark" type="color" value="0xFFB9C9F0" />
-    <item name="color/system_primary_fixed_dim_light" type="color" value="0xFFA2B9EA" />
-    <item name="color/system_primary_fixed_light" type="color" value="0xFFB0C7F9" />
-    <item name="color/system_primary_light" type="color" value="0xFF495F8B" />
-    <item name="color/system_scrim_dark" type="color" value="0xFF000000" />
-    <item name="color/system_scrim_light" type="color" value="0xFF000000" />
-    <item name="color/system_secondary_container_dark" type="color" value="0xFF333B4D" />
-    <item name="color/system_secondary_container_light" type="color" value="0xFFDBE2F9" />
-    <item name="color/system_secondary_dark" type="color" value="0xFFBFC6DC" />
-    <item name="color/system_secondary_dim_dark" type="color" value="0xFFB1B9CE" />
-    <item name="color/system_secondary_dim_light" type="color" value="0xFF4B5366" />
-    <item name="color/system_secondary_fixed_dark" type="color" value="0xFFDBE2F9" />
-    <item name="color/system_secondary_fixed_dim_dark" type="color" value="0xFFCCD4EA" />
-    <item name="color/system_secondary_fixed_dim_light" type="color" value="0xFFCCD4EA" />
-    <item name="color/system_secondary_fixed_light" type="color" value="0xFFDBE2F9" />
-    <item name="color/system_secondary_light" type="color" value="0xFF575F72" />
-    <item name="color/system_shade_active_dark" type="color" value="0xFFD8E2FF" />
-    <item name="color/system_shade_active_light" type="color" value="0xFFD8E2FF" />
-    <item name="color/system_shade_disabled_dark" type="color" value="0xFF0D0E12" />
-    <item name="color/system_shade_disabled_light" type="color" value="0xFF0D0E12" />
-    <item name="color/system_shade_inactive_dark" type="color" value="0xFF2F3035" />
-    <item name="color/system_shade_inactive_light" type="color" value="0xFF2F3035" />
-    <item name="color/system_shadow_dark" type="color" value="0xFF000000" />
-    <item name="color/system_shadow_light" type="color" value="0xFF000000" />
-    <item name="color/system_surface_bright_dark" type="color" value="0xFF292C34" />
-    <item name="color/system_surface_bright_light" type="color" value="0xFFFAF9FE" />
-    <item name="color/system_surface_container_dark" type="color" value="0xFF171A1F" />
-    <item name="color/system_surface_container_high_dark" type="color" value="0xFF1D2026" />
-    <item name="color/system_surface_container_high_light" type="color" value="0xFFE7E8F1" />
-    <item name="color/system_surface_container_highest_dark" type="color" value="0xFF23262D" />
-    <item name="color/system_surface_container_highest_light" type="color" value="0xFFE0E2ED" />
-    <item name="color/system_surface_container_light" type="color" value="0xFFEDEDF6" />
-    <item name="color/system_surface_container_low_dark" type="color" value="0xFF111318" />
-    <item name="color/system_surface_container_low_light" type="color" value="0xFFF3F3FA" />
-    <item name="color/system_surface_container_lowest_dark" type="color" value="0xFF000000" />
-    <item name="color/system_surface_container_lowest_light" type="color" value="0xFFFFFFFF" />
-    <item name="color/system_surface_dark" type="color" value="0xFF0D0E12" />
-    <item name="color/system_surface_dim_dark" type="color" value="0xFF0D0E12" />
-    <item name="color/system_surface_dim_light" type="color" value="0xFFD8D9E4" />
-    <item name="color/system_surface_effect_0_dark" type="color" value="0x801F304F" />
-    <item name="color/system_surface_effect_0_fallback_dark" type="color" value="0xFF283041" />
-    <item name="color/system_surface_effect_0_fallback_light" type="color" value="0xFFBFC6DC" />
-    <item name="color/system_surface_effect_0_light" type="color" value="0x80D8E2FF" />
-    <item name="color/system_surface_effect_1_dark" type="color" value="0x8A121317" />
-    <item name="color/system_surface_effect_1_light" type="color" value="0x8AFAF9FE" />
-    <item name="color/system_surface_effect_2_dark" type="color" value="0x26D8E2FF" />
-    <item name="color/system_surface_effect_2_light" type="color" value="0x52FFFFFF" />
-    <item name="color/system_surface_effect_3_dark" type="color" value="0x1AD8E2FF" />
-    <item name="color/system_surface_effect_3_light" type="color" value="0x26485E8A" />
-    <item name="color/system_surface_effect_4_dark" type="color" value="0xD9C4D4FC" />
-    <item name="color/system_surface_effect_4_light" type="color" value="0xB30D2750" />
-    <item name="color/system_surface_light" type="color" value="0xFFFAF9FE" />
-    <item name="color/system_surface_tint_dark" type="color" value="0xFFB6C6ED" />
-    <item name="color/system_surface_tint_light" type="color" value="0xFF495F8B" />
-    <item name="color/system_surface_variant_dark" type="color" value="0xFF23262D" />
-    <item name="color/system_surface_variant_light" type="color" value="0xFFE0E2ED" />
-    <item name="color/system_tertiary_container_dark" type="color" value="0xFFE4CEFF" />
-    <item name="color/system_tertiary_container_light" type="color" value="0xFFE4CEFF" />
-    <item name="color/system_tertiary_dark" type="color" value="0xFFEFDFFF" />
-    <item name="color/system_tertiary_dim_dark" type="color" value="0xFFE4CEFF" />
-    <item name="color/system_tertiary_dim_light" type="color" value="0xFF5C4B74" />
-    <item name="color/system_tertiary_fixed_dark" type="color" value="0xFFE4CEFF" />
-    <item name="color/system_tertiary_fixed_dim_dark" type="color" value="0xFFD6C0F1" />
-    <item name="color/system_tertiary_fixed_dim_light" type="color" value="0xFFD6C0F1" />
-    <item name="color/system_tertiary_fixed_light" type="color" value="0xFFE4CEFF" />
-    <item name="color/system_tertiary_light" type="color" value="0xFF685781" />
-    <item name="color/system_text_hint_inverse_dark" type="color" value="0xFF1A1B1F" />
-    <item name="color/system_text_hint_inverse_light" type="color" value="0xFFE3E2E7" />
-    <item name="color/system_text_primary_inverse_dark" type="color" value="0xFF545559" />
-    <item name="color/system_text_primary_inverse_disable_only_dark" type="color" value="0xFF1A1B1F" />
-    <item name="color/system_text_primary_inverse_disable_only_light" type="color" value="0xFFE3E2E7" />
-    <item name="color/system_text_primary_inverse_light" type="color" value="0xFF9C9CA2" />
-    <item name="color/system_text_secondary_and_tertiary_inverse_dark" type="color" value="0xFF44474F" />
-    <item name="color/system_text_secondary_and_tertiary_inverse_disabled_dark" type="color" value="0xFF1A1B1F" />
-    <item name="color/system_text_secondary_and_tertiary_inverse_disabled_light" type="color" value="0xFFE3E2E7" />
-    <item name="color/system_text_secondary_and_tertiary_inverse_light" type="color" value="0xFFC4C6D0" />
-    <item name="color/system_theme_app_dark" type="color" value="0xFF283041" />
-    <item name="color/system_theme_app_light" type="color" value="0xFFB0C7F9" />
-    <item name="color/system_theme_app_ring_dark" type="color" value="0xFF9BABD1" />
-    <item name="color/system_theme_app_ring_light" type="color" value="0xFF95ABDC" />
-    <item name="color/system_theme_notif_dark" type="color" value="0xFFA996C3" />
-    <item name="color/system_theme_notif_light" type="color" value="0xFFD3BEEE" />
-    <item name="color/system_under_surface_dark" type="color" value="0xFF000000" />
-    <item name="color/system_under_surface_light" type="color" value="0xFF000000" />
-    <item name="color/system_weather_temp_dark" type="color" value="0xFFB6C6ED" />
-    <item name="color/system_weather_temp_light" type="color" value="0xFF485E8A" />
-    <item name="color/system_widget_background_dark" type="color" value="0xFF283041" />
-    <item name="color/system_widget_background_light" type="color" value="0xFFEDF0FF" />
-</fabricated_overlay>
+    <color name="system_accent1_0_dark" value="#FFFFFFFF"/>
+    <color name="system_accent1_0_light" value="#FFFFFFFF"/>
+    <color name="system_accent1_1000_dark" value="#FF000000"/>
+    <color name="system_accent1_1000_light" value="#FF000000"/>
+    <color name="system_accent1_100_dark" value="#FFD8E2FF"/>
+    <color name="system_accent1_100_light" value="#FFD8E2FF"/>
+    <color name="system_accent1_10_dark" value="#FFFEFBFF"/>
+    <color name="system_accent1_10_light" value="#FFFEFBFF"/>
+    <color name="system_accent1_200_dark" value="#FFB6C6ED"/>
+    <color name="system_accent1_200_light" value="#FFB0C7F9"/>
+    <color name="system_accent1_300_dark" value="#FF9BABD1"/>
+    <color name="system_accent1_300_light" value="#FF95ABDC"/>
+    <color name="system_accent1_400_dark" value="#FF8091B5"/>
+    <color name="system_accent1_400_light" value="#FF7B91C0"/>
+    <color name="system_accent1_500_dark" value="#FF67779A"/>
+    <color name="system_accent1_500_light" value="#FF6177A4"/>
+    <color name="system_accent1_50_dark" value="#FFEDF0FF"/>
+    <color name="system_accent1_50_light" value="#FFEDF0FF"/>
+    <color name="system_accent1_600_dark" value="#FF4E5E80"/>
+    <color name="system_accent1_600_light" value="#FF485E8A"/>
+    <color name="system_accent1_700_dark" value="#FF364767"/>
+    <color name="system_accent1_700_light" value="#FF304671"/>
+    <color name="system_accent1_800_dark" value="#FF1F304F"/>
+    <color name="system_accent1_800_light" value="#FF173059"/>
+    <color name="system_accent1_900_dark" value="#FF081B39"/>
+    <color name="system_accent1_900_light" value="#FF001A41"/>
+    <color name="system_accent2_0_dark" value="#FFFFFFFF"/>
+    <color name="system_accent2_0_light" value="#FFFFFFFF"/>
+    <color name="system_accent2_1000_dark" value="#FF000000"/>
+    <color name="system_accent2_1000_light" value="#FF000000"/>
+    <color name="system_accent2_100_dark" value="#FFDBE2F9"/>
+    <color name="system_accent2_100_light" value="#FFDBE2F9"/>
+    <color name="system_accent2_10_dark" value="#FFFEFBFF"/>
+    <color name="system_accent2_10_light" value="#FFFEFBFF"/>
+    <color name="system_accent2_200_dark" value="#FFBFC6DC"/>
+    <color name="system_accent2_200_light" value="#FFBFC6DC"/>
+    <color name="system_accent2_300_dark" value="#FFA3ABC0"/>
+    <color name="system_accent2_300_light" value="#FFA3ABC0"/>
+    <color name="system_accent2_400_dark" value="#FF8991A5"/>
+    <color name="system_accent2_400_light" value="#FF8991A5"/>
+    <color name="system_accent2_500_dark" value="#FF6F778B"/>
+    <color name="system_accent2_500_light" value="#FF6F778B"/>
+    <color name="system_accent2_50_dark" value="#FFEDF0FF"/>
+    <color name="system_accent2_50_light" value="#FFEDF0FF"/>
+    <color name="system_accent2_600_dark" value="#FF565E71"/>
+    <color name="system_accent2_600_light" value="#FF565E71"/>
+    <color name="system_accent2_700_dark" value="#FF3F4759"/>
+    <color name="system_accent2_700_light" value="#FF3F4759"/>
+    <color name="system_accent2_800_dark" value="#FF283041"/>
+    <color name="system_accent2_800_light" value="#FF283041"/>
+    <color name="system_accent2_900_dark" value="#FF131B2C"/>
+    <color name="system_accent2_900_light" value="#FF131B2C"/>
+    <color name="system_accent3_0_dark" value="#FFFFFFFF"/>
+    <color name="system_accent3_0_light" value="#FFFFFFFF"/>
+    <color name="system_accent3_1000_dark" value="#FF000000"/>
+    <color name="system_accent3_1000_light" value="#FF000000"/>
+    <color name="system_accent3_100_dark" value="#FFEDDCFF"/>
+    <color name="system_accent3_100_light" value="#FFEDDCFF"/>
+    <color name="system_accent3_10_dark" value="#FFFFFBFF"/>
+    <color name="system_accent3_10_light" value="#FFFFFBFF"/>
+    <color name="system_accent3_200_dark" value="#FFD3BEEE"/>
+    <color name="system_accent3_200_light" value="#FFD3BEEE"/>
+    <color name="system_accent3_300_dark" value="#FFB7A3D1"/>
+    <color name="system_accent3_300_light" value="#FFB7A3D1"/>
+    <color name="system_accent3_400_dark" value="#FF9C89B5"/>
+    <color name="system_accent3_400_light" value="#FF9C89B5"/>
+    <color name="system_accent3_500_dark" value="#FF816F9A"/>
+    <color name="system_accent3_500_light" value="#FF816F9A"/>
+    <color name="system_accent3_50_dark" value="#FFF8EDFF"/>
+    <color name="system_accent3_50_light" value="#FFF8EDFF"/>
+    <color name="system_accent3_600_dark" value="#FF685780"/>
+    <color name="system_accent3_600_light" value="#FF685780"/>
+    <color name="system_accent3_700_dark" value="#FF4F3F67"/>
+    <color name="system_accent3_700_light" value="#FF4F3F67"/>
+    <color name="system_accent3_800_dark" value="#FF38294F"/>
+    <color name="system_accent3_800_light" value="#FF38294F"/>
+    <color name="system_accent3_900_dark" value="#FF231339"/>
+    <color name="system_accent3_900_light" value="#FF231339"/>
+    <color name="system_background_dark" value="#FF0D0E12"/>
+    <color name="system_background_light" value="#FFFAF9FE"/>
+    <color name="system_brand_a_dark" value="#FFB6C6ED"/>
+    <color name="system_brand_a_light" value="#FF455B87"/>
+    <color name="system_brand_b_dark" value="#FFF9F9FF"/>
+    <color name="system_brand_b_light" value="#FFA3ABC0"/>
+    <color name="system_brand_c_dark" value="#FF8394B8"/>
+    <color name="system_brand_c_light" value="#FF6177A4"/>
+    <color name="system_brand_d_dark" value="#FFEDDCFF"/>
+    <color name="system_brand_d_light" value="#FF9784B1"/>
+    <color name="system_clock_hour_dark" value="#FFB6C6ED"/>
+    <color name="system_clock_hour_light" value="#FF363E4F"/>
+    <color name="system_clock_minute_dark" value="#FFD8E2FF"/>
+    <color name="system_clock_minute_light" value="#FF3E5580"/>
+    <color name="system_clock_second_dark" value="#FFEDDCFF"/>
+    <color name="system_clock_second_light" value="#FF685780"/>
+    <color name="system_control_activated_dark" value="#FF425274"/>
+    <color name="system_control_activated_light" value="#FFB0C7F9"/>
+    <color name="system_control_highlight_dark" value="#33FFFFFF"/>
+    <color name="system_control_highlight_light" value="#1F000000"/>
+    <color name="system_control_normal_dark" value="#FFA8ABB5"/>
+    <color name="system_control_normal_light" value="#FF5C5F68"/>
+    <color name="system_error_container_dark" value="#FF871F21"/>
+    <color name="system_error_container_light" value="#FFFA746F"/>
+    <color name="system_error_dark" value="#FFFA746F"/>
+    <color name="system_error_dim_dark" value="#FFC54D4A"/>
+    <color name="system_error_dim_light" value="#FF67040D"/>
+    <color name="system_error_light" value="#FFA83836"/>
+    <color name="system_inverse_on_surface_dark" value="#FF545559"/>
+    <color name="system_inverse_on_surface_light" value="#FF9C9CA2"/>
+    <color name="system_inverse_primary_dark" value="#FF4F5F81"/>
+    <color name="system_inverse_primary_light" value="#FFB0C7F9"/>
+    <color name="system_inverse_surface_dark" value="#FFFAF9FE"/>
+    <color name="system_inverse_surface_light" value="#FF0D0E12"/>
+    <color name="system_neutral1_0_dark" value="#FFFFFFFF"/>
+    <color name="system_neutral1_0_light" value="#FFFFFFFF"/>
+    <color name="system_neutral1_1000_dark" value="#FF000000"/>
+    <color name="system_neutral1_1000_light" value="#FF000000"/>
+    <color name="system_neutral1_100_dark" value="#FFE3E2E7"/>
+    <color name="system_neutral1_100_light" value="#FFE3E2E7"/>
+    <color name="system_neutral1_10_dark" value="#FFFEFBFF"/>
+    <color name="system_neutral1_10_light" value="#FFFEFBFF"/>
+    <color name="system_neutral1_200_dark" value="#FFC6C6CB"/>
+    <color name="system_neutral1_200_light" value="#FFC6C6CB"/>
+    <color name="system_neutral1_300_dark" value="#FFABABB0"/>
+    <color name="system_neutral1_300_light" value="#FFABABB0"/>
+    <color name="system_neutral1_400_dark" value="#FF909095"/>
+    <color name="system_neutral1_400_light" value="#FF909095"/>
+    <color name="system_neutral1_500_dark" value="#FF76777C"/>
+    <color name="system_neutral1_500_light" value="#FF76777C"/>
+    <color name="system_neutral1_50_dark" value="#FFF1F0F6"/>
+    <color name="system_neutral1_50_light" value="#FFF1F0F6"/>
+    <color name="system_neutral1_600_dark" value="#FF5D5E63"/>
+    <color name="system_neutral1_600_light" value="#FF5D5E63"/>
+    <color name="system_neutral1_700_dark" value="#FF46464B"/>
+    <color name="system_neutral1_700_light" value="#FF46464B"/>
+    <color name="system_neutral1_800_dark" value="#FF2F3035"/>
+    <color name="system_neutral1_800_light" value="#FF2F3035"/>
+    <color name="system_neutral1_900_dark" value="#FF1A1B1F"/>
+    <color name="system_neutral1_900_light" value="#FF1A1B1F"/>
+    <color name="system_neutral2_0_dark" value="#FFFFFFFF"/>
+    <color name="system_neutral2_0_light" value="#FFFFFFFF"/>
+    <color name="system_neutral2_1000_dark" value="#FF000000"/>
+    <color name="system_neutral2_1000_light" value="#FF000000"/>
+    <color name="system_neutral2_100_dark" value="#FFE0E2ED"/>
+    <color name="system_neutral2_100_light" value="#FFE0E2ED"/>
+    <color name="system_neutral2_10_dark" value="#FFFEFBFF"/>
+    <color name="system_neutral2_10_light" value="#FFFEFBFF"/>
+    <color name="system_neutral2_200_dark" value="#FFC4C6D0"/>
+    <color name="system_neutral2_200_light" value="#FFC4C6D0"/>
+    <color name="system_neutral2_300_dark" value="#FFA9ABB5"/>
+    <color name="system_neutral2_300_light" value="#FFA9ABB5"/>
+    <color name="system_neutral2_400_dark" value="#FF8E909A"/>
+    <color name="system_neutral2_400_light" value="#FF8E909A"/>
+    <color name="system_neutral2_500_dark" value="#FF747780"/>
+    <color name="system_neutral2_500_light" value="#FF747780"/>
+    <color name="system_neutral2_50_dark" value="#FFEFF0FB"/>
+    <color name="system_neutral2_50_light" value="#FFEFF0FB"/>
+    <color name="system_neutral2_600_dark" value="#FF5B5E67"/>
+    <color name="system_neutral2_600_light" value="#FF5B5E67"/>
+    <color name="system_neutral2_700_dark" value="#FF44474F"/>
+    <color name="system_neutral2_700_light" value="#FF44474F"/>
+    <color name="system_neutral2_800_dark" value="#FF2D3038"/>
+    <color name="system_neutral2_800_light" value="#FF2D3038"/>
+    <color name="system_neutral2_900_dark" value="#FF181C23"/>
+    <color name="system_neutral2_900_light" value="#FF181C23"/>
+    <color name="system_on_background_dark" value="#FFE3E5F0"/>
+    <color name="system_on_background_light" value="#FF2F323A"/>
+    <color name="system_on_error_container_dark" value="#FFFF9993"/>
+    <color name="system_on_error_container_light" value="#FF6E0A12"/>
+    <color name="system_on_error_dark" value="#FF490006"/>
+    <color name="system_on_error_light" value="#FFFFF7F6"/>
+    <color name="system_on_primary_container_dark" value="#FFD9E3FF"/>
+    <color name="system_on_primary_container_light" value="#FF29406A"/>
+    <color name="system_on_primary_dark" value="#FF304060"/>
+    <color name="system_on_primary_fixed_dark" value="#FF273858"/>
+    <color name="system_on_primary_fixed_light" value="#FF122B54"/>
+    <color name="system_on_primary_fixed_variant_dark" value="#FF445476"/>
+    <color name="system_on_primary_fixed_variant_light" value="#FF324973"/>
+    <color name="system_on_primary_light" value="#FFF9F8FF"/>
+    <color name="system_on_secondary_container_dark" value="#FFB7BFD5"/>
+    <color name="system_on_secondary_container_light" value="#FF4A5264"/>
+    <color name="system_on_secondary_dark" value="#FF384052"/>
+    <color name="system_on_secondary_fixed_dark" value="#FF373F51"/>
+    <color name="system_on_secondary_fixed_light" value="#FF373F51"/>
+    <color name="system_on_secondary_fixed_variant_dark" value="#FF545B6E"/>
+    <color name="system_on_secondary_fixed_variant_light" value="#FF545B6E"/>
+    <color name="system_on_secondary_light" value="#FFF9F8FF"/>
+    <color name="system_on_shade_active_dark" value="#FF081B39"/>
+    <color name="system_on_shade_active_light" value="#FF4E6490"/>
+    <color name="system_on_shade_active_variant_dark" value="#FF364767"/>
+    <color name="system_on_shade_active_variant_light" value="#FF304671"/>
+    <color name="system_on_shade_inactive_dark" value="#FFA996C3"/>
+    <color name="system_on_shade_inactive_light" value="#FFD3BEEE"/>
+    <color name="system_on_shade_inactive_variant_dark" value="#FFC4C6D0"/>
+    <color name="system_on_shade_inactive_variant_light" value="#FFC4C6D0"/>
+    <color name="system_on_surface_dark" value="#FFE3E5F0"/>
+    <color name="system_on_surface_light" value="#FF2F323A"/>
+    <color name="system_on_surface_variant_dark" value="#FFA8ABB5"/>
+    <color name="system_on_surface_variant_light" value="#FF5C5F68"/>
+    <color name="system_on_tertiary_container_dark" value="#FF54436B"/>
+    <color name="system_on_tertiary_container_light" value="#FF54436B"/>
+    <color name="system_on_tertiary_dark" value="#FF5C4C75"/>
+    <color name="system_on_tertiary_fixed_dark" value="#FF403157"/>
+    <color name="system_on_tertiary_fixed_light" value="#FF403157"/>
+    <color name="system_on_tertiary_fixed_variant_dark" value="#FF5D4D75"/>
+    <color name="system_on_tertiary_fixed_variant_light" value="#FF5D4D75"/>
+    <color name="system_on_tertiary_light" value="#FFFEF7FF"/>
+    <color name="system_on_theme_app_dark" value="#FFB6C6ED"/>
+    <color name="system_on_theme_app_light" value="#FF1E365F"/>
+    <color name="system_outline_dark" value="#FF72757E"/>
+    <color name="system_outline_light" value="#FF787A84"/>
+    <color name="system_outline_variant_dark" value="#FF454850"/>
+    <color name="system_outline_variant_light" value="#FFAFB1BC"/>
+    <color name="system_overview_background_dark" value="#FF4F525B"/>
+    <color name="system_overview_background_light" value="#FFC4C6D0"/>
+    <color name="system_palette_key_color_error_dark" value="#FFC84F4C"/>
+    <color name="system_palette_key_color_error_light" value="#FFC84F4C"/>
+    <color name="system_palette_key_color_neutral_dark" value="#FF76777C"/>
+    <color name="system_palette_key_color_neutral_light" value="#FF76777C"/>
+    <color name="system_palette_key_color_neutral_variant_dark" value="#FF747780"/>
+    <color name="system_palette_key_color_neutral_variant_light" value="#FF747780"/>
+    <color name="system_palette_key_color_primary_dark" value="#FF67779A"/>
+    <color name="system_palette_key_color_primary_light" value="#FF6177A4"/>
+    <color name="system_palette_key_color_secondary_dark" value="#FF6F778B"/>
+    <color name="system_palette_key_color_secondary_light" value="#FF6F778B"/>
+    <color name="system_palette_key_color_tertiary_dark" value="#FF816F9A"/>
+    <color name="system_palette_key_color_tertiary_light" value="#FF816F9A"/>
+    <color name="system_primary_container_dark" value="#FF425274"/>
+    <color name="system_primary_container_light" value="#FFB0C7F9"/>
+    <color name="system_primary_dark" value="#FFB6C6ED"/>
+    <color name="system_primary_dim_dark" value="#FFA8B9DF"/>
+    <color name="system_primary_dim_light" value="#FF3D537E"/>
+    <color name="system_primary_fixed_dark" value="#FFC7D7FF"/>
+    <color name="system_primary_fixed_dim_dark" value="#FFB9C9F0"/>
+    <color name="system_primary_fixed_dim_light" value="#FFA2B9EA"/>
+    <color name="system_primary_fixed_light" value="#FFB0C7F9"/>
+    <color name="system_primary_light" value="#FF495F8B"/>
+    <color name="system_scrim_dark" value="#FF000000"/>
+    <color name="system_scrim_light" value="#FF000000"/>
+    <color name="system_secondary_container_dark" value="#FF333B4D"/>
+    <color name="system_secondary_container_light" value="#FFDBE2F9"/>
+    <color name="system_secondary_dark" value="#FFBFC6DC"/>
+    <color name="system_secondary_dim_dark" value="#FFB1B9CE"/>
+    <color name="system_secondary_dim_light" value="#FF4B5366"/>
+    <color name="system_secondary_fixed_dark" value="#FFDBE2F9"/>
+    <color name="system_secondary_fixed_dim_dark" value="#FFCCD4EA"/>
+    <color name="system_secondary_fixed_dim_light" value="#FFCCD4EA"/>
+    <color name="system_secondary_fixed_light" value="#FFDBE2F9"/>
+    <color name="system_secondary_light" value="#FF575F72"/>
+    <color name="system_shade_active_dark" value="#FFD8E2FF"/>
+    <color name="system_shade_active_light" value="#FFD8E2FF"/>
+    <color name="system_shade_disabled_dark" value="#FF0D0E12"/>
+    <color name="system_shade_disabled_light" value="#FF0D0E12"/>
+    <color name="system_shade_inactive_dark" value="#FF2F3035"/>
+    <color name="system_shade_inactive_light" value="#FF2F3035"/>
+    <color name="system_shadow_dark" value="#FF000000"/>
+    <color name="system_shadow_light" value="#FF000000"/>
+    <color name="system_surface_bright_dark" value="#FF292C34"/>
+    <color name="system_surface_bright_light" value="#FFFAF9FE"/>
+    <color name="system_surface_container_dark" value="#FF171A1F"/>
+    <color name="system_surface_container_high_dark" value="#FF1D2026"/>
+    <color name="system_surface_container_high_light" value="#FFE7E8F1"/>
+    <color name="system_surface_container_highest_dark" value="#FF23262D"/>
+    <color name="system_surface_container_highest_light" value="#FFE0E2ED"/>
+    <color name="system_surface_container_light" value="#FFEDEDF6"/>
+    <color name="system_surface_container_low_dark" value="#FF111318"/>
+    <color name="system_surface_container_low_light" value="#FFF3F3FA"/>
+    <color name="system_surface_container_lowest_dark" value="#FF000000"/>
+    <color name="system_surface_container_lowest_light" value="#FFFFFFFF"/>
+    <color name="system_surface_dark" value="#FF0D0E12"/>
+    <color name="system_surface_dim_dark" value="#FF0D0E12"/>
+    <color name="system_surface_dim_light" value="#FFD8D9E4"/>
+    <color name="system_surface_effect_0_dark" value="#801F304F"/>
+    <color name="system_surface_effect_0_fallback_dark" value="#FF283041"/>
+    <color name="system_surface_effect_0_fallback_light" value="#FFBFC6DC"/>
+    <color name="system_surface_effect_0_light" value="#80D8E2FF"/>
+    <color name="system_surface_effect_1_dark" value="#8A121317"/>
+    <color name="system_surface_effect_1_light" value="#8AFAF9FE"/>
+    <color name="system_surface_effect_2_dark" value="#26D8E2FF"/>
+    <color name="system_surface_effect_2_light" value="#52FFFFFF"/>
+    <color name="system_surface_effect_3_dark" value="#1AD8E2FF"/>
+    <color name="system_surface_effect_3_light" value="#26485E8A"/>
+    <color name="system_surface_effect_4_dark" value="#D9C4D4FC"/>
+    <color name="system_surface_effect_4_light" value="#B30D2750"/>
+    <color name="system_surface_light" value="#FFFAF9FE"/>
+    <color name="system_surface_tint_dark" value="#FFB6C6ED"/>
+    <color name="system_surface_tint_light" value="#FF495F8B"/>
+    <color name="system_surface_variant_dark" value="#FF23262D"/>
+    <color name="system_surface_variant_light" value="#FFE0E2ED"/>
+    <color name="system_tertiary_container_dark" value="#FFE4CEFF"/>
+    <color name="system_tertiary_container_light" value="#FFE4CEFF"/>
+    <color name="system_tertiary_dark" value="#FFEFDFFF"/>
+    <color name="system_tertiary_dim_dark" value="#FFE4CEFF"/>
+    <color name="system_tertiary_dim_light" value="#FF5C4B74"/>
+    <color name="system_tertiary_fixed_dark" value="#FFE4CEFF"/>
+    <color name="system_tertiary_fixed_dim_dark" value="#FFD6C0F1"/>
+    <color name="system_tertiary_fixed_dim_light" value="#FFD6C0F1"/>
+    <color name="system_tertiary_fixed_light" value="#FFE4CEFF"/>
+    <color name="system_tertiary_light" value="#FF685781"/>
+    <color name="system_text_hint_inverse_dark" value="#FF1A1B1F"/>
+    <color name="system_text_hint_inverse_light" value="#FFE3E2E7"/>
+    <color name="system_text_primary_inverse_dark" value="#FF545559"/>
+    <color name="system_text_primary_inverse_disable_only_dark" value="#FF1A1B1F"/>
+    <color name="system_text_primary_inverse_disable_only_light" value="#FFE3E2E7"/>
+    <color name="system_text_primary_inverse_light" value="#FF9C9CA2"/>
+    <color name="system_text_secondary_and_tertiary_inverse_dark" value="#FF44474F"/>
+    <color name="system_text_secondary_and_tertiary_inverse_disabled_dark" value="#FF1A1B1F"/>
+    <color name="system_text_secondary_and_tertiary_inverse_disabled_light" value="#FFE3E2E7"/>
+    <color name="system_text_secondary_and_tertiary_inverse_light" value="#FFC4C6D0"/>
+    <color name="system_theme_app_dark" value="#FF283041"/>
+    <color name="system_theme_app_light" value="#FFB0C7F9"/>
+    <color name="system_theme_app_ring_dark" value="#FF9BABD1"/>
+    <color name="system_theme_app_ring_light" value="#FF95ABDC"/>
+    <color name="system_theme_notif_dark" value="#FFA996C3"/>
+    <color name="system_theme_notif_light" value="#FFD3BEEE"/>
+    <color name="system_under_surface_dark" value="#FF000000"/>
+    <color name="system_under_surface_light" value="#FF000000"/>
+    <color name="system_weather_temp_dark" value="#FFB6C6ED"/>
+    <color name="system_weather_temp_light" value="#FF485E8A"/>
+    <color name="system_widget_background_dark" value="#FF283041"/>
+    <color name="system_widget_background_light" value="#FFEDF0FF"/>
+</colors-palette>
