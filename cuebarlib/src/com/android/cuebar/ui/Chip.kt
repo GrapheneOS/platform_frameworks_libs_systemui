@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -80,7 +81,11 @@ fun Chip(action: ActionViewModel, onClicked: () -> Unit, modifier: Modifier = Mo
                 .energyEffects(width = 288.dp, visible = true)
                 .defaultMinSize(minHeight = 48.dp)
                 .widthIn(max = 288.dp)
-                .semantics { action.contentDescription?.let { contentDescription = it } }
+                .semantics(mergeDescendants = true) {
+                    if (action.contentDescription != null) {
+                        contentDescription = action.contentDescription
+                    }
+                }
                 .pointerInput(Unit) {
                     awaitPointerEventScope {
                         while (true) {
@@ -117,7 +122,7 @@ fun Chip(action: ActionViewModel, onClicked: () -> Unit, modifier: Modifier = Mo
         val painter = rememberDrawablePainter(action.icon.large)
         Image(
             painter = painter,
-            contentDescription = stringResource(id = R.string.ambient_cue_icon_content_description),
+            contentDescription = null,
             modifier =
                 Modifier.size(24.dp)
                     .then(
@@ -130,7 +135,11 @@ fun Chip(action: ActionViewModel, onClicked: () -> Unit, modifier: Modifier = Mo
                     .clip(CircleShape),
         )
 
-        Column {
+        Column(
+            modifier =
+                if (action.contentDescription != null) Modifier.clearAndSetSemantics {}
+                else Modifier
+        ) {
             val hasAttribution = action.attribution != null
             Text(
                 action.label,
