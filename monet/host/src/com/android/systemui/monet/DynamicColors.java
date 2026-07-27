@@ -124,6 +124,7 @@ public class DynamicColors {
             Map<String, Function<DynamicScheme, TonalPalette>> paletteMap) {
 
         return paletteMap.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
                 .flatMap(
                         palettePair -> {
                             String paletteName = palettePair.getKey();
