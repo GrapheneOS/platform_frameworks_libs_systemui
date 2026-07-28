@@ -39,7 +39,6 @@ import androidx.compose.ui.node.findNearestAncestor
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
-import com.android.compose.animation.scene.ContentScope
 import com.android.compose.animation.scene.content.state.TransitionState
 import com.android.mechanics.GestureContext
 import com.android.mechanics.ManagedMotionValue
@@ -99,9 +98,6 @@ interface MotionDriver {
      */
     fun Placeable.PlacementScope.lookAheadDriverOffset(): Offset
 
-    @Deprecated("Replaced by lookAheadDriverOffset")
-    fun Placeable.PlacementScope.driverOffset(): Offset = lookAheadDriverOffset()
-
     /**
      * Creates and registers a [ManagedMotionValue] that animates based on the driver's input.
      *
@@ -147,14 +143,6 @@ sealed interface MotionDriverState
  */
 fun Modifier.motionDriver(state: MotionDriverState, label: String? = null): Modifier =
     this then MotionDriverElement(state = state, label = label)
-
-@Deprecated("Use the new motionDriver. MotionDriverState needs to provide an input source.")
-fun Modifier.motionDriver(contentScope: ContentScope, label: String? = null): Modifier {
-    return motionDriver(
-        MotionDriverStateImpl(input = { 0f }, overrideGestureContext = { null }),
-        label,
-    )
-}
 
 /**
  * Remembers a [MotionDriverState] driven by a continuous input provider.
