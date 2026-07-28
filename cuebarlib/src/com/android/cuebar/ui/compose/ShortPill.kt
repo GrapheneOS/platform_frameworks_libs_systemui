@@ -90,6 +90,7 @@ import com.android.cuebar.ui.utils.AmbientCueAnimationState
 import com.android.cuebar.ui.utils.FilterUtils
 import com.android.cuebar.ui.viewmodel.ActionType
 import com.android.cuebar.ui.viewmodel.ActionViewModel
+import com.android.cuebar.ui.viewmodel.getNavBarContentDescription
 import com.android.cuebarlib.R
 import kotlinx.coroutines.delay
 
@@ -535,9 +536,10 @@ private fun Icon(
     iconSize: Dp = 16.dp,
     isDesktop: Boolean = false,
 ) {
+    val desc = action.getNavBarContentDescription(false)
     Image(
         painter = rememberDrawablePainter(if (isDesktop) action.icon.large else action.icon.small),
-        contentDescription = action.contentDescription ?: action.label,
+        contentDescription = desc ?: action.label,
         modifier =
             modifier
                 .padding(if (isDesktop) 0.dp else 2.dp)
