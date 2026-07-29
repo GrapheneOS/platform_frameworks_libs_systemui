@@ -41,6 +41,16 @@ flag {
 }
 
 flag {
+    name: "disable_cts_on_biometric_prompt"
+    namespace: "systemui"
+    description: "Disables Circle to Search when BiometricPrompt is showing."
+    bug: "479111301"
+    metadata {
+        purpose: PURPOSE_BUGFIX
+    }
+}
+
+flag {
   name: "enable_ai_clocks"
   namespace: "systemui"
   description: "Enables AI clocks functionality"
