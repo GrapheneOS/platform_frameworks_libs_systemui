@@ -24,7 +24,6 @@
     <string name="ambientcue_first_time_edu_text" msgid="4230342653019391868">"Thola iziphakamiso eziqondaniswe nomuntu siqu, ezonga isikhathi ngaleso sikhathi ozidinga ngaso"</string>
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"Vala"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"nweba"</string>
-    <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"Isithonjana Seziphakamiso Ze-Ambient"</string>
     <string name="ambientcue_long_press_edu_text" msgid="4563136281225158169">"Thinta uphinde ubambe ukuze ubone indlela iziphakamiso ezikhiqizwa ngayo"</string>
     <string name="ambient_cue_autofill_action" msgid="785096378962859438">"zigcwalisele"</string>
     <string name="ambient_cue_loading_failure" msgid="4854941039607226009">"Kukhona okungahambanga kahle"</string>

@@ -24,7 +24,6 @@
     <string name="ambientcue_first_time_edu_text" msgid="4230342653019391868">"ඔබට අවශ්‍ය අවස්ථාවේ දී ම පුද්ගලීකරණය කළ, කාලය ඉතිරි කරන යෝජනා ලබා ගන්න"</string>
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"වසන්න"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"දිග හරින්න"</string>
-    <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"ස්ථානික යෝජනා නිරූපකය"</string>
     <string name="ambientcue_long_press_edu_text" msgid="4563136281225158169">"යෝජනා ජනනය වන ආකාරය බැලීමට ස්පර්ශ කර අල්ලා ගන්න"</string>
     <string name="ambient_cue_autofill_action" msgid="785096378962859438">"ස්වයං පිරවුම"</string>
     <string name="ambient_cue_loading_failure" msgid="4854941039607226009">"යමක් වැරදී ඇත"</string>
