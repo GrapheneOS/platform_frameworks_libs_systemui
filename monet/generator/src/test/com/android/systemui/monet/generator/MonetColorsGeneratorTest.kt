@@ -20,6 +20,7 @@ import com.android.systemui.monet.DynamicColors
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -80,5 +81,16 @@ class MonetColorsGeneratorTest {
             val expected = "<color name=\"$name\">@androidprv:color/system_${p.key}_dark</color>"
             assertTrue("Expected output to contain: $expected", output.contains(expected))
         }
+    }
+
+    @Test
+    fun testPaletteOrderIsDeterministic() {
+        val accentKeys = DynamicColors.getAllAccentPalette().keys.toList()
+        val accentPalettePrefixes = accentKeys.map { it.substringBefore("_") }.distinct()
+        assertEquals(listOf("accent1", "accent2", "accent3"), accentPalettePrefixes)
+
+        val neutralKeys = DynamicColors.getAllNeutralPalette().keys.toList()
+        val neutralPalettePrefixes = neutralKeys.map { it.substringBefore("_") }.distinct()
+        assertEquals(listOf("neutral1", "neutral2"), neutralPalettePrefixes)
     }
 }

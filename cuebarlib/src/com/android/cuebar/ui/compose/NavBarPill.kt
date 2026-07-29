@@ -79,6 +79,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -311,11 +312,17 @@ fun NavBarPill(
                         Modifier.clip(RoundedCornerShape(16.dp))
                             .widthIn(min = navBarWidth, max = maxPillWidth)
                             .energyEffects(width = maxPillWidth, visible = visible)
-                            .semantics {
-                                if (filteredActions.size == 1) {
-                                    filteredActions[0].contentDescription?.let {
-                                        contentDescription = it
+                            .semantics(mergeDescendants = true) {
+                                val desc =
+                                    if (filteredActions.isNotEmpty()) {
+                                        filteredActions.joinToString {
+                                            it.contentDescription ?: it.label
+                                        }
+                                    } else {
+                                        null
                                     }
+                                if (desc != null) {
+                                    contentDescription = desc
                                 }
                             }
                             .then(
@@ -388,10 +395,7 @@ fun NavBarPill(
                                 ) {
                                     Image(
                                         painter = rememberDrawablePainter(action.icon.small),
-                                        contentDescription =
-                                            stringResource(
-                                                id = R.string.ambient_cue_icon_content_description
-                                            ),
+                                        contentDescription = null,
                                         modifier =
                                             Modifier.size(16.dp).then(iconBorder).clip(CircleShape),
                                     )
@@ -407,11 +411,7 @@ fun NavBarPill(
                                             color = MaterialTheme.colorScheme.onSurface,
                                             modifier =
                                                 Modifier.widthIn(0.dp, maxPillWidth - 84.dp)
-                                                    .semantics {
-                                                        contentDescription =
-                                                            action.contentDescription
-                                                                ?: action.label
-                                                    },
+                                                    .clearAndSetSemantics {},
                                             onTextLayout = {
                                                 isTextTruncated = it.hasVisualOverflow
                                             },
@@ -433,11 +433,7 @@ fun NavBarPill(
                                             color = MaterialTheme.colorScheme.onSurface,
                                             modifier =
                                                 Modifier.widthIn(0.dp, maxPillWidth - 40.dp)
-                                                    .semantics {
-                                                        contentDescription =
-                                                            action.contentDescription
-                                                                ?: action.label
-                                                    },
+                                                    .clearAndSetSemantics {},
                                             onTextLayout = {
                                                 isTextTruncated = it.hasVisualOverflow
                                             },
@@ -448,7 +444,7 @@ fun NavBarPill(
                                 // Smaller app icons
                                 Image(
                                     painter = rememberDrawablePainter(action.icon.small),
-                                    contentDescription = action.contentDescription ?: action.label,
+                                    contentDescription = null,
                                     modifier =
                                         Modifier.then(
                                                 when (index) {
