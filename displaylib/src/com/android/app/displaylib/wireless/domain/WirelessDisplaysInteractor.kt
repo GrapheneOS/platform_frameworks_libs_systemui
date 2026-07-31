@@ -16,12 +16,12 @@
 
 package com.android.app.displaylib.wireless.domain
 
-import com.android.app.displaylib.wireless.data.UiType
 import com.android.app.displaylib.wireless.data.WirelessDisplaysRepository
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplay
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplayConnectionResult
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplayConnectionStatus.CONNECTED
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplayConnectionStatus.CONNECTING
+import com.android.app.displaylib.wireless.shared.model.WirelessDisplaysUiType
 
 class WirelessDisplaysInteractor(private val repository: WirelessDisplaysRepository) {
 
@@ -34,11 +34,11 @@ class WirelessDisplaysInteractor(private val repository: WirelessDisplaysReposit
     val isAnyWirelessDisplayConnecting: Boolean
         get() = availableWirelessDisplays.any { it.connectionStatus == CONNECTING }
 
-    fun registerVisibleUi(type: UiType) {
+    fun registerVisibleUi(type: WirelessDisplaysUiType) {
         repository.registerVisibleUi(type)
     }
 
-    fun unregisterVisibleUi(type: UiType) {
+    fun unregisterVisibleUi(type: WirelessDisplaysUiType) {
         repository.unregisterVisibleUi(type)
     }
 

@@ -18,29 +18,17 @@ package com.android.app.displaylib.wireless.data
 
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplay
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplayConnectionResult
+import com.android.app.displaylib.wireless.shared.model.WirelessDisplaysUiType
 
 interface WirelessDisplaysRepository {
 
     val availableWirelessDisplays: List<WirelessDisplay>
 
-    fun registerVisibleUi(type: UiType)
+    fun registerVisibleUi(type: WirelessDisplaysUiType)
 
-    fun unregisterVisibleUi(type: UiType)
+    fun unregisterVisibleUi(type: WirelessDisplaysUiType)
 
     suspend fun connect(displayId: String): WirelessDisplayConnectionResult
 
     suspend fun disconnect(displayId: String)
-}
-
-enum class UiType {
-    /**
-     * A minimal UI that only needs to know about current connections, if they exist. (e.g. QS Tile,
-     * Status Indicator).
-     */
-    MINIMAL,
-    /**
-     * A full UI that needs to know about all available wireless displays, even not connected ones.
-     * (e.g. devices list).
-     */
-    FULL,
 }

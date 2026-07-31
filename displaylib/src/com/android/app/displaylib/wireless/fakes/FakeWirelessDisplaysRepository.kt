@@ -19,7 +19,6 @@ package com.android.app.displaylib.wireless.fakes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.android.app.displaylib.wireless.data.UiType
 import com.android.app.displaylib.wireless.data.WirelessDisplaysRepository
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplay
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplayConnectionResult
@@ -30,6 +29,7 @@ import com.android.app.displaylib.wireless.shared.model.WirelessDisplayConnectio
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplayConnectionStatus.CONNECTING
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplayConnectionStatus.DISCONNECTED
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplayType
+import com.android.app.displaylib.wireless.shared.model.WirelessDisplaysUiType
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
@@ -47,13 +47,13 @@ class FakeWirelessDisplaysRepository(
 
     override var availableWirelessDisplays by mutableStateOf(emptyList<WirelessDisplay>())
 
-    val visibleUiTypes = mutableListOf<UiType>()
+    val visibleUiTypes = mutableListOf<WirelessDisplaysUiType>()
 
-    override fun registerVisibleUi(type: UiType) {
+    override fun registerVisibleUi(type: WirelessDisplaysUiType) {
         visibleUiTypes += type
 
         // We only perform an active scan for "FULL" ui types
-        if (type == UiType.FULL && availableWirelessDisplays.isEmpty()) {
+        if (type == WirelessDisplaysUiType.FULL && availableWirelessDisplays.isEmpty()) {
             coroutineScope.launch {
                 delay(activeScanDelay)
                 availableWirelessDisplays = devices
@@ -61,7 +61,7 @@ class FakeWirelessDisplaysRepository(
         }
     }
 
-    override fun unregisterVisibleUi(type: UiType) {
+    override fun unregisterVisibleUi(type: WirelessDisplaysUiType) {
         visibleUiTypes -= type
     }
 
@@ -87,14 +87,13 @@ class FakeWirelessDisplaysRepository(
         displayId: String,
         connectionStatus: WirelessDisplayConnectionStatus,
     ) {
-        availableWirelessDisplays =
-            availableWirelessDisplays.map {
-                if (it.id == displayId) {
-                    it.copy(connectionStatus = connectionStatus)
-                } else {
-                    it
-                }
+        availableWirelessDisplays = availableWirelessDisplays.map {
+            if (it.id == displayId) {
+                it.copy(connectionStatus = connectionStatus)
+            } else {
+                it
             }
+        }
     }
 
     companion object {
