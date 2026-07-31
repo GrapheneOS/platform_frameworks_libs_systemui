@@ -24,7 +24,6 @@
     <string name="ambientcue_first_time_edu_text" msgid="4230342653019391868">"ទទួលបានការណែនាំដែលចំណេញពេលវេលា និងមានលក្ខណៈផ្ទាល់ខ្លួន នៅពេលអ្នកត្រូវការ"</string>
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"បិទ"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"ពង្រីក"</string>
-    <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"រូបតំណាងការណែនាំសម្ងំ"</string>
     <string name="ambientcue_long_press_edu_text" msgid="4563136281225158169">"ចុចឱ្យជាប់ដើម្បីមើលរបៀបដែលការណែនាំត្រូវបានបង្កើត"</string>
     <string name="ambient_cue_autofill_action" msgid="785096378962859438">"បំពេញស្វ័យប្រវត្តិ"</string>
     <string name="ambient_cue_loading_failure" msgid="4854941039607226009">"មានអ្វីមួយខុសប្រក្រតី"</string>

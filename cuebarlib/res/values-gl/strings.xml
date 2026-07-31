@@ -24,7 +24,6 @@
     <string name="ambientcue_first_time_edu_text" msgid="4230342653019391868">"Recibe suxestións personalizadas que che aforrarán tempo xusto cando as necesites"</string>
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"Pechar"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"despregar"</string>
-    <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"Icona de suxestións de ambiente"</string>
     <string name="ambientcue_long_press_edu_text" msgid="4563136281225158169">"Para ver como se xeran as suxestións, mantén premida a vista"</string>
     <string name="ambient_cue_autofill_action" msgid="785096378962859438">"autocompletar"</string>
     <string name="ambient_cue_loading_failure" msgid="4854941039607226009">"Produciuse un erro"</string>

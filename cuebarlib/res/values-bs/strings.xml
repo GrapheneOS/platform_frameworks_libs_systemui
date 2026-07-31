@@ -24,7 +24,6 @@
     <string name="ambientcue_first_time_edu_text" msgid="4230342653019391868">"Dobijajte personalizirane prijedloge koji vam štede vrijeme baš kada ih trebate"</string>
     <string name="underlay_close_button_content_description" msgid="209791443717956183">"Zatvaranje"</string>
     <string name="ambient_cue_expand_action" msgid="8508490254751708583">"proširivanje"</string>
-    <string name="ambient_cue_icon_content_description" msgid="4510595530259848084">"Ikona prijedloga ambijenta"</string>
     <string name="ambientcue_long_press_edu_text" msgid="4563136281225158169">"Dodirnite i zadržite da vidite kako se prijedlozi generiraju"</string>
     <string name="ambient_cue_autofill_action" msgid="785096378962859438">"automatsko popunjavanje"</string>
     <string name="ambient_cue_loading_failure" msgid="4854941039607226009">"Nešto nije uredu"</string>

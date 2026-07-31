@@ -61,14 +61,12 @@ import com.android.mechanics.spec.builder.spatialMotionSpec
  * it reveals itself by animating its height from 0 to the current target height.
  */
 fun Modifier.verticalTactileSurfaceReveal(
-    deltaY: Float = 0f,
     effectSpec: VerticalTactileSurfaceRevealEffect = VerticalTactileSurfaceRevealDefaults.spec,
     overrideSpec: MotionBuilderContext.(lookAheadHeight: Float) -> MotionSpec? = { null },
     label: String? = null,
 ): Modifier =
     this then
         VerticalTactileSurfaceRevealElement(
-            deltaY = deltaY,
             effectSpec = effectSpec,
             overrideSpec = overrideSpec,
             label = label,
@@ -81,15 +79,13 @@ internal object VerticalTactileSurfaceRevealDefaults {
 
 @VisibleForTesting
 internal fun Modifier.verticalTactileSurfaceReveal(
-    deltaY: Float = 0f,
     effectSpec: VerticalTactileSurfaceRevealEffect = VerticalTactileSurfaceRevealDefaults.spec,
     overrideSpec: MotionBuilderContext.(lookAheadHeight: Float) -> MotionSpec? = { null },
     label: String? = null,
-    animatedValuesForTests: AnimatedValuesForTests,
+    animatedValuesForTests: AnimatedValuesForTests? = null,
 ): Modifier =
     this then
         VerticalTactileSurfaceRevealElement(
-            deltaY = deltaY,
             effectSpec = effectSpec,
             overrideSpec = overrideSpec,
             label = label,
@@ -104,7 +100,6 @@ internal data class AnimatedValuesForTests(
 )
 
 private data class VerticalTactileSurfaceRevealElement(
-    val deltaY: Float,
     val effectSpec: VerticalTactileSurfaceRevealEffect,
     val overrideSpec: MotionBuilderContext.(lookAheadHeight: Float) -> MotionSpec?,
     val label: String?,
@@ -112,7 +107,6 @@ private data class VerticalTactileSurfaceRevealElement(
 ) : ModifierNodeElement<VerticalTactileSurfaceRevealNode>() {
     override fun create(): VerticalTactileSurfaceRevealNode =
         VerticalTactileSurfaceRevealNode(
-            deltaY = deltaY,
             effectSpec = effectSpec,
             overrideSpec = overrideSpec,
             label = label,
@@ -120,21 +114,18 @@ private data class VerticalTactileSurfaceRevealElement(
         )
 
     override fun update(node: VerticalTactileSurfaceRevealNode) {
-        check(node.deltaY == deltaY) { "Cannot update deltaY from ${node.deltaY} to $deltaY" }
         node.overrideSpec = overrideSpec
         node.effectSpec = effectSpec
     }
 
     override fun InspectorInfo.inspectableProperties() {
         name = "tactileSurfaceReveal"
-        properties["deltaY"] = deltaY
         properties["effectSpec"] = effectSpec
         properties["label"] = label
     }
 }
 
 private class VerticalTactileSurfaceRevealNode(
-    val deltaY: Float,
     effectSpec: VerticalTactileSurfaceRevealEffect,
     overrideSpec: MotionBuilderContext.(lookAheadHeight: Float) -> MotionSpec?,
     private val label: String?,
@@ -209,7 +200,7 @@ private class VerticalTactileSurfaceRevealNode(
         val placeable = measurable.measure(constraints)
         lookAheadHeight = placeable.height.toFloat()
         return layout(placeable.width, placeable.height) {
-            layoutOffsetY = with(motionDriver) { lookAheadDriverOffset() }.y + deltaY
+            layoutOffsetY = with(motionDriver) { lookAheadDriverOffset() }.y
             placeable.place(IntOffset.Zero)
         }
     }

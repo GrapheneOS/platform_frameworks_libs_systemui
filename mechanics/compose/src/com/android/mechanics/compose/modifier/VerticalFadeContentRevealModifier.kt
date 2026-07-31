@@ -47,34 +47,28 @@ import com.android.mechanics.spec.builder.effectsMotionSpec
 
 /** This component remains hidden until it reach its target height. */
 fun Modifier.verticalFadeContentReveal(
-    deltaY: Float = 0f,
     overrideSpec: MotionBuilderContext.() -> MotionSpec? = { null },
     label: String? = null,
-): Modifier =
-    this then FadeContentRevealElement(deltaY = deltaY, overrideSpec = overrideSpec, label = label)
+): Modifier = this then FadeContentRevealElement(overrideSpec = overrideSpec, label = label)
 
 private data class FadeContentRevealElement(
-    val deltaY: Float,
     val overrideSpec: MotionBuilderContext.() -> MotionSpec?,
     val label: String?,
 ) : ModifierNodeElement<FadeContentRevealNode>() {
     override fun create(): FadeContentRevealNode =
-        FadeContentRevealNode(deltaY = deltaY, overrideSpec = overrideSpec, label = label)
+        FadeContentRevealNode(overrideSpec = overrideSpec, label = label)
 
     override fun update(node: FadeContentRevealNode) {
-        check(node.deltaY == deltaY) { "Cannot update deltaY from ${node.deltaY} to $deltaY" }
         node.overrideSpec = overrideSpec
     }
 
     override fun InspectorInfo.inspectableProperties() {
         name = "fadeContentReveal"
-        properties["deltaY"] = deltaY
         properties["label"] = label
     }
 }
 
 private class FadeContentRevealNode(
-    val deltaY: Float,
     overrideSpec: MotionBuilderContext.() -> MotionSpec?,
     private val label: String?,
 ) : DelegatingNode(), ApproachLayoutModifierNode {
@@ -142,7 +136,7 @@ private class FadeContentRevealNode(
         val targetHeight = placeable.height.toFloat()
         lookAheadHeight = targetHeight
         return layout(placeable.width, placeable.height) {
-            layoutOffsetY = with(motionDriver) { lookAheadDriverOffset() }.y + deltaY
+            layoutOffsetY = with(motionDriver) { lookAheadDriverOffset() }.y
             placeable.place(IntOffset.Zero)
         }
     }
