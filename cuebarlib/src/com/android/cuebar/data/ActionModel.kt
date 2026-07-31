@@ -35,10 +35,10 @@ data class ActionModel(
     val isEnabledWithImeVisible: Boolean = false,
     val clientSessionId: String? = null,
     val cardIds: List<String> = emptyList(),
-    val contentDescription: String? = null,
+    val contentDescription: CharSequence? = null,
 ) {
     companion object {
-        const val VERSION = 5
+        const val VERSION = 6
     }
 }
 

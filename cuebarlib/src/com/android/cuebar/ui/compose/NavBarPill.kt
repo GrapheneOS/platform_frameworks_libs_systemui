@@ -98,6 +98,7 @@ import com.android.cuebar.ui.utils.AmbientCueAnimationState
 import com.android.cuebar.ui.utils.FilterUtils
 import com.android.cuebar.ui.viewmodel.ActionType
 import com.android.cuebar.ui.viewmodel.ActionViewModel
+import com.android.cuebar.ui.viewmodel.getNavBarContentDescription
 import com.android.cuebarlib.R
 import kotlinx.coroutines.delay
 
@@ -315,8 +316,15 @@ fun NavBarPill(
                             .semantics(mergeDescendants = true) {
                                 val desc =
                                     if (filteredActions.isNotEmpty()) {
-                                        filteredActions.joinToString {
-                                            it.contentDescription ?: it.label
+                                        val useDefault =
+                                            filteredActions.size == 1 &&
+                                                filteredActions[0].actionType == ActionType.MA &&
+                                                filteredActions[0].oneTapEnabled &&
+                                                !isTextTruncated
+                                        filteredActions.joinToString { action ->
+                                            val text =
+                                                action.getNavBarContentDescription(useDefault)
+                                            text ?: action.label
                                         }
                                     } else {
                                         null

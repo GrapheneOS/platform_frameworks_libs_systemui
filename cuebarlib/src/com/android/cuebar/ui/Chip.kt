@@ -54,10 +54,12 @@ import com.android.compose.ui.graphics.painter.rememberDrawablePainter
 import com.android.cuebar.ui.compose.modifier.energyEffects
 import com.android.cuebar.ui.viewmodel.ActionType
 import com.android.cuebar.ui.viewmodel.ActionViewModel
+import com.android.cuebar.ui.viewmodel.getChipContentDescription
 import com.android.cuebarlib.R
 
 @Composable
 fun Chip(action: ActionViewModel, onClicked: () -> Unit, modifier: Modifier = Modifier) {
+    val chipDesc = action.getChipContentDescription()
     val density = LocalDensity.current
     val config = LocalConfiguration.current
     val isBoldTextEnabled = config.fontWeightAdjustment > 0
@@ -82,8 +84,8 @@ fun Chip(action: ActionViewModel, onClicked: () -> Unit, modifier: Modifier = Mo
                 .defaultMinSize(minHeight = 48.dp)
                 .widthIn(max = 288.dp)
                 .semantics(mergeDescendants = true) {
-                    if (action.contentDescription != null) {
-                        contentDescription = action.contentDescription
+                    if (chipDesc != null) {
+                        contentDescription = chipDesc
                     }
                 }
                 .pointerInput(Unit) {
@@ -135,11 +137,7 @@ fun Chip(action: ActionViewModel, onClicked: () -> Unit, modifier: Modifier = Mo
                     .clip(CircleShape),
         )
 
-        Column(
-            modifier =
-                if (action.contentDescription != null) Modifier.clearAndSetSemantics {}
-                else Modifier
-        ) {
+        Column(modifier = if (chipDesc != null) Modifier.clearAndSetSemantics {} else Modifier) {
             val hasAttribution = action.attribution != null
             Text(
                 action.label,

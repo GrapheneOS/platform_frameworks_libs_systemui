@@ -30,8 +30,13 @@ data class ActionViewModel(
     val oneTapDelayMs: Long = 0L,
     val clientSessionId: String? = null,
     val cardIds: List<String> = emptyList(),
-    val contentDescription: String? = null,
-)
+    val contentDescription: CharSequence? = null,
+) {
+    companion object {
+        const val NAV_BAR_CONTENT_DESCRIPTION_KEY = "navBarContentDescription"
+        const val CHIP_CONTENT_DESCRIPTION_KEY = "chipContentDescription"
+    }
+}
 
 enum class ActionType {
     MA,
@@ -46,3 +51,27 @@ data class IconViewModel(
     val iconId: String,
     val repeatCount: Int,
 )
+
+fun ActionViewModel.getNavBarContentDescription(useDefault: Boolean): String? {
+    if (useDefault) return this.contentDescription?.toString()
+    return getSpannedContentDescription(
+        this.contentDescription,
+        ActionViewModel.NAV_BAR_CONTENT_DESCRIPTION_KEY,
+    )
+}
+
+fun ActionViewModel.getChipContentDescription(): String? {
+    return getSpannedContentDescription(
+        this.contentDescription,
+        ActionViewModel.CHIP_CONTENT_DESCRIPTION_KEY,
+    )
+}
+
+private fun getSpannedContentDescription(text: CharSequence?, key: String): String? {
+    if (text is android.text.Spanned) {
+        val annotations = text.getSpans(0, text.length, android.text.Annotation::class.java)
+        val value = annotations.firstOrNull { it.key == key }?.value
+        if (value != null) return value
+    }
+    return text?.toString()
+}
