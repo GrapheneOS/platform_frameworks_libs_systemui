@@ -73,7 +73,7 @@ android_library {
         "androidx.test.runner-nodeps",
         "kotlin-test",
         "kotlinx_coroutines_test",
-        "msdl",
+        "msdl-platform",
         "testables",
         "truth",
     ],
@@ -92,10 +92,12 @@ android_test {
     name: "msdl_tests",
     strict_deps: "error",
     manifest: "tests/AndroidManifest.xml",
+    platform_apis: true,
+    associates: ["msdl-platform"],
 
     static_libs: [
         "junit",
-        "msdl",
+        "msdl-platform",
         "msdl-tests-base",
         "truth",
     ],
