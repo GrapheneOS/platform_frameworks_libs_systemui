@@ -16,14 +16,19 @@
 
 package com.android.cuebar.ui.compose
 
+import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberTransition
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -43,6 +48,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -55,9 +61,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -117,22 +126,24 @@ fun NavBarPill(
     onCloseEducation: () -> Unit = {},
     onAnimationStateChange: (Int, AmbientCueAnimationState) -> Unit = { _, _ -> },
     includeSmartScrim: Boolean = true,
+    isImeVisible: Boolean = false,
 ) {
-    val maxPillWidth = MAX_PILL_WIDTH
+    val maxPillWidth by animatePillWidthAsState(isImeVisible, actions.size)
     val smartScrimColor = MaterialTheme.colorScheme.primaryFixedDim
 
     val density = LocalDensity.current
     val collapsedWidthPx = with(density) { navBarWidth.toPx() }
     var wasEverCollapsed by remember(actions) { mutableStateOf(false) }
-    var isTextTruncated by remember(actions) { mutableStateOf(false) }
+    var isTextTruncated by remember(actions, isImeVisible) { mutableStateOf(false) }
     val showAnimationInProgress = remember { mutableStateOf(false) }
     val hideAnimationInProgress = remember { mutableStateOf(false) }
     val expandAnimationInProgress = remember { mutableStateOf(false) }
     val collapseAnimationInProgress = remember { mutableStateOf(false) }
 
-    var expandedSize by remember { mutableStateOf(IntSize.Zero) }
-    var pillBounds by remember { mutableStateOf<Rect?>(null) }
+    var pillBoxBounds by remember { mutableStateOf<Rect?>(null) }
+    var closeButtonBounds by remember { mutableStateOf<Rect?>(null) }
     var eduBounds by remember { mutableStateOf<Rect?>(null) }
+    var expandedSize by remember { mutableStateOf(IntSize.Zero) }
     val visibleState = remember { MutableTransitionState(false) }
     visibleState.targetState = visible
 
@@ -166,16 +177,21 @@ fun NavBarPill(
             smartScrimAlphaBoost.animateTo(0f, animationSpec = tween(500))
         }
     }
+
+    // Extend the delay when collapsing the Ambient Cue with the IME visible to prevent UI jank
+    // caused by text truncation animating out of sync with the constrained maximum width.
+    val expansionDelay = if (!expanded && isImeVisible) 350 else 200
+
     val expansionAlpha by
         animateFloatAsState(
             if (expanded) 0f else 1f,
-            animationSpec = tween(250, delayMillis = 200),
+            animationSpec = tween(250, delayMillis = expansionDelay),
             label = "expansion",
         )
     val smartScrimOffset by
         animateIntAsState(
             if (expanded) -18 else 10,
-            animationSpec = tween(250, delayMillis = 200),
+            animationSpec = tween(250, delayMillis = expansionDelay),
             label = "smartScrimOffset",
         )
     AmbientCueJankMonitorComposable(
@@ -204,20 +220,31 @@ fun NavBarPill(
         }
     }
 
-    LaunchedEffect(pillBounds, eduBounds, showEducation) {
-        val currentPill = pillBounds ?: return@LaunchedEffect
+    LaunchedEffect(pillBoxBounds, closeButtonBounds, eduBounds, showEducation) {
+        val currentPill = pillBoxBounds ?: return@LaunchedEffect
         val currentEdu = eduBounds
+        val interactivePill =
+            if (closeButtonBounds != null) {
+                Rect(
+                    left = minOf(currentPill.left, closeButtonBounds!!.left),
+                    top = minOf(currentPill.top, closeButtonBounds!!.top),
+                    right = maxOf(currentPill.right, closeButtonBounds!!.right),
+                    bottom = maxOf(currentPill.bottom, closeButtonBounds!!.bottom),
+                )
+            } else {
+                currentPill
+            }
         if (showEducation && currentEdu != null) {
             val union =
                 Rect(
-                    left = minOf(currentPill.left, currentEdu.left),
-                    top = minOf(currentPill.top, currentEdu.top),
-                    right = maxOf(currentPill.right, currentEdu.right),
-                    bottom = maxOf(currentPill.bottom, currentEdu.bottom),
+                    left = minOf(interactivePill.left, currentEdu.left),
+                    top = minOf(interactivePill.top, currentEdu.top),
+                    right = maxOf(interactivePill.right, currentEdu.right),
+                    bottom = maxOf(interactivePill.bottom, currentEdu.bottom),
                 )
             onInteractiveBoundsMeasured(union)
         } else {
-            onInteractiveBoundsMeasured(currentPill)
+            onInteractiveBoundsMeasured(interactivePill)
         }
     }
 
@@ -280,32 +307,34 @@ fun NavBarPill(
             }
         }
         Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
             modifier =
                 Modifier.graphicsLayer {
-                        alpha = enterProgress * expansionAlpha
-                        scaleY = enterProgress
-                        scaleX =
-                            if (expandedSize.width != 0) {
-                                val initialScale = collapsedWidthPx / expandedSize.width
-                                lerp(initialScale, 1f, enterProgress)
-                            } else {
-                                1f
-                            }
-                    }
-                    .onGloballyPositioned { coordinates ->
-                        pillBounds = coordinates.boundsInWindow()
-                    },
+                    alpha = enterProgress * expansionAlpha
+                    scaleY = enterProgress
+                    scaleX =
+                        if (expandedSize.width != 0) {
+                            val initialScale = collapsedWidthPx / expandedSize.width
+                            lerp(initialScale, 1f, enterProgress)
+                        } else {
+                            1f
+                        }
+                },
         ) {
             val closeButtonSize = 28.dp
             val closeButtonTouchTargetSize = 36.dp
             val filteredActions = FilterUtils.filterActions(actions)
             val expandActionLabel = stringResource(id = R.string.ambient_cue_expand_action)
 
-            Spacer(modifier = Modifier.size(closeButtonTouchTargetSize))
+            Spacer(modifier = Modifier.size(closeButtonSize))
 
-            Box {
+            Box(
+                modifier =
+                    Modifier.onGloballyPositioned { coordinates ->
+                        pillBoxBounds = coordinates.boundsInWindow()
+                    }
+            ) {
                 Row(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
@@ -418,7 +447,7 @@ fun NavBarPill(
                                             overflow = TextOverflow.Ellipsis,
                                             color = MaterialTheme.colorScheme.onSurface,
                                             modifier =
-                                                Modifier.widthIn(0.dp, maxPillWidth - 84.dp)
+                                                Modifier.widthIn(0.dp, maxPillWidth - 52.dp)
                                                     .clearAndSetSemantics {},
                                             onTextLayout = {
                                                 isTextTruncated = it.hasVisualOverflow
@@ -440,7 +469,7 @@ fun NavBarPill(
                                             overflow = TextOverflow.Ellipsis,
                                             color = MaterialTheme.colorScheme.onSurface,
                                             modifier =
-                                                Modifier.widthIn(0.dp, maxPillWidth - 40.dp)
+                                                Modifier.widthIn(0.dp, maxPillWidth - 34.dp)
                                                     .clearAndSetSemantics {},
                                             onTextLayout = {
                                                 isTextTruncated = it.hasVisualOverflow
@@ -498,7 +527,11 @@ fun NavBarPill(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier =
-                    Modifier.size(closeButtonTouchTargetSize)
+                    Modifier.size(closeButtonSize)
+                        .requiredSize(closeButtonTouchTargetSize)
+                        .onGloballyPositioned { coordinates ->
+                            closeButtonBounds = coordinates.boundsInWindow()
+                        }
                         .clickable(
                             onClick = onCloseClick,
                             interactionSource = null,
@@ -530,4 +563,58 @@ fun NavBarPill(
 private const val BLUR_DURATION_MILLIS = 1500L
 private const val BLUR_FADE_DURATION_MILLIS = 500
 private val MAX_PILL_WIDTH = 248.dp
+private val MAX_PILL_WIDTH_IME = 154.dp
 private val PILL_PADDING = 2.dp
+
+@Composable
+private fun animatePillWidthAsState(isImeVisible: Boolean, actionsCount: Int): State<Dp> {
+    val previousState = remember {
+        object {
+            var actionsCount = actionsCount
+            var imeVisible = isImeVisible
+        }
+    }
+
+    // Detect the exact frame where actions collapse to 1 just as the IME opens
+    val isCollapsingToSingleActionInIme =
+        isImeVisible &&
+            !previousState.imeVisible &&
+            actionsCount == 1 &&
+            previousState.actionsCount > 1
+
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val restrictWidth = isImeVisible && !isLandscape
+    val targetMaxPillWidth = if (restrictWidth) MAX_PILL_WIDTH_IME else MAX_PILL_WIDTH
+
+    // Latch to maintain the snap mode until the animation ticker resolves the final target value.
+    var useSnap by remember { mutableStateOf(false) }
+
+    val shouldSnapCurrentFrame = isCollapsingToSingleActionInIme || useSnap
+
+    val animatedMaxPillWidth by
+        animateDpAsState(
+            targetValue = targetMaxPillWidth,
+            animationSpec =
+                if (shouldSnapCurrentFrame) snap()
+                else
+                    spring(
+                        stiffness = Spring.StiffnessMediumLow,
+                        dampingRatio = Spring.DampingRatioNoBouncy,
+                    ),
+            label = "maxPillWidth",
+        )
+
+    SideEffect {
+        if (isCollapsingToSingleActionInIme) {
+            useSnap = true
+        } else if (useSnap && animatedMaxPillWidth == targetMaxPillWidth) {
+            useSnap = false
+        }
+        previousState.actionsCount = actionsCount
+        previousState.imeVisible = isImeVisible
+    }
+
+    // Resolve the target width synchronously, guaranteeing the snap bound is immediately enforced.
+    val bypassWidth = if (shouldSnapCurrentFrame) targetMaxPillWidth else animatedMaxPillWidth
+    return rememberUpdatedState(bypassWidth)
+}

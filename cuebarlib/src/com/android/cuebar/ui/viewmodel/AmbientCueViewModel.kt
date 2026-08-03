@@ -90,6 +90,9 @@ constructor(
     var targetTaskId: Int by mutableIntStateOf(INVALID_TASK_ID)
         private set
 
+    var isImeVisible: Boolean by mutableStateOf(false)
+        private set
+
     var onVisibilityChanged: (Boolean) -> Unit = {}
 
     // Helper to find the rich card in the list of actions
@@ -114,6 +117,7 @@ constructor(
     private var deactivateCueBarJob: Job? = null
     private var actionUpdateJob: Job? = null
     private var pendingClickJob: Job? = null
+    private var imeDebounceJob: Job? = null
 
     private var lastUnfilteredActions: List<ActionModel>? = null
     private var lastImeVisible: Boolean? = null
@@ -197,18 +201,16 @@ constructor(
         pendingClickJob?.cancel()
         val oneTapAction = actions.firstOrNull { it.oneTapEnabled }
         if (actions.size == 1 && oneTapAction != null) {
-            pendingClickJob =
-                scope.launch {
-                    withContext(uiExecutor.asCoroutineDispatcher()) {
-                        oneTapAction.onPerformSecondaryAction()
-                    }
+            pendingClickJob = scope.launch {
+                withContext(uiExecutor.asCoroutineDispatcher()) {
+                    oneTapAction.onPerformSecondaryAction()
                 }
+            }
         } else {
             richCardAction?.onPerformSecondaryAction?.let { secondaryAction ->
-                pendingClickJob =
-                    scope.launch {
-                        withContext(uiExecutor.asCoroutineDispatcher()) { secondaryAction() }
-                    }
+                pendingClickJob = scope.launch {
+                    withContext(uiExecutor.asCoroutineDispatcher()) { secondaryAction() }
+                }
             }
         }
     }
@@ -218,21 +220,17 @@ constructor(
         val currentRichCardAction = richCardAction
         when {
             oneTapEnabled && actions.size == 1 && actions[0].oneTapEnabled -> {
-                pendingClickJob =
-                    scope.launch {
-                        delay(actions[0].oneTapDelayMs)
-                        withContext(uiExecutor.asCoroutineDispatcher()) {
-                            actions[0].onPerformAction()
-                        }
-                    }
+                pendingClickJob = scope.launch {
+                    delay(actions[0].oneTapDelayMs)
+                    withContext(uiExecutor.asCoroutineDispatcher()) { actions[0].onPerformAction() }
+                }
             }
             currentRichCardAction != null -> {
-                pendingClickJob =
-                    scope.launch {
-                        withContext(uiExecutor.asCoroutineDispatcher()) {
-                            currentRichCardAction.onPerformAction()
-                        }
+                pendingClickJob = scope.launch {
+                    withContext(uiExecutor.asCoroutineDispatcher()) {
+                        currentRichCardAction.onPerformAction()
                     }
+                }
                 expand()
             }
             else -> expand()
@@ -244,13 +242,44 @@ constructor(
     }
 
     private fun registerListeners() {
-        listeners.add(taskbarSessionInfo.changes.forEach(uiExecutor) { recalculateStates() })
+        listeners.add(
+            taskbarSessionInfo.changes.forEach(uiExecutor) { onTaskbarSessionInfoChanged() }
+        )
         listeners.add(cueBarPrefs.changes.forEach(uiExecutor) { recalculateStates() })
         listeners.add(
             ambientCueInteractor.isDeactivated.forEach(uiExecutor) { recalculateStates() }
         )
         // Handles actions separately for debouncing empty lists and updating the internal state.
         listeners.add(ambientCueInteractor.actions.forEach(uiExecutor, ::onUnfilteredActionsChange))
+    }
+
+    // Keep track of delayed IME hide transitions to avoid visual flickering
+    private fun onTaskbarSessionInfoChanged() {
+        val incomingImeVisible = taskbarSessionInfo.isImeVisible
+
+        imeDebounceJob?.cancel()
+
+        // Debounce keyboard dismissal when there are active actions.
+        // Expansions and empty states are applied instantly.
+        if (
+            incomingImeVisible ||
+                currentUnfilteredActions.isEmpty() ||
+                isImeVisible == incomingImeVisible
+        ) {
+            isImeVisible = incomingImeVisible
+        } else {
+            // Debounce the IME hide transition to absorb transient signals (e.g., true -> false ->
+            // true).
+            imeDebounceJob =
+                scope.launch(uiExecutor.asCoroutineDispatcher()) {
+                    delay(150)
+                    isImeVisible = false
+                    recalculateStates()
+                }
+        }
+
+        // Guarantee immediate propagation for all other TaskbarSessionInfo properties
+        recalculateStates()
     }
 
     private fun recalculateStates() {
@@ -401,14 +430,13 @@ constructor(
         if (newActions.isEmpty()) {
             // If the list is empty, DEBOUNCE it.
             // We only launch a coroutine if we need to delay.
-            actionUpdateJob =
-                scope.launch { // Use BG scope for delay
-                    delay(ACTIONS_DEBOUNCE_MS)
-                    withContext(uiExecutor.asCoroutineDispatcher()) {
-                        Log.d(TAG, "Debounced empty action: updating state")
-                        updateState()
-                    }
+            actionUpdateJob = scope.launch { // Use BG scope for delay
+                delay(ACTIONS_DEBOUNCE_MS)
+                withContext(uiExecutor.asCoroutineDispatcher()) {
+                    Log.d(TAG, "Debounced empty action: updating state")
+                    updateState()
                 }
+            }
         } else {
             // If the list is NOT empty, update state IMMEDIATELY.
             // No coroutine needed, we are already on the main thread.
@@ -424,7 +452,6 @@ constructor(
      * the IME is shown.
      */
     private fun updateActionViewModelList() {
-        val isImeVisible = taskbarSessionInfo.isImeVisible
         if (lastUnfilteredActions === currentUnfilteredActions && lastImeVisible == isImeVisible) {
             return
         }
@@ -486,13 +513,12 @@ constructor(
 
     suspend fun delayAndDeactivateCueBar() {
         deactivateCueBarJob?.cancel()
-        deactivateCueBarJob =
-            scope.launch {
-                delay(taskbarSessionInfo.ambientCueTimeoutMs.milliseconds)
-                ambientCueInteractor.setDeactivated(true)
-                Log.i(TAG, "Cuebar deactivated due to timeout")
-                ambientCueLogger.setReachedTimeoutStatus()
-            }
+        deactivateCueBarJob = scope.launch {
+            delay(taskbarSessionInfo.ambientCueTimeoutMs.milliseconds)
+            ambientCueInteractor.setDeactivated(true)
+            Log.i(TAG, "Cuebar deactivated due to timeout")
+            ambientCueLogger.setReachedTimeoutStatus()
+        }
     }
 
     fun activate() {
