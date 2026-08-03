@@ -18,14 +18,15 @@ package com.android.app.displaylib.wireless.data
 
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplay
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplayConnectionResult
+import com.android.app.displaylib.wireless.shared.model.WirelessDisplaysUiType
 
 /** A placeholder implementation o [WirelessDisplaysRepository] that does nothing. */
 class NoOpWirelessDisplaysRepository : WirelessDisplaysRepository {
     override val availableWirelessDisplays = emptyList<WirelessDisplay>()
 
-    override fun registerVisibleUi(type: UiType) {}
+    override fun registerVisibleUi(type: WirelessDisplaysUiType) {}
 
-    override fun unregisterVisibleUi(type: UiType) {}
+    override fun unregisterVisibleUi(type: WirelessDisplaysUiType) {}
 
     override suspend fun connect(displayId: String) = WirelessDisplayConnectionResult.Success
 
