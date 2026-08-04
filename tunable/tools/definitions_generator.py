@@ -387,11 +387,17 @@ def main():
 
     os.makedirs(os.path.dirname(args.output_srcjar), exist_ok=True)
     with zipfile.ZipFile(args.output_srcjar, 'w', zipfile.ZIP_DEFLATED) as zipf:
+      rel_paths = []
       for root, _, files in os.walk(temp_dir):
         for f in files:
-          abs_path = os.path.join(root, f)
-          rel_path = os.path.relpath(abs_path, temp_dir)
-          zipf.write(abs_path, rel_path)
+          rel_paths.append(os.path.relpath(os.path.join(root, f), temp_dir))
+      for rel_path in sorted(rel_paths):
+        abs_path = os.path.join(temp_dir, rel_path)
+        # Use a fixed timestamp for deterministic outputs
+        info = zipfile.ZipInfo(rel_path, date_time=(2008, 1, 1, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_DEFLATED
+        with open(abs_path, 'rb') as fp:
+          zipf.writestr(info, fp.read())
 
 
 if __name__ == '__main__':
