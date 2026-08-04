@@ -180,5 +180,7 @@ open class MultisensoryDelegate(
                 MSDLToken.SWIPE_THRESHOLD_INDICATOR to VibrationEffect.Composition.PRIMITIVE_CLICK,
                 MSDLToken.DRAG_INDICATOR_DISCRETE to VibrationEffect.Composition.PRIMITIVE_TICK,
             )
+
+        val DYNAMIC_TOKENS = DYNAMIC_TOKEN_PRIMITIVES.keys
     }
 }
