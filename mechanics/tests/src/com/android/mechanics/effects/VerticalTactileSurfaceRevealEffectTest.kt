@@ -40,13 +40,11 @@ class VerticalTactileSurfaceRevealEffectTest :
 
     @get:Rule val motion = MotionTestRule(ComposeMotionValueToolkit, goldenPathManager)
 
+    private val bottomEdgeEffect = VerticalTactileSurfaceRevealEffect().bottomEdge
+
     @Test
     fun revealAnimation() {
-        motion.goldenTest(
-            spatialMotionSpec(Mapping.Zero) {
-                between(3f, 30f, VerticalTactileSurfaceRevealEffect())
-            }
-        ) {
+        motion.goldenTest(spatialMotionSpec(Mapping.Zero) { between(3f, 30f, bottomEdgeEffect) }) {
             animateValueTo(36f, changePerFrame = 3f)
             awaitStable()
         }
@@ -54,11 +52,7 @@ class VerticalTactileSurfaceRevealEffectTest :
 
     @Test
     fun revealAnimation_afterFixedValue() {
-        motion.goldenTest(
-            spatialMotionSpec(Mapping.Zero) {
-                between(3f, 30f, VerticalTactileSurfaceRevealEffect())
-            }
-        ) {
+        motion.goldenTest(spatialMotionSpec(Mapping.Zero) { between(3f, 30f, bottomEdgeEffect) }) {
             animateValueTo(36f, changePerFrame = 3f)
             awaitStable()
         }
@@ -67,9 +61,7 @@ class VerticalTactileSurfaceRevealEffectTest :
     @Test
     fun hideAnimation() {
         motion.goldenTest(
-            spatialMotionSpec(Mapping.Zero) {
-                between(3f, 30f, VerticalTactileSurfaceRevealEffect())
-            },
+            spatialMotionSpec(Mapping.Zero) { between(3f, 30f, bottomEdgeEffect) },
             initialValue = 36f,
             initialDirection = InputDirection.Min,
         ) {
@@ -80,11 +72,7 @@ class VerticalTactileSurfaceRevealEffectTest :
 
     @Test
     fun doNothingBeforeThreshold() {
-        motion.goldenTest(
-            spatialMotionSpec(Mapping.Zero) {
-                between(3f, 30f, VerticalTactileSurfaceRevealEffect())
-            }
-        ) {
+        motion.goldenTest(spatialMotionSpec(Mapping.Zero) { between(3f, 30f, bottomEdgeEffect) }) {
             animateValueTo(
                 2f + VerticalTactileSurfaceRevealEffect.Defaults.Phase1HeightMin.toPx(),
                 changePerFrame = 3f,
@@ -96,9 +84,7 @@ class VerticalTactileSurfaceRevealEffectTest :
     @Test
     fun hideAnimationOnThreshold() {
         motion.goldenTest(
-            spatialMotionSpec(Mapping.Zero) {
-                between(3f, 30f, VerticalTactileSurfaceRevealEffect())
-            },
+            spatialMotionSpec(Mapping.Zero) { between(3f, 30f, bottomEdgeEffect) },
             initialValue = 36f,
             initialDirection = InputDirection.Min,
         ) {
