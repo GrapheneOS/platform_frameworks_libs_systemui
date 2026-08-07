@@ -28,7 +28,6 @@ android_test {
     ],
     srcs: [
         "src/**/*.kt",
-        "src/**/*.java",
     ],
     static_libs: [
         "monet",
@@ -45,4 +44,34 @@ android_test {
         "platform-screenshot-diff-core",
     ],
     test_suites: ["general-tests"],
+}
+
+android_app {
+    name: "dynamiccolors-test-app",
+    strict_deps: "error",
+    manifest: "AndroidManifest-app.xml",
+    platform_apis: true,
+    static_libs: [
+        "dynamiccolors-testrule",
+    ],
+}
+
+android_robolectric_test {
+    name: "DynamicColorsTestRuleRoboTest",
+    srcs: [
+        "src/**/*.kt",
+    ],
+    platform_apis: true,
+    static_libs: [
+        "dynamiccolors-testrule",
+        "androidx.annotation_annotation",
+        "androidx.test.ext.junit",
+        "androidx.test.runner",
+        "androidx.test.rules",
+        "androidx.test.core",
+        "androidx.test.monitor-nodeps",
+        "junit",
+        "platform-screenshot-diff-core",
+    ],
+    instrumentation_for: "dynamiccolors-test-app",
 }
