@@ -20,25 +20,29 @@ package com.android.personalcontext.ace.visualizer.compat
 import android.service.personalcontext.insight.ContextInsight
 import android.service.personalcontext.insight.InsightDisplayDetails
 import com.android.personalcontext.ace.common.ClientActionParameters
+import com.android.personalcontext.ace.common.InsightExtendedDetails
 
 /**
  * Compat interface for [ClientActionInsight]. Ensures that no ClassNotFoundException will be thrown
  * to guarantee graceful degradation.
  */
 interface ClientActionInsightCompat {
-  /**
-   * Runs the [block] if [ContextInsight] is a client action insight, providing the safely validated
-   * insight as a parameter to the lambda. Returns null if it is not a client action insight.
-   */
-  fun <T> ifClientActionInsight(
-    insight: ContextInsight,
-    block: (SafeClientActionInsight) -> T,
-  ): T? = null
+    /**
+     * Runs the [block] if [ContextInsight] is a client action insight, providing the safely
+     * validated insight as a parameter to the lambda. Returns null if it is not a client action
+     * insight.
+     */
+    fun <T> ifClientActionInsight(
+        insight: ContextInsight,
+        block: (SafeClientActionInsight) -> T,
+    ): T? = null
 
-  /** A safe wrapper that exposes properties for the client action insight. */
-  interface SafeClientActionInsight {
-    val clientActionParams: ClientActionParameters
+    /** A safe wrapper that exposes properties for the client action insight. */
+    interface SafeClientActionInsight {
+        val clientActionParams: ClientActionParameters
 
-    val insightDisplayDetails: InsightDisplayDetails
-  }
+        val insightDisplayDetails: InsightDisplayDetails
+
+        val insightExtendedDetails: InsightExtendedDetails?
+    }
 }

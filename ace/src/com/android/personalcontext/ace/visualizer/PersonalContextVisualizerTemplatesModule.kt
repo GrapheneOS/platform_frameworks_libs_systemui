@@ -17,7 +17,6 @@ package com.android.personalcontext.ace.visualizer
 
 import com.android.personalcontext.ace.visualizer.templates.VisualizerTemplate
 import com.android.personalcontext.ace.visualizer.templates.call.CallVisualizerTemplate
-import com.android.personalcontext.ace.visualizer.templates.message.MessageVisualizerTemplate
 import dagger.Lazy
 import dagger.Module
 import dagger.Provides
@@ -26,20 +25,12 @@ import dagger.multibindings.IntoSet
 /** Dagger module for personal context visualizer templates. */
 @Module
 interface PersonalContextVisualizerTemplatesModule {
-  companion object {
+    companion object {
 
-    @Provides
-    @IntoSet
-    fun provideCallVisualizerTemplate(impl: Lazy<CallVisualizerTemplate>): VisualizerTemplate {
-      return impl.get()
+        @Provides
+        @IntoSet
+        fun provideCallVisualizerTemplate(impl: Lazy<CallVisualizerTemplate>): VisualizerTemplate {
+            return impl.get()
+        }
     }
-
-    @Provides
-    @IntoSet
-    fun provideMessageVisualizerTemplate(
-      impl: Lazy<MessageVisualizerTemplate>
-    ): VisualizerTemplate {
-      return impl.get()
-    }
-  }
 }

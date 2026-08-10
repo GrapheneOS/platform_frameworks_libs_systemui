@@ -30,14 +30,14 @@ import android.service.personalcontext.insight.InsightDisplayDetails
  */
 interface DisplayableInsight {
 
-  /** The display details associated with this insight. */
-  val displayDetails: InsightDisplayDetails
+    /** The display details associated with this insight. */
+    val displayDetails: InsightDisplayDetails
 
-  /**
-   * The underlying framework insight. Useful if you need to pass the insight back to the system
-   * framework later.
-   */
-  val originalInsight: ContextInsight
+    /**
+     * The underlying framework insight. Useful if you need to pass the insight back to the system
+     * framework later.
+     */
+    val originalInsight: ContextInsight
 }
 
 /**
@@ -45,15 +45,15 @@ interface DisplayableInsight {
  * [DisplayableInsight].
  */
 fun DisplayInsight.asDisplayableInsight(): DisplayableInsight {
-  val originalInsight = this
+    val originalInsight = this
 
-  return object : DisplayableInsight {
-    override val displayDetails: InsightDisplayDetails
-      get() = originalInsight.details
+    return object : DisplayableInsight {
+        override val displayDetails: InsightDisplayDetails
+            get() = originalInsight.details
 
-    override val originalInsight: ContextInsight
-      get() = originalInsight
-  }
+        override val originalInsight: ContextInsight
+            get() = originalInsight
+    }
 }
 
 /**
@@ -61,13 +61,24 @@ fun DisplayInsight.asDisplayableInsight(): DisplayableInsight {
  * [DisplayableInsight].
  */
 fun ActionableInsight.asDisplayableInsight(): DisplayableInsight {
-  val originalInsight = this
+    val originalInsight = this
 
-  return object : DisplayableInsight {
-    override val displayDetails: InsightDisplayDetails
-      get() = originalInsight.displayDetails
+    return object : DisplayableInsight {
+        override val displayDetails: InsightDisplayDetails
+            get() = originalInsight.displayDetails
 
-    override val originalInsight: ContextInsight
-      get() = originalInsight
-  }
+        override val originalInsight: ContextInsight
+            get() = originalInsight
+    }
 }
+
+/**
+ * A convenience extension function to convert a framework [ContextInsight] into a
+ * [DisplayableInsight], if possible.
+ */
+fun ContextInsight.asDisplayableInsight(): DisplayableInsight? =
+    when (this) {
+        is DisplayInsight -> asDisplayableInsight()
+        is ActionableInsight -> asDisplayableInsight()
+        else -> null
+    }

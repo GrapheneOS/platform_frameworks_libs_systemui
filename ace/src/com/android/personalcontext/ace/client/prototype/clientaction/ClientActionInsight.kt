@@ -35,6 +35,7 @@ import com.android.personalcontext.ace.client.prototype.clientaction.params.shar
 import com.android.personalcontext.ace.client.prototype.clientaction.params.sharephoto.SharePhotoParams as SharePhotoParamsBundle
 import com.android.personalcontext.ace.client.prototype.clientaction.params.showcards.ShowCardsParams as ShowCardsParamsBundle
 import com.android.personalcontext.ace.client.prototype.clientaction.params.textpaste.TextPasteParams as TextPasteParamsBundle
+import com.android.personalcontext.ace.common.InsightExtendedDetails
 import kotlinx.parcelize.Parcelize
 
 /**
@@ -42,161 +43,189 @@ import kotlinx.parcelize.Parcelize
  *
  * @property clientActionParams The parameters specific to the action type
  * @property insightDisplayDetails Display details for the client action.
+ * @property insightExtendedDetails Extended details for the client action.
  * @property originHints The origin hints of the insight.
  */
 @Suppress("DEPRECATION")
 data class ClientActionInsight(
-  val clientActionParams: ClientActionParamsBundle,
-  val insightDisplayDetails: InsightDisplayDetails,
-  override val originHints: Collection<PublishedContextHint>,
+    val clientActionParams: ClientActionParamsBundle,
+    val insightDisplayDetails: InsightDisplayDetails,
+    val insightExtendedDetails: InsightExtendedDetails? = null,
+    override val originHints: Collection<PublishedContextHint>,
 ) : PrototypeContextInsight(ClientActionInsightId, this) {
 
-  override fun exportDataToBundle(bundle: Bundle) {
-    val legacyClientActionParams = convertToParamsLegacy(clientActionParams)
-    if (legacyClientActionParams != null) {
-      // This putParcelable() remains here to support legacy Parcelable representation. Receivers
-      // should prefer to use [CLIENT_ACTION_PARAMS_BUNDLE_KEY] over
-      // [CLIENT_ACTION_PARAMS_LEGACY_KEY]. If the params is a new type (ie. created after May
-      // 2026), [CLIENT_ACTION_PARAMS_LEGACY_KEY] will be null because there is no legacy parcelable
-      // representation for new params types.
-      bundle.putParcelable(CLIENT_ACTION_PARAMS_LEGACY_KEY, legacyClientActionParams)
-    }
+    override fun exportDataToBundle(bundle: Bundle) {
+        val legacyClientActionParams = convertToParamsLegacy(clientActionParams)
+        if (legacyClientActionParams != null) {
+            // This putParcelable() remains here to support legacy Parcelable representation.
+            // Receivers
+            // should prefer to use [CLIENT_ACTION_PARAMS_BUNDLE_KEY] over
+            // [CLIENT_ACTION_PARAMS_LEGACY_KEY]. If the params is a new type (ie. created after May
+            // 2026), [CLIENT_ACTION_PARAMS_LEGACY_KEY] will be null because there is no legacy
+            // parcelable
+            // representation for new params types.
+            bundle.putParcelable(CLIENT_ACTION_PARAMS_LEGACY_KEY, legacyClientActionParams)
+        }
 
-    bundle.putBundle(
-      CLIENT_ACTION_PARAMS_BUNDLE_KEY,
-      Bundle().apply { clientActionParams.exportDataToBundle(this) },
-    )
-    bundle.putParcelable(INSIGHT_DISPLAY_DETAILS_KEY, insightDisplayDetails)
-  }
-
-  companion object : PrototypeContextInsightCreator() {
-    @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
-    const val CLIENT_ACTION_PARAMS_LEGACY_KEY = "CLIENT_ACTION_PARAMS_KEY"
-    @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
-    const val CLIENT_ACTION_PARAMS_BUNDLE_KEY = "CLIENT_ACTION_PARAMS_BUNDLE_KEY"
-    @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
-    const val INSIGHT_DISPLAY_DETAILS_KEY = "INSIGHT_DISPLAY_DETAILS_KEY"
-    private const val TAG = "ClientActionInsight"
-
-    override fun create(
-      bundle: Bundle,
-      originHints: Set<PublishedContextHint>,
-    ): PrototypeContextInsight {
-      val clientActionParamsBundle =
-        parseClientActionParamsBundle(bundle)
-          ?: parseClientActionParamsLegacy(bundle)
-          ?: UnknownParamsBundle()
-
-      val insightDisplayDetails =
-        requireNotNull(
-          bundle.getParcelable(INSIGHT_DISPLAY_DETAILS_KEY, InsightDisplayDetails::class.java)
+        bundle.putBundle(
+            CLIENT_ACTION_PARAMS_BUNDLE_KEY,
+            Bundle().apply { clientActionParams.exportDataToBundle(this) },
         )
-
-      return ClientActionInsight(
-        clientActionParams = clientActionParamsBundle,
-        insightDisplayDetails = insightDisplayDetails,
-        originHints = originHints,
-      )
+        bundle.putParcelable(INSIGHT_DISPLAY_DETAILS_KEY, insightDisplayDetails)
+        if (insightExtendedDetails != null) {
+            bundle.putBundle(
+                INSIGHT_EXTENDED_DETAILS_KEY,
+                Bundle().apply { insightExtendedDetails.writeToBundle(this) },
+            )
+        }
     }
 
-    /** Gets [ClientActionParamsBundle] from the bundle. */
-    private fun parseClientActionParamsBundle(bundle: Bundle): ClientActionParamsBundle? {
-      val clientActionBundle = bundle.getBundle(CLIENT_ACTION_PARAMS_BUNDLE_KEY)
-      val clientActionParamsBundle = clientActionBundle?.let {
-        ClientActionParamsFactory.create(it)
-      }
+    companion object : PrototypeContextInsightCreator() {
+        @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
+        const val CLIENT_ACTION_PARAMS_LEGACY_KEY = "CLIENT_ACTION_PARAMS_KEY"
+        @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
+        const val CLIENT_ACTION_PARAMS_BUNDLE_KEY = "CLIENT_ACTION_PARAMS_BUNDLE_KEY"
+        @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
+        const val INSIGHT_DISPLAY_DETAILS_KEY = "INSIGHT_DISPLAY_DETAILS_KEY"
+        @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
+        const val INSIGHT_EXTENDED_DETAILS_KEY = "INSIGHT_EXTENDED_DETAILS_KEY"
+        private const val TAG = "ClientActionInsight"
 
-      return clientActionParamsBundle
-    }
+        override fun create(
+            bundle: Bundle,
+            originHints: Set<PublishedContextHint>,
+        ): PrototypeContextInsight {
+            val clientActionParamsBundle =
+                parseClientActionParamsBundle(bundle)
+                    ?: parseClientActionParamsLegacy(bundle)
+                    ?: UnknownParamsBundle()
 
-    /** Gets [ClientActionParamsBundle] from the legacy Parcelable representation. */
-    private fun parseClientActionParamsLegacy(bundle: Bundle): ClientActionParamsBundle? {
-      bundle.classLoader = ClientActionParams::class.java.classLoader
-      val legacyClientActionParams: ClientActionParams? =
-        runCatching<ClientActionParams> {
-            val rawValue = bundle.get(CLIENT_ACTION_PARAMS_LEGACY_KEY)
-            val actionParams =
-              when (rawValue) {
-                is Bundle -> {
-                  rawValue.classLoader = ClientActionParams::class.java.classLoader
-                  rawValue.getParcelable(
-                    CLIENT_ACTION_PARAMS_LEGACY_KEY,
-                    ClientActionParams::class.java,
-                  )
+            val insightDisplayDetails =
+                requireNotNull(
+                    bundle.getParcelable(
+                        INSIGHT_DISPLAY_DETAILS_KEY,
+                        InsightDisplayDetails::class.java,
+                    )
+                )
+
+            val insightExtendedDetails =
+                bundle.getBundle(INSIGHT_EXTENDED_DETAILS_KEY)?.let {
+                    InsightExtendedDetails.createFromBundle(it)
                 }
-                is ClientActionParams -> rawValue
+
+            return ClientActionInsight(
+                clientActionParams = clientActionParamsBundle,
+                insightDisplayDetails = insightDisplayDetails,
+                insightExtendedDetails = insightExtendedDetails,
+                originHints = originHints,
+            )
+        }
+
+        /** Gets [ClientActionParamsBundle] from the bundle. */
+        private fun parseClientActionParamsBundle(bundle: Bundle): ClientActionParamsBundle? {
+            val clientActionBundle = bundle.getBundle(CLIENT_ACTION_PARAMS_BUNDLE_KEY)
+            val clientActionParamsBundle = clientActionBundle?.let {
+                ClientActionParamsFactory.create(it)
+            }
+
+            return clientActionParamsBundle
+        }
+
+        /** Gets [ClientActionParamsBundle] from the legacy Parcelable representation. */
+        private fun parseClientActionParamsLegacy(bundle: Bundle): ClientActionParamsBundle? {
+            bundle.classLoader = ClientActionParams::class.java.classLoader
+            val legacyClientActionParams: ClientActionParams? =
+                runCatching<ClientActionParams> {
+                        val rawValue = bundle.get(CLIENT_ACTION_PARAMS_LEGACY_KEY)
+                        val actionParams =
+                            when (rawValue) {
+                                is Bundle -> {
+                                    rawValue.classLoader =
+                                        ClientActionParams::class.java.classLoader
+                                    rawValue.getParcelable(
+                                        CLIENT_ACTION_PARAMS_LEGACY_KEY,
+                                        ClientActionParams::class.java,
+                                    )
+                                }
+                                is ClientActionParams -> rawValue
+                                else -> null
+                            }
+
+                        requireNotNull(actionParams) {
+                            "bundle.get(CLIENT_ACTION_PARAMS_LEGACY_KEY) is null"
+                        }
+                    }
+                    .getOrElse { e ->
+                        Log.e(TAG, "Failed to get Legacy ClientActionParams.", e)
+                        null
+                    }
+
+            if (legacyClientActionParams == null) {
+                Log.v(TAG, "[parseParcelableParams] legacyClientActionParams is null")
+                return null
+            }
+
+            Log.i(
+                TAG,
+                "[parseParcelableParams] Received legacy Parcelable params, converting to Bundle params.",
+            )
+            return convertToParamsBundle(legacyClientActionParams)
+        }
+
+        /**
+         * Converts a [ClientActionParamsBundle] to a (Legacy) ClientActionParams. Should not add
+         * any new cases. All future Bundle-packed params will return null, since they will not have
+         * a legacy Parcelable representation.
+         *
+         * This will always be used by the SENDING APK to support RECEIVING APKs that are still
+         * using the legacy Parcelable representation.
+         */
+        private fun convertToParamsLegacy(
+            paramsBundle: ClientActionParamsBundle
+        ): ClientActionParams? =
+            when (paramsBundle) {
+                is SharePhotoParamsBundle -> SharePhotoParams(query = paramsBundle.query)
+                is ShowCardsParamsBundle ->
+                    ShowCardsParams(
+                        clientSessionId = paramsBundle.clientSessionId,
+                        selectedCardIds = paramsBundle.selectedCardIds,
+                        liveDataQueryBundle = paramsBundle.liveDataQueryBundle,
+                        liveDataQueryIntent = paramsBundle.liveDataQueryIntent,
+                    )
+                is FullScreenRequestParamsBundle -> FullScreenRequestParams()
+                is TextPasteParamsBundle -> TextPasteParams(text = paramsBundle.text)
+                is ShareLiveLocationParamsBundle -> ShareLiveLocationParams()
+                is UnknownParamsBundle -> UnknownParams()
                 else -> null
-              }
+            }
 
-            requireNotNull(actionParams) { "bundle.get(CLIENT_ACTION_PARAMS_LEGACY_KEY) is null" }
-          }
-          .getOrElse { e ->
-            Log.e(TAG, "Failed to get Legacy ClientActionParams.", e)
-            null
-          }
-
-      if (legacyClientActionParams == null) {
-        Log.v(TAG, "[parseParcelableParams] legacyClientActionParams is null")
-        return null
-      }
-
-      Log.i(
-        TAG,
-        "[parseParcelableParams] Received legacy Parcelable params, converting to Bundle params.",
-      )
-      return convertToParamsBundle(legacyClientActionParams)
+        /**
+         * Converts a legacy Parcelable ClientActionParams to a [ClientActionParamsBundle].
+         *
+         * Should not add any new cases. All new params should be Bundle-packed from the start with
+         * no Parcelable representation.
+         *
+         * This *may* be used by the RECEIVING APK if the SENDING APK is still sending legacy
+         * Parcelable params.
+         */
+        private fun convertToParamsBundle(
+            legacyParams: ClientActionParams
+        ): ClientActionParamsBundle =
+            when (legacyParams) {
+                is SharePhotoParams -> SharePhotoParamsBundle(query = legacyParams.query)
+                is ShowCardsParams ->
+                    ShowCardsParamsBundle(
+                        clientSessionId = legacyParams.clientSessionId,
+                        selectedCardIds = legacyParams.selectedCardIds,
+                        liveDataQueryBundle = legacyParams.liveDataQueryBundle,
+                        liveDataQueryIntent = legacyParams.liveDataQueryIntent,
+                    )
+                is FullScreenRequestParams -> FullScreenRequestParamsBundle()
+                is TextPasteParams -> TextPasteParamsBundle(text = legacyParams.text)
+                is ShareLiveLocationParams -> ShareLiveLocationParamsBundle()
+                else -> UnknownParamsBundle()
+            }
     }
-
-    /**
-     * Converts a [ClientActionParamsBundle] to a (Legacy) ClientActionParams. Should not add any
-     * new cases. All future Bundle-packed params will return null, since they will not have a
-     * legacy Parcelable representation.
-     *
-     * This will always be used by the SENDING APK to support RECEIVING APKs that are still using
-     * the legacy Parcelable representation.
-     */
-    private fun convertToParamsLegacy(paramsBundle: ClientActionParamsBundle): ClientActionParams? =
-      when (paramsBundle) {
-        is SharePhotoParamsBundle -> SharePhotoParams(query = paramsBundle.query)
-        is ShowCardsParamsBundle ->
-          ShowCardsParams(
-            clientSessionId = paramsBundle.clientSessionId,
-            selectedCardIds = paramsBundle.selectedCardIds,
-            liveDataQueryBundle = paramsBundle.liveDataQueryBundle,
-            liveDataQueryIntent = paramsBundle.liveDataQueryIntent,
-          )
-        is FullScreenRequestParamsBundle -> FullScreenRequestParams()
-        is TextPasteParamsBundle -> TextPasteParams(text = paramsBundle.text)
-        is ShareLiveLocationParamsBundle -> ShareLiveLocationParams()
-        is UnknownParamsBundle -> UnknownParams()
-        else -> null
-      }
-
-    /**
-     * Converts a legacy Parcelable ClientActionParams to a [ClientActionParamsBundle].
-     *
-     * Should not add any new cases. All new params should be Bundle-packed from the start with no
-     * Parcelable representation.
-     *
-     * This *may* be used by the RECEIVING APK if the SENDING APK is still sending legacy Parcelable
-     * params.
-     */
-    private fun convertToParamsBundle(legacyParams: ClientActionParams): ClientActionParamsBundle =
-      when (legacyParams) {
-        is SharePhotoParams -> SharePhotoParamsBundle(query = legacyParams.query)
-        is ShowCardsParams ->
-          ShowCardsParamsBundle(
-            clientSessionId = legacyParams.clientSessionId,
-            selectedCardIds = legacyParams.selectedCardIds,
-            liveDataQueryBundle = legacyParams.liveDataQueryBundle,
-            liveDataQueryIntent = legacyParams.liveDataQueryIntent,
-          )
-        is FullScreenRequestParams -> FullScreenRequestParamsBundle()
-        is TextPasteParams -> TextPasteParamsBundle(text = legacyParams.text)
-        is ShareLiveLocationParams -> ShareLiveLocationParamsBundle()
-        else -> UnknownParamsBundle()
-      }
-  }
 }
 
 /** Base interface for parameters specific to different types of client actions. */
@@ -239,10 +268,10 @@ data class SharePhotoParams(val query: String) : ClientActionParams
 @Keep
 @Parcelize
 data class ShowCardsParams(
-  val clientSessionId: String,
-  val selectedCardIds: List<String>,
-  val liveDataQueryBundle: Bundle?,
-  val liveDataQueryIntent: PendingIntent?,
+    val clientSessionId: String,
+    val selectedCardIds: List<String>,
+    val liveDataQueryBundle: Bundle?,
+    val liveDataQueryIntent: PendingIntent?,
 ) : ClientActionParams
 
 /** A FULL_SCREEN request client action. */

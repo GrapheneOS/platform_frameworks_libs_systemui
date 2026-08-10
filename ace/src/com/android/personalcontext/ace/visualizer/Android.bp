@@ -38,6 +38,8 @@ android_library {
         "dagger2",
         "jsr330",
         "kotlinx_coroutines",
+        "kotlinx_coroutines_android",
+        "libprotobuf-java-lite",
         "androidx.compose.material_material-icons-core",
         "androidx.compose.material_material-icons-extended",
     ],
