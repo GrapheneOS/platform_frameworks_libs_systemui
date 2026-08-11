@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
@@ -43,12 +44,15 @@ import androidx.compose.ui.zIndex
 import androidx.core.view.ViewCompat.SCROLL_AXIS_HORIZONTAL
 import androidx.core.view.ViewCompat.SCROLL_AXIS_VERTICAL
 import androidx.core.view.ViewCompat.ScrollAxis
+import com.android.personalcontext.ace.client.clientlib.ClientSideCancelException
+import com.android.personalcontext.ace.client.clientlib.ServerSideCloseException
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedSessionState
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedUiVisibility.Error
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedUiVisibility.Hidden
+import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedUiVisibility.Pending
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedUiVisibility.Retryable
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedUiVisibility.Shown
-import com.android.personalcontext.ace.client.clientsdk.state.isTransient
+import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedUiVisibility.Suspended
 import com.android.personalcontext.ace.client.clientsdk.ui.androidexternalsurface.AndroidExternalSurface
 import com.android.personalcontext.ace.common.MetaTags.ACE_EMBEDDED_TAG
 
@@ -108,8 +112,8 @@ import com.android.personalcontext.ace.common.MetaTags.ACE_EMBEDDED_TAG
  *   gesture or drawing modifiers may not work as expected.
  * @param hiddenContent The placeholder content to show when the embedded ACE session state is
  *   [Hidden].
- * @param pendingContent The loading content to show when the embedded ACE session state
- *   [isTransient], which includes [Pending], and some [Shown] states.
+ * @param pendingContent The loading content to show when the embedded ACE session state is
+ *   [Pending] or [Retryable].
  * @param errorContent The error content to show when the embedded ACE session state is [Error].
  * @param shouldHideOnUpdating Whether [AceEmbeddedSurfaceView] should hide on the [Shown.Updating]
  *   state.
@@ -117,6 +121,9 @@ import com.android.personalcontext.ace.common.MetaTags.ACE_EMBEDDED_TAG
  *   ACE session state changes.
  * @param stateTransitionOut The [ExitTransition] to apply to the optional content when the embedded
  *   ACE session state changes.
+ * @param onServerSideClose A suspending callback invoked when the remote service initiates a
+ *   server-side close of the session. This callback allows the client app to run an exit animation
+ *   or clean-up before the session is closed.
  * @param onCompositionLifecycle Low-level composition lifecycle events, mostly observed for
  *   debugging. The high-level state of this composable can be accessed via
  *   [AceEmbeddedSessionState.uiStateFlow].
@@ -124,160 +131,169 @@ import com.android.personalcontext.ace.common.MetaTags.ACE_EMBEDDED_TAG
 @Composable
 @SuppressLint("ModifierParameter")
 fun AceEmbeddedSurfaceView(
-  sessionState: AceEmbeddedSessionState,
-  overlapState: AceEmbeddedOverlapState,
-  hints: Set<ContextHint>,
-  backgroundColor: Color,
-  constraintsModifier: Modifier,
-  modifier: Modifier = Modifier,
-  hiddenContent: (@Composable () -> Unit)? = null,
-  pendingContent: (@Composable () -> Unit)? = null,
-  errorContent: (@Composable () -> Unit)? = null,
-  @ScrollAxis nestedScrollAxes: Int = SCROLL_AXIS_HORIZONTAL or SCROLL_AXIS_VERTICAL,
-  nestedScrollAxisLocked: Boolean = true,
-  shouldBlur: Boolean = false,
-  @StyleRes themeResourceId: Int = 0,
-  shouldHideOnUpdating: Boolean = false,
-  stateTransitionIn: EnterTransition = EnterTransition.None,
-  stateTransitionOut: ExitTransition = ExitTransition.None,
-  onCompositionLifecycle: (AceEmbeddedCompositionLifecycle) -> Unit = {},
+    sessionState: AceEmbeddedSessionState,
+    overlapState: AceEmbeddedOverlapState,
+    hints: Set<ContextHint>,
+    backgroundColor: Color,
+    constraintsModifier: Modifier,
+    modifier: Modifier = Modifier,
+    hiddenContent: (@Composable () -> Unit)? = null,
+    pendingContent: (@Composable () -> Unit)? = null,
+    errorContent: (@Composable () -> Unit)? = null,
+    @ScrollAxis nestedScrollAxes: Int = SCROLL_AXIS_HORIZONTAL or SCROLL_AXIS_VERTICAL,
+    nestedScrollAxisLocked: Boolean = true,
+    shouldBlur: Boolean = false,
+    @StyleRes themeResourceId: Int = 0,
+    shouldHideOnUpdating: Boolean = false,
+    stateTransitionIn: EnterTransition = EnterTransition.None,
+    stateTransitionOut: ExitTransition = ExitTransition.None,
+    onServerSideClose: suspend () -> Unit = {},
+    onCompositionLifecycle: (AceEmbeddedCompositionLifecycle) -> Unit = {},
 ) {
-  val overlapState = overlapState as AceEmbeddedOverlapStateImpl
+    val overlapState = overlapState as AceEmbeddedOverlapStateImpl
 
-  var lastSizePx by remember { mutableStateOf(IntSize.Zero) }
-  Box(modifier = modifier.onGloballyPositioned { if (it.size.hasArea()) lastSizePx = it.size }) {
-    val context = LocalContext.current
-    val density = LocalDensity.current
-
-    AceEmbeddedInputsUpdateEffect(
-      sessionState,
-      constraintsModifier,
-      hints,
-      backgroundColor,
-      nestedScrollAxes,
-      nestedScrollAxisLocked,
-      shouldBlur,
-      themeResourceId,
-    ) {
-      Log.i(TAG, "Client-sdk inputs updated [$ACE_EMBEDDED_TAG]")
-      sessionState.connect(context)
-    }
-
-    DisposableEffect(Unit) {
-      Log.d(TAG, "Client-sdk entered composition [$ACE_EMBEDDED_TAG]")
-      onCompositionLifecycle(AceEmbeddedCompositionLifecycle.Enter)
-
-      onDispose {
-        Log.d(TAG, "Client-sdk exited composition [$ACE_EMBEDDED_TAG]")
-        onCompositionLifecycle(AceEmbeddedCompositionLifecycle.Exit)
-        sessionState.cancel()
-      }
-    }
-
-    val uiState by sessionState.uiStateFlow.collectAsState()
-    val visibility = uiState.visibility
-
-    val remoteWidthPx = uiState.size?.widthPx ?: lastSizePx.width
-    val remoteHeightPx = uiState.size?.heightPx ?: lastSizePx.height
-
-    val transientSizeModifier =
-      with(density) {
-        constraintsModifier.sizeIn(
-          minWidth = remoteWidthPx.coerceAtLeast(1).toDp(),
-          minHeight = remoteHeightPx.coerceAtLeast(1).toDp(),
-        )
-      }
-
-    val remoteSizeModifier =
-      with(density) {
-        Modifier.size(
-          width = remoteWidthPx.coerceAtLeast(1).toDp(),
-          height = remoteHeightPx.coerceAtLeast(1).toDp(),
-        )
-      }
-
-    AnimatedVisibility(
-      visible = visibility is Hidden,
-      modifier = constraintsModifier,
-      enter = stateTransitionIn,
-      exit = stateTransitionOut,
-    ) {
-      LaunchedEffect(visibility) {
-        Log.d(TAG, "Client-sdk → visibility Hidden: $visibility [$ACE_EMBEDDED_TAG]")
-      }
-      hiddenContent?.invoke()
-    }
-
-    AnimatedVisibility(
-      visible = visibility.isTransient, // Includes Pending, Retryable, and some Shown states.
-      modifier = transientSizeModifier,
-      enter = stateTransitionIn,
-      exit = stateTransitionOut,
-    ) {
-      LaunchedEffect(visibility) {
-        Log.d(TAG, "Client-sdk → visibility isTransient(): $visibility [$ACE_EMBEDDED_TAG]")
-      }
-      pendingContent?.invoke()
-    }
-
-    AnimatedVisibility(
-      visible = visibility is Error,
-      modifier = constraintsModifier,
-      enter = stateTransitionIn,
-      exit = stateTransitionOut,
-    ) {
-      LaunchedEffect(visibility) {
-        Log.d(TAG, "Client-sdk → visibility Error: $visibility [$ACE_EMBEDDED_TAG]")
-      }
-      errorContent?.invoke()
-    }
-
-    // embedded ACE implements a custom fade in effect in OverlapZOrderEffect.
-    if (visibility is Shown) {
-      // AndroidExternalSurface and OverlapZOrderEffect must be drawn first for transitions to work.
-      Box(modifier = Modifier.zIndex(-1f)) {
-        LaunchedEffect(visibility) {
-          Log.d(TAG, "Client-sdk → visibility Shown: $visibility [$ACE_EMBEDDED_TAG]")
-        }
-
-        AceEmbeddedScrollDispatchEffect(sessionState)
-        AceEmbeddedOverlapDetectionEffect(remoteSizeModifier, overlapState)
-
-        AndroidExternalSurface(
-          modifier = remoteSizeModifier,
-          isOpaque = false,
-          zOrder = overlapState.zOrder,
-          onReset = {
-            onCompositionLifecycle(AceEmbeddedCompositionLifecycle.Reset)
-            sessionState.cancel()
-          },
-        ) { surfaceView ->
-          onCompositionLifecycle(AceEmbeddedCompositionLifecycle.Attach)
-
-          onSurface { _, _, _ ->
-            if (surfaceView.childSurfacePackage == null) {
-              surfaceView.setChildSurfacePackage(visibility.surfacePackage)
+    var lastSizePx by remember { mutableStateOf(IntSize.Zero) }
+    Box(
+        modifier =
+            modifier.onGloballyPositioned {
+                if (it.size.hasArea() && lastSizePx != it.size) {
+                    Log.v(
+                        TAG,
+                        "Client-sdk onGloballyPositioned: size = ${it.size} [$ACE_EMBEDDED_TAG]",
+                    )
+                    lastSizePx = it.size
+                }
             }
-          }
+    ) {
+        val context = LocalContext.current
+        val density = LocalDensity.current
+
+        AceEmbeddedInputsUpdateEffect(
+            sessionState,
+            constraintsModifier,
+            hints,
+            backgroundColor,
+            nestedScrollAxes,
+            nestedScrollAxisLocked,
+            shouldBlur,
+            themeResourceId,
+            LocalConfiguration.current,
+        ) {
+            Log.i(TAG, "Client-sdk inputs updated [$ACE_EMBEDDED_TAG]")
+            sessionState.connect(context)
         }
 
-        AceEmbeddedOverlapZOrderEffect(
-          sessionState,
-          remoteSizeModifier,
-          overlapState,
-          backgroundColor,
-          shouldHideOnUpdating,
-        )
-      }
-    }
+        DisposableEffect(Unit) {
+            Log.d(TAG, "Client-sdk entered composition [$ACE_EMBEDDED_TAG]")
+            onCompositionLifecycle(AceEmbeddedCompositionLifecycle.Enter)
 
-    if (visibility is Retryable) {
-      LaunchedEffect(visibility) {
-        Log.d(TAG, "Client-sdk → visibility Retryable: $visibility [$ACE_EMBEDDED_TAG]")
-      }
-      LaunchedEffect(Unit) { sessionState.connect(context) }
+            onDispose {
+                Log.d(TAG, "Client-sdk exited composition [$ACE_EMBEDDED_TAG]")
+                onCompositionLifecycle(AceEmbeddedCompositionLifecycle.Exit)
+                sessionState.close(ClientSideCancelException())
+            }
+        }
+
+        val uiState by sessionState.uiStateFlow.collectAsState()
+        val visibility = uiState.visibility
+
+        val remoteWidthPx = uiState.size?.widthPx ?: lastSizePx.width
+        val remoteHeightPx = uiState.size?.heightPx ?: lastSizePx.height
+
+        val transientSizeModifier =
+            with(density) {
+                constraintsModifier.sizeIn(
+                    minWidth = remoteWidthPx.coerceAtLeast(1).toDp(),
+                    minHeight = remoteHeightPx.coerceAtLeast(1).toDp(),
+                )
+            }
+
+        val remoteSizeModifier =
+            with(density) {
+                Modifier.size(
+                    width = remoteWidthPx.coerceAtLeast(1).toDp(),
+                    height = remoteHeightPx.coerceAtLeast(1).toDp(),
+                )
+            }
+
+        AnimatedVisibility(
+            visible = visibility is Hidden,
+            modifier = constraintsModifier,
+            enter = stateTransitionIn,
+            exit = stateTransitionOut,
+        ) {
+            hiddenContent?.invoke()
+        }
+
+        AnimatedVisibility(
+            visible = visibility is Pending || visibility is Retryable || visibility is Suspended,
+            modifier = transientSizeModifier,
+            enter = stateTransitionIn,
+            exit = stateTransitionOut,
+        ) {
+            pendingContent?.invoke()
+        }
+
+        AnimatedVisibility(
+            visible = visibility is Error,
+            modifier = constraintsModifier,
+            enter = stateTransitionIn,
+            exit = stateTransitionOut,
+        ) {
+            errorContent?.invoke()
+        }
+
+        // embedded ACE implements a custom fade in effect in OverlapZOrderEffect.
+        if (visibility is Shown) {
+            // AndroidExternalSurface and OverlapZOrderEffect must be drawn first for transitions to
+            // work.
+            Box(modifier = Modifier.zIndex(-1f)) {
+                AceEmbeddedScrollDispatchEffect(sessionState)
+                AceEmbeddedOverlapDetectionEffect(remoteSizeModifier, overlapState)
+
+                AndroidExternalSurface(
+                    modifier = remoteSizeModifier,
+                    isOpaque = false,
+                    zOrder = overlapState.zOrder,
+                    onReset = {
+                        onCompositionLifecycle(AceEmbeddedCompositionLifecycle.Reset)
+                        sessionState.close(ClientSideCancelException())
+                    },
+                ) { surfaceView ->
+                    onCompositionLifecycle(AceEmbeddedCompositionLifecycle.Attach)
+
+                    onSurface { _, _, _ ->
+                        if (surfaceView.childSurfacePackage == null) {
+                            surfaceView.setChildSurfacePackage(visibility.surfacePackage)
+                        }
+                    }
+                }
+
+                AceEmbeddedOverlapZOrderEffect(
+                    sessionState,
+                    remoteSizeModifier,
+                    overlapState,
+                    backgroundColor,
+                    shouldHideOnUpdating,
+                )
+            }
+        }
+
+        LaunchedEffect(visibility) {
+            Log.d(TAG, "Client-sdk → visibility: $visibility [$ACE_EMBEDDED_TAG]")
+
+            when (visibility) {
+                is Shown.ServerClosing -> {
+                    onServerSideClose()
+                    sessionState.close(ServerSideCloseException())
+                }
+                is Retryable -> {
+                    sessionState.connect(context)
+                }
+                else -> {}
+            }
+        }
     }
-  }
 }
 
 private fun IntSize.hasArea(): Boolean = width > 1 && height > 1
@@ -290,18 +306,18 @@ private const val TAG = "AceEmbeddedSurfaceView"
  * [AceEmbeddedSessionState.uiStateFlow] instead.
  */
 enum class AceEmbeddedCompositionLifecycle {
-  /** The [AceEmbeddedSurfaceView] has entered the composition hierarchy. */
-  Enter,
-  /** The [AceEmbeddedSurfaceView] has been attached to the window. */
-  Attach,
-  /**
-   * The [AceEmbeddedSurfaceView] is about to be attached to the composition hierarchy in a
-   * different context than its original creation.
-   */
-  Reset,
-  /**
-   * The [AceEmbeddedSurfaceView] has exited the composition hierarchy entirely and will not be
-   * reused again.
-   */
-  Exit,
+    /** The [AceEmbeddedSurfaceView] has entered the composition hierarchy. */
+    Enter,
+    /** The [AceEmbeddedSurfaceView] has been attached to the window. */
+    Attach,
+    /**
+     * The [AceEmbeddedSurfaceView] is about to be attached to the composition hierarchy in a
+     * different context than its original creation.
+     */
+    Reset,
+    /**
+     * The [AceEmbeddedSurfaceView] has exited the composition hierarchy entirely and will not be
+     * reused again.
+     */
+    Exit,
 }

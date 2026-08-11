@@ -39,7 +39,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.android.personalcontext.ace.visualizer.R
 import com.android.personalcontext.ace.visualizer.templates.LocalInsightEventReporter
 import com.android.personalcontext.ace.visualizer.templates.LocalPublishedContextInsight
 import com.android.personalcontext.ace.visualizer.templates.LocalRenderToken
@@ -55,65 +57,76 @@ private const val TAG = "CallFeedback"
  *   double-logging. Should only be true iff feedbackInsight is a separate insight from the rest of
  *   the component it is a part of
  */
+// TODO(b/542852414): Clean up temporary stringResource accessibility labels once CardInsight
+// migration lands in 26Q4.
 @Composable
 internal fun FeedbackButtons(feedbackInsight: ContextInsight, shouldReportEvent: Boolean = false) {
-  val context = LocalContext.current
-  val insightEventReporter = LocalInsightEventReporter.current
-  val publishedInsight = LocalPublishedContextInsight.current
-  val renderToken = LocalRenderToken.current
+    val context = LocalContext.current
+    val insightEventReporter = LocalInsightEventReporter.current
+    val publishedInsight = LocalPublishedContextInsight.current
+    val renderToken = LocalRenderToken.current
 
-  val personalContextManager = remember {
-    context.getSystemService(PersonalContextManager::class.java)
-  }
-
-  fun reportEvent(event: Int) {
-    with(insightEventReporter) {
-      personalContextManager?.reportChildInsightEvent(
-        publishedInsight,
-        feedbackInsight,
-        event,
-        renderToken,
-      )
+    val personalContextManager = remember {
+        context.getSystemService(PersonalContextManager::class.java)
     }
-  }
 
-  LaunchedEffect(Unit) {
-    if (shouldReportEvent) {
-      reportEvent(InsightEvent.EVENT_SHOW)
+    fun reportEvent(event: Int) {
+        with(insightEventReporter) {
+            personalContextManager?.reportChildInsightEvent(
+                publishedInsight,
+                feedbackInsight,
+                event,
+                renderToken,
+            )
+        }
     }
-  }
 
-  Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-    FeedbackButton(
-      modifier = Modifier.testTag("thumbs_up"),
-      icon = Icons.Outlined.ThumbUp,
-      onClick = { reportEvent(InsightEvent.EVENT_USER_FEEDBACK_POSITIVE) },
-    )
-    FeedbackButton(
-      modifier = Modifier.testTag("thumbs_down"),
-      icon = Icons.Outlined.ThumbDown,
-      onClick = { reportEvent(InsightEvent.EVENT_USER_FEEDBACK_NEGATIVE) },
-    )
-  }
+    LaunchedEffect(feedbackInsight, shouldReportEvent) {
+        if (shouldReportEvent) {
+            reportEvent(InsightEvent.EVENT_SHOW)
+        }
+    }
+
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FeedbackButton(
+            modifier = Modifier.testTag("thumbs_up"),
+            icon = Icons.Outlined.ThumbUp,
+            contentDescription =
+                stringResource(R.string.attribution_thumbs_up_button_content_description),
+            onClick = { reportEvent(InsightEvent.EVENT_USER_FEEDBACK_POSITIVE) },
+        )
+        FeedbackButton(
+            modifier = Modifier.testTag("thumbs_down"),
+            icon = Icons.Outlined.ThumbDown,
+            contentDescription =
+                stringResource(R.string.attribution_thumbs_down_button_content_description),
+            onClick = { reportEvent(InsightEvent.EVENT_USER_FEEDBACK_NEGATIVE) },
+        )
+    }
 }
 
 /** A single feedback button (ie. thumbs up or thumbs down). */
 @Composable
-private fun FeedbackButton(modifier: Modifier = Modifier, icon: ImageVector, onClick: () -> Unit) {
-  IconButton(modifier = modifier, onClick = onClick) {
-    Icon(
-      imageVector = icon,
-      contentDescription = null,
-      modifier = Modifier.size(24.dp),
-      tint = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-  }
+private fun FeedbackButton(
+    modifier: Modifier = Modifier,
+    icon: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+) {
+    IconButton(modifier = modifier, onClick = onClick) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            modifier = Modifier.size(24.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 private val ContextInsight.details: InsightDisplayDetails?
-  get() =
-    when (this) {
-      is DisplayInsight -> this.details
-      is ActionableInsight -> this.displayDetails
-      else -> null
-    }
+    get() =
+        when (this) {
+            is DisplayInsight -> this.details
+            is ActionableInsight -> this.displayDetails
+            else -> null
+        }

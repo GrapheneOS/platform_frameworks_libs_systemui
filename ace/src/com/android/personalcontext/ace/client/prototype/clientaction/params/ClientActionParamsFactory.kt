@@ -16,7 +16,9 @@
 package com.android.personalcontext.ace.client.prototype.clientaction.params
 
 import android.os.Bundle
+import com.android.personalcontext.ace.client.prototype.clientaction.params.blueflax.BlueflaxParams
 import com.android.personalcontext.ace.client.prototype.clientaction.params.fullscreenrequest.FullScreenRequestParams
+import com.android.personalcontext.ace.client.prototype.clientaction.params.hidekeyboard.HideKeyboardParams
 import com.android.personalcontext.ace.client.prototype.clientaction.params.sharelivelocation.ShareLiveLocationParams
 import com.android.personalcontext.ace.client.prototype.clientaction.params.sharephoto.SharePhotoParams
 import com.android.personalcontext.ace.client.prototype.clientaction.params.showcards.ShowCardsParams
@@ -24,21 +26,23 @@ import com.android.personalcontext.ace.client.prototype.clientaction.params.text
 
 /** Central factory to reconstruct ClientActionParams using ID mapping. */
 object ClientActionParamsFactory {
-  fun create(bundle: Bundle): ClientActionParams {
-    val uid = bundle.getInt(ClientActionParams.PARAM_ID_KEY)
-    val id = ClientActionParamId.entries.find { it.uid == uid } ?: ClientActionParamId.UNKNOWN
+    fun create(bundle: Bundle): ClientActionParams {
+        val uid = bundle.getInt(ClientActionParams.PARAM_ID_KEY)
+        val id = ClientActionParamId.entries.find { it.uid == uid } ?: ClientActionParamId.UNKNOWN
 
-    // Get the creator polymorphically, matching the PrototypeInsightUtils style
-    val creator: ClientActionParams.Creator =
-      when (id) {
-        ClientActionParamId.SHARE_PHOTO -> SharePhotoParams
-        ClientActionParamId.SHOW_CARDS -> ShowCardsParams
-        ClientActionParamId.FULL_SCREEN_REQUEST -> FullScreenRequestParams
-        ClientActionParamId.TEXT_PASTE -> TextPasteParams
-        ClientActionParamId.SHARE_LIVE_LOCATION -> ShareLiveLocationParams
-        ClientActionParamId.UNKNOWN -> UnknownParams
-      }
+        // Get the creator polymorphically, matching the PrototypeInsightUtils style
+        val creator: ClientActionParams.Creator =
+            when (id) {
+                ClientActionParamId.SHARE_PHOTO -> SharePhotoParams
+                ClientActionParamId.SHOW_CARDS -> ShowCardsParams
+                ClientActionParamId.FULL_SCREEN_REQUEST -> FullScreenRequestParams
+                ClientActionParamId.TEXT_PASTE -> TextPasteParams
+                ClientActionParamId.SHARE_LIVE_LOCATION -> ShareLiveLocationParams
+                ClientActionParamId.HIDE_KEYBOARD -> HideKeyboardParams
+                ClientActionParamId.BLUEFLAX -> BlueflaxParams
+                ClientActionParamId.UNKNOWN -> UnknownParams
+            }
 
-    return creator.create(bundle)
-  }
+        return creator.create(bundle)
+    }
 }
