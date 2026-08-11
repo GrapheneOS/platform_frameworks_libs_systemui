@@ -560,7 +560,7 @@ fun ActionList(
     ) {
         if (showEducation && expanded) {
             AnimatedVisibility(
-                visible = progress == 1f,
+                visible = progress >= 1f,
                 enter = fadeIn() + scaleIn(),
                 exit = fadeOut() + scaleOut(),
             ) {
