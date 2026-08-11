@@ -358,7 +358,6 @@ private fun NavBarAmbientCue(
         onCloseEducation = { viewModel.disableFirstTimeHint() },
         onAnimationStateChange = onAnimationStateChange,
         includeSmartScrim = !viewModel.isDesktopFormFactor,
-        isImeVisible = viewModel.isImeVisible,
     )
 }
 
