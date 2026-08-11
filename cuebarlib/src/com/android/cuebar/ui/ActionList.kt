@@ -143,16 +143,17 @@ fun ActionList(
     val scrimVerticalPadding = 32.dp
     val scrimHorizontalPadding = 42.dp
     val landscapeMode = !portrait && !taskBarMode
-    val smartScrimAlpha by
-        animateFloatAsState(
-            if (expanded) {
-                0.25f
-            } else if (visible) {
-                0.15f
-            } else {
-                0f
-            }
+    val smartScrimAlphaAnim = remember { Animatable(0f) }
+
+    LaunchedEffect(visible, expanded) {
+        val target = if (expanded) 0.25f else if (visible) 0.15f else 0f
+        val delay = if (visible && !expanded && smartScrimAlphaAnim.value == 0f) 200 else 0
+        smartScrimAlphaAnim.animateTo(
+            targetValue = target,
+            animationSpec = tween(500, delayMillis = delay),
         )
+    }
+    val smartScrimAlpha = smartScrimAlphaAnim.value
 
     val scaleStiffnessMultiplier = 1000
     val scaleDampingRatio = 0.83f
