@@ -179,7 +179,6 @@ fun Modifier.debugMotionSpecGraph(
  * @param outputRange The range of the output (y) axis.
  * @param maxAgeMillis Max age of the elements in the history trail.
  */
-@Composable
 fun Modifier.debugMotionValueGraph(
     motionValue: MotionValueState,
     color: Color,
