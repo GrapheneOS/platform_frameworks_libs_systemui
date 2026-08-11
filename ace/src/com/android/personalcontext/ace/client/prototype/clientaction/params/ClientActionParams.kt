@@ -21,42 +21,44 @@ import com.android.personalcontext.ace.common.ClientActionParameters
 
 /** Unique identifier for each type of ClientActionParams. */
 enum class ClientActionParamId(val uid: Int) {
-  UNKNOWN(0),
-  SHARE_PHOTO(1),
-  SHOW_CARDS(2),
-  FULL_SCREEN_REQUEST(3),
-  TEXT_PASTE(4),
-  SHARE_LIVE_LOCATION(5),
+    UNKNOWN(0),
+    SHARE_PHOTO(1),
+    SHOW_CARDS(2),
+    FULL_SCREEN_REQUEST(3),
+    TEXT_PASTE(4),
+    SHARE_LIVE_LOCATION(5),
+    HIDE_KEYBOARD(6),
+    BLUEFLAX(7),
 }
 
 /** Base class for Bundle-backed ClientActionParams. */
 abstract class ClientActionParams : ClientActionParameters {
-  /** Unique identifier for each type of ClientActionParams. */
-  abstract val id: ClientActionParamId
+    /** Unique identifier for each type of ClientActionParams. */
+    abstract val id: ClientActionParamId
 
-  fun exportDataToBundle(bundle: Bundle) {
-    bundle.putInt(PARAM_ID_KEY, id.uid)
-    writeToBundle(bundle)
-  }
+    fun exportDataToBundle(bundle: Bundle) {
+        bundle.putInt(PARAM_ID_KEY, id.uid)
+        writeToBundle(bundle)
+    }
 
-  /** Subclasses can override this to add their own data to the bundle. */
-  protected open fun writeToBundle(bundle: Bundle) {}
+    /** Subclasses can override this to add their own data to the bundle. */
+    protected open fun writeToBundle(bundle: Bundle) {}
 
-  interface Creator {
-    fun create(bundle: Bundle): ClientActionParams
-  }
+    interface Creator {
+        fun create(bundle: Bundle): ClientActionParams
+    }
 
-  companion object {
-    @VisibleForTesting(otherwise = VisibleForTesting.PACKAGE_PRIVATE)
-    const val PARAM_ID_KEY = "PARAM_ID"
-  }
+    companion object {
+        @VisibleForTesting(otherwise = VisibleForTesting.PACKAGE_PRIVATE)
+        const val PARAM_ID_KEY = "PARAM_ID"
+    }
 }
 
 /** Fallback params for unknown client actions. */
 class UnknownParams : ClientActionParams() {
-  override val id = ClientActionParamId.UNKNOWN
+    override val id = ClientActionParamId.UNKNOWN
 
-  companion object : ClientActionParams.Creator {
-    override fun create(bundle: Bundle): UnknownParams = UnknownParams()
-  }
+    companion object : ClientActionParams.Creator {
+        override fun create(bundle: Bundle): UnknownParams = UnknownParams()
+    }
 }

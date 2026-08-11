@@ -32,6 +32,7 @@ import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedZOrderO
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedZOrderOverrideValue.ForceBehind
 import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedZOrderOverrideValue.ForceOnTop
 import com.android.personalcontext.ace.client.clientsdk.utils.NullableRect
+import java.util.UUID
 
 /**
  * Manages the Z-order compositing state of an [AceEmbeddedSurfaceView].
@@ -44,102 +45,123 @@ import com.android.personalcontext.ace.client.clientsdk.utils.NullableRect
  */
 sealed interface AceEmbeddedOverlapState {
 
-  /**
-   * The overlap behavior of the [AceEmbeddedSurfaceView], defining how the surface behaves when the
-   * bounds of the composable intersect with any overlap zones
-   */
-  var overlapBehavior: AceEmbeddedOverlapBehavior
+    /**
+     * The overlap behavior of the [AceEmbeddedSurfaceView], defining how the surface behaves when
+     * the bounds of the composable intersect with any overlap zones
+     */
+    var overlapBehavior: AceEmbeddedOverlapBehavior
 
-  /**
-   * The insets relative to each edge of the
-   * [root layout coordinates][androidx.compose.ui.layout.findRootCoordinates] where the
-   * [AceEmbeddedSurfaceView] should not overlap.
-   *
-   * To disable overlap detection for a specific edge, assign `null` to that edge's inset.
-   */
-  var overlapInsets: NullableRect
+    /**
+     * The insets relative to each edge of the
+     * [root layout coordinates][androidx.compose.ui.layout.findRootCoordinates] where the
+     * [AceEmbeddedSurfaceView] should not overlap.
+     *
+     * To disable overlap detection for a specific edge, assign `null` to that edge's inset.
+     */
+    var overlapInsets: NullableRect
 
-  /** Animation spec for fading in. */
-  var fadeInAnimationSpec: AnimationSpec<Float>
+    /** Animation spec for fading in. */
+    var fadeInAnimationSpec: AnimationSpec<Float>
 
-  /** Animation spec for fading out. */
-  var fadeOutAnimationSpec: AnimationSpec<Float>
+    /** Animation spec for fading out. */
+    var fadeOutAnimationSpec: AnimationSpec<Float>
 
-  /**
-   * Transient states should set a key/value pair to override the z-order of the
-   * [AceEmbeddedSurfaceView], taking precedence over the behavior of overlap detection.
-   *
-   * If multiple [key]s are set with conflicting values, the order of precedence is [ForceBehind],
-   * then [ForceOnTop], then
-   * [com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedZOrderOverrideValue.None].
-   */
-  fun setZOrderOverride(key: String, value: () -> AceEmbeddedZOrderOverrideValue)
+    /**
+     * Transient states should set a key/value pair to override the z-order of the
+     * [AceEmbeddedSurfaceView], taking precedence over the behavior of overlap detection.
+     *
+     * If multiple [key]s are set with conflicting values, the order of precedence is [ForceBehind],
+     * then [ForceOnTop], then
+     * [com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedZOrderOverrideValue.None].
+     */
+    fun setZOrderOverride(key: String, value: () -> AceEmbeddedZOrderOverrideValue)
 }
 
 /**
  * Implementation of [AceEmbeddedOverlapState], exposing additional state to internal components.
  */
 class AceEmbeddedOverlapStateImpl(
-  initialOverlapBehavior: AceEmbeddedOverlapBehavior,
-  initialOverlapInsets: NullableRect,
+    initialOverlapBehavior: AceEmbeddedOverlapBehavior,
+    initialOverlapInsets: NullableRect,
 ) : AceEmbeddedOverlapState {
 
-  override var overlapBehavior: AceEmbeddedOverlapBehavior by mutableStateOf(initialOverlapBehavior)
+    override var overlapBehavior: AceEmbeddedOverlapBehavior by
+        mutableStateOf(initialOverlapBehavior)
 
-  override var overlapInsets: NullableRect by mutableStateOf(initialOverlapInsets)
+    override var overlapInsets: NullableRect by mutableStateOf(initialOverlapInsets)
 
-  override var fadeInAnimationSpec: AnimationSpec<Float> by mutableStateOf(spring())
+    override var fadeInAnimationSpec: AnimationSpec<Float> by mutableStateOf(spring())
 
-  override var fadeOutAnimationSpec: AnimationSpec<Float> by mutableStateOf(spring())
+    override var fadeOutAnimationSpec: AnimationSpec<Float> by mutableStateOf(spring())
 
-  override fun setZOrderOverride(key: String, value: () -> AceEmbeddedZOrderOverrideValue) {
-    zOrderOverrides[key] = value()
-  }
-
-  /** The backing map for z-order overrides. */
-  private val zOrderOverrides: MutableMap<String, AceEmbeddedZOrderOverrideValue> =
-    mutableStateMapOf()
-
-  /**
-   * Calculates and remembers the current desired z-order of the [AceEmbeddedSurfaceView].
-   *
-   * The z-order impacts whether the DUI session can receive touches, and whether the DUI session
-   * draws over all other overlapping native UI.
-   */
-  val zOrder: AndroidExternalSurfaceZOrder by derivedStateOf {
-    when {
-      zOrderOverrides.values.any { it is ForceBehind } -> Behind
-      zOrderOverrides.values.any { it is ForceOnTop } -> OnTop
-      else -> overlapZOrder
+    override fun setZOrderOverride(key: String, value: () -> AceEmbeddedZOrderOverrideValue) {
+        zOrderOverrides[key] = value()
     }
-  }
 
-  /** Whether the [AceEmbeddedSurfaceView] is currently overlapping with any overlap zones. */
-  var isOverlapping: Boolean by mutableStateOf(false)
+    /** The backing map for z-order overrides. */
+    private val zOrderOverrides: MutableMap<String, AceEmbeddedZOrderOverrideValue> =
+        mutableStateMapOf()
 
-  /**
-   * The resolved z-order of the [AceEmbeddedSurfaceView] after overlap detection and taking into
-   * account any animations.
-   */
-  var overlapZOrder: AndroidExternalSurfaceZOrder by mutableStateOf(OnTop)
+    /**
+     * Calculates and remembers the current desired z-order of the [AceEmbeddedSurfaceView].
+     *
+     * The z-order impacts whether the DUI session can receive touches, and whether the DUI session
+     * draws over all other overlapping native UI.
+     */
+    val zOrder: AndroidExternalSurfaceZOrder by derivedStateOf {
+        when {
+            zOrderOverrides.values.any { it is ForceBehind } -> Behind
+            zOrderOverrides.values.any { it is ForceOnTop } -> OnTop
+            else -> overlapZOrder
+        }
+    }
 
-  override fun toString(): String {
-    return """
+    /** Whether the [AceEmbeddedSurfaceView] is currently overlapping with any overlap zones. */
+    var isOverlapping: Boolean by mutableStateOf(false)
+
+    /**
+     * The resolved z-order of the [AceEmbeddedSurfaceView] after overlap detection and taking into
+     * account any animations.
+     */
+    var overlapZOrder: AndroidExternalSurfaceZOrder by mutableStateOf(OnTop)
+
+    override fun toString(): String {
+        return """
       OverlapState(overlapBehavior=$overlapBehavior, zOrder=${zOrder.toDebugString()}) {
         [overlapZOrder=${overlapZOrder.toDebugString()}, overlapInsets=$overlapInsets, isOverlapping=$isOverlapping],
         [zOrderOverrides=$zOrderOverrides],
       }
     """
-      .trimIndent()
-  }
-
-  private fun AndroidExternalSurfaceZOrder.toDebugString(): String {
-    return when (this) {
-      Behind -> "Behind"
-      OnTop -> "OnTop"
-      else -> "Unknown"
+            .trimIndent()
     }
-  }
+
+    private fun AndroidExternalSurfaceZOrder.toDebugString(): String {
+        return when (this) {
+            Behind -> "Behind"
+            OnTop -> "OnTop"
+            else -> "Unknown"
+        }
+    }
+}
+
+/**
+ * Temporarily overrides the z-order of the [AceEmbeddedSurfaceView] for the duration of the suspend
+ * fun [block].
+ *
+ * @param value The temporary z-order override value.
+ * @param block The suspend block to execute with the override in place.
+ */
+suspend fun AceEmbeddedOverlapState.withZOrderOverride(
+    value: AceEmbeddedZOrderOverrideValue,
+    block: suspend () -> Unit,
+) {
+    val key = UUID.randomUUID().toString()
+    try {
+        setZOrderOverride(key) { value }
+        block()
+    } finally {
+        setZOrderOverride(key) { AceEmbeddedZOrderOverrideValue.None }
+    }
 }
 
 /**
@@ -155,13 +177,13 @@ class AceEmbeddedOverlapStateImpl(
  */
 @Composable
 fun rememberOverlapState(
-  initialOverlapBehavior: AceEmbeddedOverlapBehavior,
-  initialOverlapInsets: NullableRect = NullableRect.Companion.Empty,
+    initialOverlapBehavior: AceEmbeddedOverlapBehavior,
+    initialOverlapInsets: NullableRect = NullableRect.Companion.Empty,
 ): AceEmbeddedOverlapState {
-  return remember {
-    AceEmbeddedOverlapStateImpl(
-      initialOverlapBehavior = initialOverlapBehavior,
-      initialOverlapInsets = initialOverlapInsets,
-    )
-  }
+    return remember {
+        AceEmbeddedOverlapStateImpl(
+            initialOverlapBehavior = initialOverlapBehavior,
+            initialOverlapInsets = initialOverlapInsets,
+        )
+    }
 }

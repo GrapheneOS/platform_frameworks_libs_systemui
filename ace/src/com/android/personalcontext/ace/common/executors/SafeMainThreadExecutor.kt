@@ -13,20 +13,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.android.personalcontext.ace.visualizer.templates.call
+package com.android.personalcontext.ace.common.executors
 
-import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.ui.graphics.Color
-import com.android.personalcontext.ace.visualizer.compat.InsightGridCompat
+import javax.inject.Qualifier
 
-val LocalInsightGridCompat =
-  compositionLocalOf<InsightGridCompat> {
-    error("[CallEmbedded] #LocalInsightGridCompat InsightGridCompat not provided")
-  }
-
-data class CallWidgetBackgrounds(
-  val widgetBackground: Color = Color.Unspecified,
-  val cardBackground: Color = Color.Unspecified,
-)
-
-val LocalCallWidgetBackgrounds = compositionLocalOf { CallWidgetBackgrounds() }
+/**
+ * Qualifier for an [Executor][java.util.concurrent.Executor] designed for executing callbacks
+ * safely on the main thread.
+ *
+ * Implementations ensure that exceptions thrown by tasks do not crash the process, typically by
+ * catching them and logging them.
+ */
+@Qualifier @Retention(AnnotationRetention.BINARY) annotation class SafeMainThreadExecutor

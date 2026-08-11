@@ -11,7 +11,17 @@ android_library {
     manifest: "AndroidManifest.xml",
     static_libs: [
         "androidx.annotation_annotation",
+        "androidx.compose.foundation_foundation",
+        "androidx.compose.runtime_runtime",
+        "androidx.compose.ui_ui",
+        "androidx.compose.ui_ui-geometry",
         "androidx.compose.ui_ui-graphics",
+        "androidx.compose.ui_ui-unit",
         "androidx.core_core",
+        "dagger2",
+        "jsr330",
+        "kotlinx_coroutines_android",
+        "kotlinx_coroutines",
+        "libprotobuf-java-lite",
     ],
 }

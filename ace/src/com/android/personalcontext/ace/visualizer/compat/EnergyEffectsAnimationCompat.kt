@@ -17,49 +17,41 @@
 
 package com.android.personalcontext.ace.visualizer.compat
 
+import android.graphics.drawable.Drawable
+import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.Color
 
 interface EnergyEffectsAnimationCompat {
-  /** The style of the energy effects animation. */
-  enum class AnimationStyle {
-    /** An animation style for chips. */
-    CHIP,
-    /** An animation style for cards. */
-    CARD,
-  }
+    /**
+     * Modifier that applies the energy effects animation to the composable if enabled, otherwise
+     * applies the [fallback] modifier.
+     *
+     * @param spec The spec of the animation.
+     * @param fallback A modifier to apply if the energy effects animation is not enabled.
+     */
+    @Composable
+    fun Modifier.applyEnergyEffectsAnimation(
+        spec: EnergyEffectsAnimationSpec,
+        fallback: @Composable Modifier.() -> Modifier,
+    ): Modifier = this
 
-  /**
-   * Modifier that applies the energy effects animation to the composable if enabled, otherwise
-   * applies the [fallback] modifier.
-   *
-   * @param cornerRadius The corner radius of the composable.
-   * @param strokeColor The stroke color of the composable.
-   * @param style The style of the animation.
-   * @param fallback A modifier to apply if the energy effects animation is not enabled.
-   */
-  @Composable
-  fun applyEnergyEffectsAnimation(
-    cornerRadius: CornerRadius,
-    strokeColor: Color,
-    style: AnimationStyle,
-    fallback: @Composable Modifier.() -> Modifier,
-  ): Modifier = Modifier
+    /**
+     * Modifier that applies the energy effects animation to the composable if enabled, otherwise
+     * returns the original modifier.
+     *
+     * @param spec The spec of the animation.
+     */
+    @Composable
+    fun Modifier.applyEnergyEffectsAnimation(spec: EnergyEffectsAnimationSpec): Modifier =
+        applyEnergyEffectsAnimation(spec = spec, fallback = { this })
 
-  /**
-   * Modifier that applies the energy effects animation to the composable if enabled, otherwise
-   * returns the original modifier.
-   *
-   * @param cornerRadius The corner radius of the composable.
-   * @param strokeColor The stroke color of the composable.
-   * @param style The style of the animation.
-   */
-  @Composable
-  fun applyEnergyEffectsAnimation(
-    cornerRadius: CornerRadius,
-    strokeColor: Color,
-    style: AnimationStyle = AnimationStyle.CHIP,
-  ): Modifier = applyEnergyEffectsAnimation(cornerRadius, strokeColor, style, fallback = { this })
+    /**
+     * Returns a themed [Drawable] that applies the effects animation and starts the animation
+     * sequence, or null if not supported.
+     *
+     * @param view The view to attach the animation to and resolve theme colors/resources.
+     * @param spec The spec of the animation.
+     */
+    fun getAndStartEffectsDrawable(view: View, spec: EnergyEffectsAnimationSpec): Drawable? = null
 }

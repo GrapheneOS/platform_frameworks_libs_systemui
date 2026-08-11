@@ -27,6 +27,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -63,7 +64,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
@@ -71,7 +75,6 @@ import com.android.personalcontext.ace.visualizer.R
 import com.android.personalcontext.ace.visualizer.templates.LocalInsightEventReporter
 import com.android.personalcontext.ace.visualizer.templates.LocalPublishedContextInsight
 import com.android.personalcontext.ace.visualizer.templates.LocalRenderToken
-import com.android.personalcontext.ace.visualizer.templates.call.LocalCallWidgetBackgrounds
 import com.android.personalcontext.ace.visualizer.templates.call.data.CallVisualizerGeneralCard
 import com.android.personalcontext.ace.visualizer.templates.utils.IconOrImage
 import com.android.personalcontext.ace.visualizer.templates.utils.TintableIcon
@@ -85,208 +88,245 @@ private val EXPAND_ICON_SIZE = EXPAND_ICON_CONTENT_SIZE + (EXPAND_ICON_PADDING *
 
 /** Layout for a list of general cards. */
 fun LazyListScope.CallGeneralCardsContainer(
-  cards: List<List<CallVisualizerGeneralCard>>,
-  numGeneralCardsPerSource: Int,
-  useCardContainer: Boolean = false,
+    cards: List<List<CallVisualizerGeneralCard>>,
+    numGeneralCardsPerSource: Int,
+    isLoneGeneralCard: Boolean = false,
+    useCardContainer: Boolean = false,
+    horizontalPadding: Dp = 0.dp,
 ) {
-  // Step 1. Get the general cards that should be displayed
-  val generalCardsToDisplay = getGeneralCardsToDisplay(cards, numGeneralCardsPerSource)
+    // Step 1. Get the general cards that should be displayed
+    val generalCardsToDisplay = getGeneralCardsToDisplay(cards, numGeneralCardsPerSource)
 
-  // Step 2. Flatten the 2-D list into a 1-D list
-  val generalCardsFlattened = generalCardsToDisplay.flatten()
+    // Step 2. Flatten the 2-D list into a 1-D list
+    val generalCardsFlattened = generalCardsToDisplay.flatten()
 
-  itemsIndexed(generalCardsFlattened, key = { _, card -> card.listUuid }) { i, generalCard ->
-    val isFirstCard = i == 0
-    val isLastCard = i == generalCardsFlattened.size - 1
+    itemsIndexed(generalCardsFlattened, key = { _, card -> card.listUuid }) { i, generalCard ->
+        val isFirstCard = i == 0
+        val isLastCard = i == generalCardsFlattened.size - 1
 
-    if (!isFirstCard) {
-      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = 1.dp)
+        if (!isFirstCard) {
+            val cardBackground = LocalCallWidgetBackgrounds.current.cardBackground
+            val containerColor =
+                if (cardBackground != Color.Unspecified) cardBackground else Color.Transparent
+
+            HorizontalDivider(
+                modifier =
+                    Modifier.background(containerColor).padding(horizontal = horizontalPadding),
+                color = MaterialTheme.colorScheme.outlineVariant,
+                thickness = 1.dp,
+            )
+        }
+        CallGeneralCardContainer(
+            card = generalCard,
+            isLoneGeneralCard = isLoneGeneralCard,
+            isFirstCard = isFirstCard,
+            isLastCard = isLastCard,
+            useCardContainer = useCardContainer,
+            horizontalPadding = horizontalPadding,
+        )
     }
-    CallGeneralCardContainer(
-      card = generalCard,
-      isFirstCard = isFirstCard,
-      isLastCard = isLastCard,
-      useCardContainer = useCardContainer,
-    )
-  }
 }
 
 @Composable
 private fun CallGeneralCardContainer(
-  card: CallVisualizerGeneralCard,
-  isFirstCard: Boolean,
-  isLastCard: Boolean,
-  useCardContainer: Boolean,
+    card: CallVisualizerGeneralCard,
+    isLoneGeneralCard: Boolean,
+    isFirstCard: Boolean,
+    isLastCard: Boolean,
+    useCardContainer: Boolean,
+    horizontalPadding: Dp,
 ) {
-  val cardBackground = LocalCallWidgetBackgrounds.current.cardBackground
-  val containerColor =
-    if (cardBackground != Color.Unspecified) cardBackground else Color.Transparent
+    val cardBackground = LocalCallWidgetBackgrounds.current.cardBackground
+    val containerColor =
+        if (cardBackground != Color.Unspecified) cardBackground else Color.Transparent
 
-  if (useCardContainer) {
-    Card(
-      colors = CardDefaults.cardColors(containerColor = containerColor),
-      shape =
-        RoundedCornerShape(
-          topStart = if (isFirstCard) 24.dp else 0.dp,
-          topEnd = if (isFirstCard) 24.dp else 0.dp,
-          bottomStart = if (isLastCard) 24.dp else 0.dp,
-          bottomEnd = if (isLastCard) 24.dp else 0.dp,
-        ),
-    ) {
-      CallGeneralCardContent(card = card)
+    if (useCardContainer) {
+        Card(
+            colors = CardDefaults.cardColors(containerColor = containerColor),
+            shape =
+                RoundedCornerShape(
+                    topStart = if (isFirstCard) 24.dp else 0.dp,
+                    topEnd = if (isFirstCard) 24.dp else 0.dp,
+                    bottomStart = if (isLastCard) 24.dp else 0.dp,
+                    bottomEnd = if (isLastCard) 24.dp else 0.dp,
+                ),
+        ) {
+            CallGeneralCardContent(
+                card = card,
+                isLoneGeneralCard = isLoneGeneralCard,
+                horizontalPadding = horizontalPadding,
+            )
+        }
+    } else {
+        CallGeneralCardContent(
+            card = card,
+            isLoneGeneralCard = isLoneGeneralCard,
+            horizontalPadding = horizontalPadding,
+        )
     }
-  } else {
-    CallGeneralCardContent(card = card)
-  }
 }
 
 /** Layout for a single general card. */
 @Composable
-private fun CallGeneralCardContent(card: CallVisualizerGeneralCard) {
-  // Metrics logging START
-  val context = LocalContext.current
-  val insightEventReporter = LocalInsightEventReporter.current
-  val publishedInsight = LocalPublishedContextInsight.current
-  val renderToken = LocalRenderToken.current
+private fun CallGeneralCardContent(
+    card: CallVisualizerGeneralCard,
+    isLoneGeneralCard: Boolean,
+    horizontalPadding: Dp,
+) {
+    // Metrics logging START
+    val context = LocalContext.current
+    val insightEventReporter = LocalInsightEventReporter.current
+    val publishedInsight = LocalPublishedContextInsight.current
+    val renderToken = LocalRenderToken.current
 
-  val personalContextManager = remember {
-    context.getSystemService(PersonalContextManager::class.java)
-  }
-
-  fun reportEvent(event: Int) {
-    with(insightEventReporter) {
-      personalContextManager?.reportChildInsightEvent(
-        publishedInsight,
-        card.originalInsight,
-        event,
-        renderToken,
-      )
+    val personalContextManager = remember {
+        context.getSystemService(PersonalContextManager::class.java)
     }
-  }
 
-  var hasReportedImpression by rememberSaveable { mutableStateOf(false) }
-  LaunchedEffect(Unit) {
-    if (!hasReportedImpression) {
-      reportEvent(InsightEvent.EVENT_SHOW)
-      hasReportedImpression = true
+    fun reportEvent(event: Int) {
+        with(insightEventReporter) {
+            personalContextManager?.reportChildInsightEvent(
+                publishedInsight,
+                card.originalInsight,
+                event,
+                renderToken,
+            )
+        }
     }
-  }
 
-  // Metrics logging END
+    var hasReportedImpression by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!hasReportedImpression) {
+            reportEvent(InsightEvent.EVENT_SHOW)
+            hasReportedImpression = true
+        }
+    }
 
-  var isExpanded by rememberSaveable { mutableStateOf(false) }
+    // Metrics logging END
 
-  Column(
-    modifier =
-      Modifier.fillMaxWidth()
-        .semantics(mergeDescendants = true) { this.role = Role.Button }
-        .clickable(
-          interactionSource = remember { MutableInteractionSource() },
-          indication = null,
-          onClick = {
-            isExpanded = !isExpanded
-            Log.i(TAG, "[CallEmbedded] Expand state updated. isExpanded: $isExpanded")
-          },
-        )
-        .padding(16.dp)
-  ) {
-    // Calculate the top padding needed for the date Text to align its top edge with the
-    // title Text.
-    // Only add padding if the title's top offset is larger than the date's.
-    val titleTextStyle = MaterialTheme.typography.titleMedium
-    val dateTextStyle = MaterialTheme.typography.labelSmall
-    val dateTopOffsetSp =
-      ((titleTextStyle.lineHeight.value - dateTextStyle.lineHeight.value) / 2)
-        .coerceAtLeast(0f)
-        .toInt()
-        .sp
-    val dateTopPaddingDp = with(LocalDensity.current) { dateTopOffsetSp.toPx().toDp() }
+    var isExpanded by rememberSaveable { mutableStateOf(isLoneGeneralCard) }
 
-    val titleLineHeightDp = with(LocalDensity.current) { titleTextStyle.lineHeight.toPx().toDp() }
-    val iconTopPaddingDp = ((titleLineHeightDp - EXPAND_ICON_SIZE) / 2).coerceAtLeast(0.dp)
+    Column(
+        modifier =
+            Modifier.fillMaxWidth()
+                .semantics(mergeDescendants = true) { this.role = Role.Button }
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = {
+                        isExpanded = !isExpanded
+                        Log.i(TAG, "[CallEmbedded] Expand state updated. isExpanded: $isExpanded")
+                    },
+                )
+                .padding(vertical = 16.dp, horizontal = horizontalPadding)
+    ) {
+        // Calculate the top padding needed for the date Text to align its top edge with the
+        // title Text.
+        // Only add padding if the title's top offset is larger than the date's.
+        val titleTextStyle = MaterialTheme.typography.titleMedium
+        val dateTextStyle = MaterialTheme.typography.labelSmall
+        val dateTopOffsetSp =
+            ((titleTextStyle.lineHeight.value - dateTextStyle.lineHeight.value) / 2)
+                .coerceAtLeast(0f)
+                .toInt()
+                .sp
+        val dateTopPaddingDp = with(LocalDensity.current) { dateTopOffsetSp.toPx().toDp() }
 
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-      val ICON_SPACING = 16.dp
-      if (card.dataSource != null) {
-        SourceIcon(card.dataSource!!)
-        Spacer(modifier = Modifier.width(ICON_SPACING))
-      } else {
-        // Ensure the detailedText and title are left aligned
-        Spacer(modifier = Modifier.width(24.dp + ICON_SPACING))
-      }
-      Column(modifier = Modifier.weight(1f)) {
+        val titleLineHeightDp =
+            with(LocalDensity.current) { titleTextStyle.lineHeight.toPx().toDp() }
+        val iconTopPaddingDp = ((titleLineHeightDp - EXPAND_ICON_SIZE) / 2).coerceAtLeast(0.dp)
+
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-          Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.Top) {
-            Text(
-              modifier = Modifier.weight(1f, fill = false).animateContentSize(),
-              text = card.title,
-              style = titleTextStyle,
-              color = MaterialTheme.colorScheme.onSurface,
-              maxLines =
-                if (isExpanded) {
-                  2
-                } else {
-                  1
-                },
-              overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(
-              modifier = Modifier.padding(top = dateTopPaddingDp),
-              text = "•",
-              style = dateTextStyle,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(
-              modifier = Modifier.padding(top = dateTopPaddingDp),
-              text = card.date,
-              style = dateTextStyle,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
-          Spacer(modifier = Modifier.width(6.dp))
-          Box(modifier = Modifier.padding(top = iconTopPaddingDp)) {
-            ExpandIcon(isExpanded = isExpanded)
-          }
-        }
-        card.detailedText?.let { detailedText ->
-          Spacer(modifier = Modifier.height(4.dp))
-          Text(
-            modifier = Modifier.fillMaxWidth().animateContentSize(),
-            text = detailedText,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines =
-              if (isExpanded) {
-                4
-              } else {
-                1
-              },
-            overflow = TextOverflow.Ellipsis,
-          )
-        }
-        AnimatedVisibility(visible = isExpanded) {
-          Spacer(modifier = Modifier.height(4.dp))
-
-          Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            card.originalDataSource?.let { dataSource ->
-              DeeplinkText(
-                text = dataSource.title,
-                sourceName = dataSource.appName,
-                remoteAction = dataSource.remoteAction,
-                deeplinkInsight = dataSource.originalInsight,
-              )
+            val ICON_SPACING = 16.dp
+            if (card.dataSource != null) {
+                SourceIcon(card.dataSource!!)
+                Spacer(modifier = Modifier.width(ICON_SPACING))
+            } else {
+                // Ensure the detailedText and title are left aligned
+                Spacer(modifier = Modifier.width(24.dp + ICON_SPACING))
             }
+            Column(modifier = Modifier.weight(1f)) {
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            modifier = Modifier.weight(1f, fill = false).animateContentSize(),
+                            text = card.title,
+                            style =
+                                titleTextStyle.copy(
+                                    lineBreak =
+                                        LineBreak(
+                                            strategy = LineBreak.Strategy.HighQuality,
+                                            strictness = LineBreak.Strictness.Strict,
+                                            wordBreak = LineBreak.WordBreak.Phrase,
+                                        ),
+                                    hyphens = Hyphens.Auto,
+                                ),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines =
+                                if (isExpanded) {
+                                    2
+                                } else {
+                                    1
+                                },
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            modifier = Modifier.padding(top = dateTopPaddingDp),
+                            text = card.date,
+                            style = dateTextStyle,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Box(modifier = Modifier.padding(top = iconTopPaddingDp)) {
+                        ExpandIcon(isExpanded = isExpanded)
+                    }
+                }
+                card.detailedText?.let { detailedText ->
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        modifier = Modifier.fillMaxWidth().animateContentSize(),
+                        text = detailedText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines =
+                            if (isExpanded) {
+                                4
+                            } else {
+                                1
+                            },
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                AnimatedVisibility(visible = isExpanded) {
+                    Spacer(modifier = Modifier.height(16.dp))
 
-            Spacer(modifier = Modifier.weight(1f))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        card.originalDataSource?.let { dataSource ->
+                            DeeplinkText(
+                                text = dataSource.title,
+                                sourceName = dataSource.appName,
+                                remoteAction = dataSource.remoteAction,
+                                deeplinkInsight = null,
+                            )
+                        }
 
-            FeedbackButtons(card.originalInsight)
-          }
+                        Spacer(modifier = Modifier.weight(1f))
+
+                        FeedbackButtons(card.originalInsight)
+                    }
+                }
+            }
         }
-      }
     }
-  }
 }
 
 /**
@@ -295,15 +335,15 @@ private fun CallGeneralCardContent(card: CallVisualizerGeneralCard) {
  */
 @Composable
 private fun SourceIcon(dataSource: RemoteAction) {
-  val context = LocalContext.current
-  val tintableIcon: TintableIcon? =
-    remember(dataSource.icon) {
-      dataSource.icon.loadDrawable(context)?.toBitmap()?.asTintableIcon(false)
-    }
+    val context = LocalContext.current
+    val tintableIcon: TintableIcon? =
+        remember(dataSource.icon) {
+            dataSource.icon.loadDrawable(context)?.toBitmap()?.asTintableIcon(false)
+        }
 
-  if (tintableIcon != null) {
-    IconOrImage(modifier = Modifier.size(24.dp), icon = tintableIcon)
-  }
+    if (tintableIcon != null) {
+        IconOrImage(modifier = Modifier.size(24.dp), icon = tintableIcon)
+    }
 }
 
 /**
@@ -313,21 +353,24 @@ private fun SourceIcon(dataSource: RemoteAction) {
  */
 @Composable
 private fun ExpandIcon(isExpanded: Boolean) {
-  val rotationAngle by animateFloatAsState(targetValue = if (isExpanded) 180f else 0f)
+    val rotationAngle by animateFloatAsState(targetValue = if (isExpanded) 180f else 0f)
 
-  Box(
-    modifier =
-      Modifier.background(color = MaterialTheme.colorScheme.outlineVariant, shape = CircleShape)
-        .padding(EXPAND_ICON_PADDING),
-    contentAlignment = Alignment.Center,
-  ) {
-    MaterialIcon(
-      modifier = Modifier.size(EXPAND_ICON_CONTENT_SIZE).rotate(rotationAngle),
-      painter = painterResource(R.drawable.gs_keyboard_arrow_down_vd_theme_24),
-      contentDescription = null,
-      tint = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-  }
+    Box(
+        modifier =
+            Modifier.background(
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    shape = CircleShape,
+                )
+                .padding(EXPAND_ICON_PADDING),
+        contentAlignment = Alignment.Center,
+    ) {
+        MaterialIcon(
+            modifier = Modifier.size(EXPAND_ICON_CONTENT_SIZE).rotate(rotationAngle),
+            painter = painterResource(R.drawable.gs_keyboard_arrow_down_vd_theme_24),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+        )
+    }
 }
 
 /**
@@ -341,14 +384,16 @@ private fun ExpandIcon(isExpanded: Boolean) {
  * @throws IllegalArgumentException if [numGeneralCardsPerSource] is < 0.
  */
 private fun getGeneralCardsToDisplay(
-  generalCardsAll: List<List<CallVisualizerGeneralCard>>,
-  numGeneralCardsPerSource: Int,
+    generalCardsAll: List<List<CallVisualizerGeneralCard>>,
+    numGeneralCardsPerSource: Int,
 ): List<List<CallVisualizerGeneralCard>> {
-  require(numGeneralCardsPerSource >= 0) { "[CallEmbedded] numGeneralCardsPerSource must be >= 0" }
+    require(numGeneralCardsPerSource >= 0) {
+        "[CallEmbedded] numGeneralCardsPerSource must be >= 0"
+    }
 
-  val filteredGeneralCards = generalCardsAll.map { generalCardsSingleSource ->
-    generalCardsSingleSource.take(numGeneralCardsPerSource)
-  }
+    val filteredGeneralCards = generalCardsAll.map { generalCardsSingleSource ->
+        generalCardsSingleSource.take(numGeneralCardsPerSource)
+    }
 
-  return filteredGeneralCards
+    return filteredGeneralCards
 }

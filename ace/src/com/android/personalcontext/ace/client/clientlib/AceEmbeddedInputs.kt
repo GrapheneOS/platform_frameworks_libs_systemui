@@ -15,6 +15,7 @@
  */
 package com.android.personalcontext.ace.client.clientlib
 
+import android.content.res.Configuration
 import android.graphics.Color
 import android.service.personalcontext.hint.ContextHint
 import androidx.annotation.StyleRes
@@ -22,6 +23,8 @@ import androidx.core.graphics.toColor
 import androidx.core.view.ViewCompat.SCROLL_AXIS_HORIZONTAL
 import androidx.core.view.ViewCompat.SCROLL_AXIS_VERTICAL
 import androidx.core.view.ViewCompat.ScrollAxis
+import com.android.personalcontext.ace.client.prototype.PrototypeHintUtils.toPrototypeHint
+import com.android.personalcontext.ace.common.PrettyPrintUtils.toPrettyPrint
 
 /**
  * Inputs for an ACE Embedded UI session.
@@ -45,29 +48,35 @@ import androidx.core.view.ViewCompat.ScrollAxis
  * @param themeResourceId The custom [android.R.styleable#PersonalContextTheme] to be passed to a
  *   connected visualizer. A visualizer can use this name to look up the theme resource in the
  *   client's resources, which can then be used when creating an embedded surface for the client.
+ * @param configuration The active configuration of the client's resources context (e.g. for
+ *   light/dark mode).
  */
 data class AceEmbeddedInputs(
-  val hints: Set<ContextHint>,
-  val width: AceEmbeddedMeasureSpec,
-  val height: AceEmbeddedMeasureSpec,
-  val backgroundColor: Color,
-  @property:ScrollAxis val nestedScrollAxes: Int,
-  val nestedScrollAxisLocked: Boolean,
-  val shouldBlur: Boolean,
-  @param:StyleRes val themeResourceId: Int,
+    val hints: Set<ContextHint>,
+    val width: AceEmbeddedMeasureSpec,
+    val height: AceEmbeddedMeasureSpec,
+    val backgroundColor: Color,
+    @property:ScrollAxis val nestedScrollAxes: Int,
+    val nestedScrollAxisLocked: Boolean,
+    val shouldBlur: Boolean,
+    @param:StyleRes val themeResourceId: Int,
+    val configuration: Configuration? = null,
 ) {
-  override fun toString(): String {
-    return "AceEmbeddedInputs(" +
-      "hints=[${hints.size} items redacted], " +
-      "width=$width, " +
-      "height=$height, " +
-      "backgroundColor=$backgroundColor, " +
-      "nestedScrollAxes=$nestedScrollAxes, " +
-      "nestedScrollAxisLocked=$nestedScrollAxisLocked, " +
-      "shouldBlur=$shouldBlur, " +
-      "themeResourceId=$themeResourceId" +
-      ")"
-  }
+    override fun toString(): String {
+        val hintTypes = hints.toPrettyPrint { it.toPrototypeHint()?.id?.typeName }
+
+        return "AceEmbeddedInputs(" +
+            "hints=($hintTypes), " +
+            "width=$width, " +
+            "height=$height, " +
+            "backgroundColor=$backgroundColor, " +
+            "nestedScrollAxes=$nestedScrollAxes, " +
+            "nestedScrollAxisLocked=$nestedScrollAxisLocked, " +
+            "shouldBlur=$shouldBlur, " +
+            "themeResourceId=$themeResourceId, " +
+            "configuration=${configuration?.let(System::identityHashCode)}, " +
+            ")"
+    }
 }
 
 /**
@@ -76,13 +85,13 @@ data class AceEmbeddedInputs(
  * This is designed to query for the presence of remote data, but will not actually render anything.
  */
 fun AceEmbeddedBasicInputs(hints: Set<ContextHint>) =
-  AceEmbeddedInputs(
-    hints = hints,
-    width = 1.atMost,
-    height = 1.atMost,
-    backgroundColor = Color.TRANSPARENT.toColor(),
-    nestedScrollAxes = SCROLL_AXIS_HORIZONTAL or SCROLL_AXIS_VERTICAL,
-    nestedScrollAxisLocked = true,
-    shouldBlur = false,
-    themeResourceId = 0,
-  )
+    AceEmbeddedInputs(
+        hints = hints,
+        width = 1.atMost,
+        height = 1.atMost,
+        backgroundColor = Color.TRANSPARENT.toColor(),
+        nestedScrollAxes = SCROLL_AXIS_HORIZONTAL or SCROLL_AXIS_VERTICAL,
+        nestedScrollAxisLocked = true,
+        shouldBlur = false,
+        themeResourceId = 0,
+    )

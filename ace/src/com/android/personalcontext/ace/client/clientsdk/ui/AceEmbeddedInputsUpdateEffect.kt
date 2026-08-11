@@ -15,6 +15,7 @@
  */
 package com.android.personalcontext.ace.client.clientsdk.ui
 
+import android.content.res.Configuration
 import android.service.personalcontext.hint.ContextHint
 import android.util.Log
 import androidx.annotation.StyleRes
@@ -40,63 +41,66 @@ import com.android.personalcontext.ace.client.clientsdk.state.AceEmbeddedSession
  */
 @Composable
 internal fun AceEmbeddedInputsUpdateEffect(
-  sessionState: AceEmbeddedSessionState,
-  modifier: Modifier,
-  hints: Set<ContextHint>,
-  backgroundColor: Color,
-  @ScrollAxis nestedScrollAxes: Int,
-  nestedScrollAxisLocked: Boolean,
-  shouldBlur: Boolean,
-  @StyleRes themeResourceId: Int,
-  onInputsUpdated: () -> Unit,
+    sessionState: AceEmbeddedSessionState,
+    modifier: Modifier,
+    hints: Set<ContextHint>,
+    backgroundColor: Color,
+    @ScrollAxis nestedScrollAxes: Int,
+    nestedScrollAxisLocked: Boolean,
+    shouldBlur: Boolean,
+    @StyleRes themeResourceId: Int,
+    configuration: Configuration,
+    onInputsUpdated: () -> Unit,
 ) {
-  BoxWithConstraints(modifier = modifier) {
-    val constraints = this.constraints
+    BoxWithConstraints(modifier = modifier) {
+        val constraints = this.constraints
 
-    LaunchedEffect(
-      constraints,
-      hints,
-      backgroundColor,
-      nestedScrollAxes,
-      nestedScrollAxisLocked,
-      shouldBlur,
-      themeResourceId,
-    ) {
-      Log.v(
-        TAG,
-        "AceEmbeddedInputsUpdateEffect hints: $hints, constraints: $constraints, backgroundColor: $backgroundColor, nestedScrollAxes: $nestedScrollAxes, nestedScrollAxisLocked: $nestedScrollAxisLocked,  shouldBlur: $shouldBlur, themeResourceId: $themeResourceId",
-      )
-      sessionState.update(
-        AceEmbeddedInputs(
-          hints = hints,
-          width = constraints.widthMeasureSpec,
-          height = constraints.heightMeasureSpec,
-          backgroundColor = backgroundColor.toColorLong().toColor(),
-          nestedScrollAxes = nestedScrollAxes,
-          nestedScrollAxisLocked = nestedScrollAxisLocked,
-          shouldBlur = shouldBlur,
-          themeResourceId = themeResourceId,
-        )
-      )
-      onInputsUpdated()
+        LaunchedEffect(
+            constraints,
+            hints,
+            backgroundColor,
+            nestedScrollAxes,
+            nestedScrollAxisLocked,
+            shouldBlur,
+            themeResourceId,
+            configuration,
+        ) {
+            Log.v(
+                TAG,
+                "AceEmbeddedInputsUpdateEffect hints: $hints, constraints: $constraints, backgroundColor: $backgroundColor, nestedScrollAxes: $nestedScrollAxes, nestedScrollAxisLocked: $nestedScrollAxisLocked, shouldBlur: $shouldBlur, themeResourceId: $themeResourceId, configuration: ${configuration.let(System::identityHashCode)}",
+            )
+            sessionState.update(
+                AceEmbeddedInputs(
+                    hints = hints,
+                    width = constraints.widthMeasureSpec,
+                    height = constraints.heightMeasureSpec,
+                    backgroundColor = backgroundColor.toColorLong().toColor(),
+                    nestedScrollAxes = nestedScrollAxes,
+                    nestedScrollAxisLocked = nestedScrollAxisLocked,
+                    shouldBlur = shouldBlur,
+                    themeResourceId = themeResourceId,
+                    configuration = configuration,
+                )
+            )
+            onInputsUpdated()
+        }
     }
-  }
 }
 
 private const val TAG = "AceEmbeddedSurfaceView"
 
 private val Constraints.widthMeasureSpec
-  get() =
-    when {
-      hasBoundedWidth && hasFixedWidth -> this.maxWidth.exactly
-      hasBoundedWidth && !hasFixedWidth -> this.maxWidth.atMost
-      else -> this.minWidth.unspecified
-    }
+    get() =
+        when {
+            hasBoundedWidth && hasFixedWidth -> this.maxWidth.exactly
+            hasBoundedWidth && !hasFixedWidth -> this.maxWidth.atMost
+            else -> this.minWidth.unspecified
+        }
 
 private val Constraints.heightMeasureSpec
-  get() =
-    when {
-      hasBoundedHeight && hasFixedHeight -> this.maxHeight.exactly
-      hasBoundedHeight && !hasFixedHeight -> this.maxHeight.atMost
-      else -> this.minHeight.unspecified
-    }
+    get() =
+        when {
+            hasBoundedHeight && hasFixedHeight -> this.maxHeight.exactly
+            hasBoundedHeight && !hasFixedHeight -> this.maxHeight.atMost
+            else -> this.minHeight.unspecified
+        }
