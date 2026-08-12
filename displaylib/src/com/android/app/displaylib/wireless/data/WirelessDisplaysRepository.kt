@@ -19,10 +19,11 @@ package com.android.app.displaylib.wireless.data
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplay
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplayConnectionResult
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplaysUiType
+import kotlinx.coroutines.flow.StateFlow
 
 interface WirelessDisplaysRepository {
 
-    val availableWirelessDisplays: List<WirelessDisplay>
+    val availableWirelessDisplays: StateFlow<List<WirelessDisplay>>
 
     fun registerVisibleUi(type: WirelessDisplaysUiType)
 
