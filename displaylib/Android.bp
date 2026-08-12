@@ -28,5 +28,6 @@ java_library {
         "androidx.compose.runtime_runtime",
     ],
     plugins: ["dagger2-compiler"],
+    enable_ksp: true,
     srcs: ["src/**/*.kt"],
 }
