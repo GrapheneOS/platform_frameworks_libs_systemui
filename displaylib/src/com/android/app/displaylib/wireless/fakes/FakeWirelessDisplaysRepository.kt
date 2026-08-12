@@ -16,6 +16,9 @@
 
 package com.android.app.displaylib.wireless.fakes
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.android.app.displaylib.wireless.data.WirelessDisplaysRepository
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplay
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplayConnectionResult
@@ -31,7 +34,6 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 class FakeWirelessDisplaysRepository(
@@ -43,15 +45,7 @@ class FakeWirelessDisplaysRepository(
 
     var forceConnectionFailures = false
 
-    override val availableWirelessDisplays: MutableStateFlow<List<WirelessDisplay>> =
-        MutableStateFlow(emptyList())
-
-    /** Helper property for tests to easily read or set the list of available devices. */
-    var fakeAvailableDisplays: List<WirelessDisplay>
-        get() = availableWirelessDisplays.value
-        set(value) {
-            availableWirelessDisplays.value = value
-        }
+    override var availableWirelessDisplays by mutableStateOf(emptyList<WirelessDisplay>())
 
     val visibleUiTypes = mutableListOf<WirelessDisplaysUiType>()
 
@@ -59,10 +53,10 @@ class FakeWirelessDisplaysRepository(
         visibleUiTypes += type
 
         // We only perform an active scan for "FULL" ui types
-        if (type == WirelessDisplaysUiType.FULL && availableWirelessDisplays.value.isEmpty()) {
+        if (type == WirelessDisplaysUiType.FULL && availableWirelessDisplays.isEmpty()) {
             coroutineScope.launch {
                 delay(activeScanDelay)
-                availableWirelessDisplays.value = devices
+                availableWirelessDisplays = devices
             }
         }
     }
@@ -72,7 +66,7 @@ class FakeWirelessDisplaysRepository(
     }
 
     override suspend fun connect(displayId: String): WirelessDisplayConnectionResult {
-        if (!availableWirelessDisplays.value.any { it.id == displayId }) {
+        if (!availableWirelessDisplays.any { it.id == displayId }) {
             return Failure("Display with id $displayId not found")
         }
         setConnectionStatus(displayId, CONNECTING)
@@ -93,14 +87,13 @@ class FakeWirelessDisplaysRepository(
         displayId: String,
         connectionStatus: WirelessDisplayConnectionStatus,
     ) {
-        availableWirelessDisplays.value =
-            availableWirelessDisplays.value.map {
-                if (it.id == displayId) {
-                    it.copy(connectionStatus = connectionStatus)
-                } else {
-                    it
-                }
+        availableWirelessDisplays = availableWirelessDisplays.map {
+            if (it.id == displayId) {
+                it.copy(connectionStatus = connectionStatus)
+            } else {
+                it
             }
+        }
     }
 
     companion object {
