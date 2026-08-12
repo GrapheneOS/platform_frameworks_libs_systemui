@@ -22,10 +22,18 @@ import com.android.app.displaylib.wireless.shared.model.WirelessDisplayConnectio
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplayConnectionStatus.CONNECTED
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplayConnectionStatus.CONNECTING
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplaysUiType
+import kotlinx.coroutines.flow.StateFlow
 
 class WirelessDisplaysInteractor(private val repository: WirelessDisplaysRepository) {
 
     val availableWirelessDisplays: List<WirelessDisplay>
+        get() = repository.availableWirelessDisplays.value
+
+    @Deprecated(
+        message =
+            "Prefer availableWirelessDisplays in Compose. Use availableWirelessDisplaysFlow only in non-Compose contexts."
+    )
+    val availableWirelessDisplaysFlow: StateFlow<List<WirelessDisplay>>
         get() = repository.availableWirelessDisplays
 
     val isAnyWirelessDisplayConnected: Boolean
