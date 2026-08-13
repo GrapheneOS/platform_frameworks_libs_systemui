@@ -34,7 +34,7 @@ internal class ViewCaptureAwareWindowManager(
     private val base: WindowManager,
 ) : WindowManagerWrapper(base) {
 
-    private var viewCaptureCloseableMap: MutableMap<View, SafeCloseable> = mutableMapOf()
+    private val viewCaptureCloseableMap: MutableMap<View, SafeCloseable> = mutableMapOf()
 
     override fun addView(view: View, params: ViewGroup.LayoutParams) {
         super.addView(view, params)
