@@ -120,7 +120,7 @@ constructor(
         internal const val TAG = "ViewMotionValue"
     }
 
-    private var debugInspectorRefCount = AtomicInteger(0)
+    private val debugInspectorRefCount = AtomicInteger(0)
 
     private fun onDisposeDebugInspector() {
         if (debugInspectorRefCount.decrementAndGet() == 0) {
