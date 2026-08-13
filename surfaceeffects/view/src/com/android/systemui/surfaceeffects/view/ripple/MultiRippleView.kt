@@ -34,10 +34,6 @@ class MultiRippleView(context: Context?, attrs: AttributeSet?) : View(context, a
     val ripples = ArrayList<RippleAnimation>()
     private val ripplePaint = Paint()
 
-    companion object {
-        private const val TAG = "MultiRippleView"
-    }
-
     override fun onDraw(canvas: Canvas) {
         if (!canvas.isHardwareAccelerated) {
             // Drawing with the ripple shader requires hardware acceleration, so skip if it's
