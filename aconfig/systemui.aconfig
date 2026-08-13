@@ -51,13 +51,6 @@ flag {
 }
 
 flag {
-  name: "enable_ai_clocks"
-  namespace: "systemui"
-  description: "Enables AI clocks functionality"
-  bug: "493645457"
-}
-
-flag {
     name: "enable_ai_clocks_suggestion"
     namespace: "systemui"
     description: "Enables AI clocks suggestion"
