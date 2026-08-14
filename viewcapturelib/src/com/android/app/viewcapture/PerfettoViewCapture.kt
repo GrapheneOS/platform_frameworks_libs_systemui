@@ -161,9 +161,7 @@ internal constructor(private val context: Context, executor: Executor) :
         ++mSerializationCurrentId
         mSerializationCurrentView = mSerializationCurrentView!!.next
 
-        for (i in 0..childCount - 1) {
-            serializeViewsRec(os, id, incrementalState, newInternedStrings)
-        }
+        repeat(childCount) { serializeViewsRec(os, id, incrementalState, newInternedStrings) }
     }
 
     private fun serializeView(
