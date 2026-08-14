@@ -36,7 +36,6 @@ import androidx.compose.ui.node.DelegatingNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.platform.InspectorInfo
-import com.android.systemui.surfaceeffects.compose.RippleEffectNodeElement.Companion
 import com.android.systemui.surfaceeffects.core.turbulencenoise.TurbulenceNoiseAnimationConfig
 import com.android.systemui.surfaceeffects.core.turbulencenoise.TurbulenceNoiseShader
 import com.android.systemui.surfaceeffects.core.turbulencenoise.TurbulenceNoiseShader.Companion.BACKGROUND_UNIFORM
