@@ -36,9 +36,14 @@ data class ActionModel(
     val clientSessionId: String? = null,
     val cardIds: List<String> = emptyList(),
     val contentDescription: CharSequence? = null,
+    /**
+     * The 0-based flat index of the underlying child insight within the PublishedContextInsight
+     * collection, used for reporting item-level ACE impression events.
+     */
+    val index: Int? = null,
 ) {
     companion object {
-        const val VERSION = 6
+        const val VERSION = 7
     }
 }
 

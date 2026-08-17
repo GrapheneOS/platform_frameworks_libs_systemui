@@ -47,8 +47,29 @@ class AmbientCueAceLogger(private val personalContextManager: PersonalContextMan
         if (publishedInsight != null && token != null) {
             val flatIndex =
                 if (childInsight != null) publishedInsight.wrap().flatIndexOf(childInsight) else 0
-            Log.d(TAG, "reportInsightEvent: $event, index: $flatIndex")
-            val packedEvent = event.packValue(flatIndex)
+            reportInsightEvent(event, publishedInsight, token, flatIndex)
+        } else {
+            Log.w(TAG, "reportInsightEvent skipped: publishedInsight or token is null")
+        }
+    }
+
+    /**
+     * Reports an insight event for a specific sub-element by its precomputed flat index.
+     *
+     * @param event The type of event from [InsightEvent].
+     * @param publishedInsight The specific PublishedContextInsight this event pertains to.
+     * @param token The RenderToken associated with the UI state when the event occurred.
+     * @param index The 0-based flat index of the child insight within the collection.
+     */
+    fun reportInsightEvent(
+        event: Int,
+        publishedInsight: PublishedContextInsight?,
+        token: RenderToken?,
+        index: Int,
+    ) {
+        if (publishedInsight != null && token != null) {
+            Log.d(TAG, "reportInsightEvent: $event, index: $index")
+            val packedEvent = event.packValue(index)
             personalContextManager?.reportInsightEvent(publishedInsight, packedEvent, token)
         } else {
             Log.w(TAG, "reportInsightEvent skipped: publishedInsight or token is null")
