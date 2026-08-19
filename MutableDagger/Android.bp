@@ -27,9 +27,6 @@ java_library {
         "src_annotations/**/*.java",
         "src_annotations/**/*.kt",
     ],
-    static_libs: [
-        "kotlin-reflect",
-    ],
     host_supported: true,
 }
 
