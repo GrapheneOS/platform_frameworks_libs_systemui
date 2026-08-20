@@ -357,10 +357,7 @@ public inline fun <T, R> Flow<T>.transformTraced(
 }
 
 /** @see kotlinx.coroutines.flow.filter */
-public inline fun <T> Flow<T>.filterTraced(
-    name: String,
-    crossinline predicate: suspend (T) -> Boolean,
-): Flow<T> {
+public fun <T> Flow<T>.filterTraced(name: String, predicate: suspend (T) -> Boolean): Flow<T> {
     return if (coroutineTracingEnabled) {
         unsafeTransform { value ->
             if (traceCoroutine(name) { predicate(value) }) {
@@ -373,10 +370,7 @@ public inline fun <T> Flow<T>.filterTraced(
 }
 
 /** @see kotlinx.coroutines.flow.map */
-public inline fun <T, R> Flow<T>.mapTraced(
-    name: String,
-    crossinline transform: suspend (value: T) -> R,
-): Flow<R> {
+public fun <T, R> Flow<T>.mapTraced(name: String, transform: suspend (value: T) -> R): Flow<R> {
     return if (coroutineTracingEnabled) {
         unsafeTransform { value ->
             val transformedValue = traceCoroutine(name) { transform(value) }
