@@ -22,17 +22,18 @@ import com.android.app.displaylib.wireless.shared.model.WirelessDisplayConnectio
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplayConnectionStatus.CONNECTED
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplayConnectionStatus.CONNECTING
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplaysUiType
+import kotlinx.coroutines.flow.StateFlow
 
 class WirelessDisplaysInteractor(private val repository: WirelessDisplaysRepository) {
 
-    val availableWirelessDisplays: List<WirelessDisplay>
+    val availableWirelessDisplays: StateFlow<List<WirelessDisplay>>
         get() = repository.availableWirelessDisplays
 
     val isAnyWirelessDisplayConnected: Boolean
-        get() = availableWirelessDisplays.any { it.connectionStatus == CONNECTED }
+        get() = availableWirelessDisplays.value.any { it.connectionStatus == CONNECTED }
 
     val isAnyWirelessDisplayConnecting: Boolean
-        get() = availableWirelessDisplays.any { it.connectionStatus == CONNECTING }
+        get() = availableWirelessDisplays.value.any { it.connectionStatus == CONNECTING }
 
     fun registerVisibleUi(type: WirelessDisplaysUiType) {
         repository.registerVisibleUi(type)

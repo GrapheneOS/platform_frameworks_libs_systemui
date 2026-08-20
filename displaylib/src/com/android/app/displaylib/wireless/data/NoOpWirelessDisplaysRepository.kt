@@ -19,10 +19,14 @@ package com.android.app.displaylib.wireless.data
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplay
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplayConnectionResult
 import com.android.app.displaylib.wireless.shared.model.WirelessDisplaysUiType
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
-/** A placeholder implementation o [WirelessDisplaysRepository] that does nothing. */
+/** A placeholder implementation of [WirelessDisplaysRepository] that does nothing. */
 class NoOpWirelessDisplaysRepository : WirelessDisplaysRepository {
-    override val availableWirelessDisplays = emptyList<WirelessDisplay>()
+    override val availableWirelessDisplays: StateFlow<List<WirelessDisplay>> =
+        MutableStateFlow(emptyList<WirelessDisplay>()).asStateFlow()
 
     override fun registerVisibleUi(type: WirelessDisplaysUiType) {}
 
