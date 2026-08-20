@@ -137,6 +137,13 @@ flag {
 }
 
 flag {
+    name: "large_screen_container_blur"
+    namespace: "systemui"
+    description: "Enables large screen container blur effects"
+    bug: "480122974"
+}
+
+flag {
     name: "launcher_animation_shell_migration"
     namespace: "systemui"
     description: "Migrate old animation APIs to newer shell transition APIs"
