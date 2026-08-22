@@ -163,10 +163,11 @@ constructor(
      * cue, collapses it, suppresses future first-time education hints, and logs the close event.
      */
     fun close() {
+        isSessionStarted = false
+        ambientCueInteractor.reportCloseEvent(currentSessionContext)
         hide()
         disableFirstTimeHint()
         ambientCueLogger.setClickedCloseButtonStatus()
-        ambientCueInteractor.reportCloseEvent(currentSessionContext)
         currentSessionContext = null
     }
 
