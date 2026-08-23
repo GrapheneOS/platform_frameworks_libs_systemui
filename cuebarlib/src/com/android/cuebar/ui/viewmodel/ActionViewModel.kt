@@ -31,6 +31,11 @@ data class ActionViewModel(
     val clientSessionId: String? = null,
     val cardIds: List<String> = emptyList(),
     val contentDescription: CharSequence? = null,
+    /**
+     * The 0-based flat index of the underlying child insight within the PublishedContextInsight
+     * collection, used for reporting item-level ACE impression events.
+     */
+    val index: Int? = null,
 ) {
     companion object {
         const val NAV_BAR_CONTENT_DESCRIPTION_KEY = "navBarContentDescription"

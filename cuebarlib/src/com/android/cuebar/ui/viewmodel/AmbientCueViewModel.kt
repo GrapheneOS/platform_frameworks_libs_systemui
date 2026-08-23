@@ -112,6 +112,7 @@ constructor(
     private var lastRequestedHintId: String? = null
 
     private var isSessionStarted = false
+    private val loggedInsightIndices = mutableSetOf<Int?>()
 
     private val listeners = mutableListOf<AutoCloseable>()
     private var deactivateCueBarJob: Job? = null
@@ -308,6 +309,7 @@ constructor(
 
         if (isRootAttached && !isSessionStarted) {
             isSessionStarted = true
+            loggedInsightIndices.clear()
             var maCount = 0
             var mrCount = 0
             val packageName = taskbarSessionInfo.frontTaskPackageName ?: ""
@@ -320,13 +322,6 @@ constructor(
             }
             ambientCueLogger.setPackageName(packageName)
             ambientCueLogger.setAmbientCueDisplayStatus(maCount, mrCount)
-            currentSessionContext?.let { ctx ->
-                ambientCueAceLogger.reportInsightEvent(
-                    InsightEvent.EVENT_SHOW,
-                    ctx.publishedInsight,
-                    ctx.token,
-                )
-            }
         } else if (!isRootAttached && isSessionStarted) {
             if (globallyFocusedTaskId != targetTaskId) {
                 ambientCueLogger.setLoseFocusMillis()
@@ -381,6 +376,24 @@ constructor(
         isVisible =
             isRootAttached && !taskbarSessionInfo.isOccludedBySystemUi && actions.isNotEmpty()
 
+        if (isVisible) {
+            currentSessionContext?.let { ctx ->
+                actions.forEach { action ->
+                    // Log each visible child insight once per session; unindexed actions (index ==
+                    // null)
+                    // default to flatIndex 0 and deduplicate on null to log exactly once.
+                    if (loggedInsightIndices.add(action.index)) {
+                        ambientCueAceLogger.reportInsightEvent(
+                            InsightEvent.EVENT_SHOW,
+                            ctx.publishedInsight,
+                            ctx.token,
+                            action.index ?: 0,
+                        )
+                    }
+                }
+            }
+        }
+
         if (!isVisible && isExpanded) {
             collapse()
         }
@@ -416,8 +429,12 @@ constructor(
         }
 
         val updateState = {
+            val isSameActionSet = areActionSignaturesEqual(currentUnfilteredActions, newActions)
             currentUnfilteredActions = newActions
             currentSessionContext = actionsBundle.loggingContext
+            if (!isSameActionSet) {
+                loggedInsightIndices.clear()
+            }
             targetTaskId =
                 if (currentUnfilteredActions.isNotEmpty()) {
                     currentUnfilteredActions[0].taskId
@@ -504,6 +521,7 @@ constructor(
                         clientSessionId = action.clientSessionId,
                         cardIds = action.cardIds,
                         contentDescription = action.contentDescription,
+                        index = action.index,
                     )
                 }
                 .toList()
@@ -551,6 +569,23 @@ constructor(
             cueBarPrefs.longPressSeen = false
             // Trigger a recalculation to update the education state immediately
             recalculateStates()
+        }
+    }
+
+    // Returns true if both action lists have identical items based on identity and display
+    // signatures.
+    private fun areActionSignaturesEqual(
+        oldActions: List<ActionModel>,
+        newActions: List<ActionModel>,
+    ): Boolean {
+        if (oldActions.size != newActions.size) {
+            return false
+        }
+        return oldActions.zip(newActions).all { (oldAction, newAction) ->
+            oldAction.clientSessionId == newAction.clientSessionId &&
+                oldAction.actionType == newAction.actionType &&
+                oldAction.index == newAction.index &&
+                oldAction.label == newAction.label
         }
     }
 
