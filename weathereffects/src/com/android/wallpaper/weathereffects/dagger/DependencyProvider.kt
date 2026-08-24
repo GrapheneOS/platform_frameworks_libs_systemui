@@ -18,7 +18,6 @@ package com.android.wallpaper.weathereffects.dagger
 
 import android.app.WallpaperManager
 import android.content.Context
-import android.content.res.Resources
 import dagger.Module
 import dagger.Provides
 import javax.inject.Singleton
@@ -30,17 +29,16 @@ import kotlinx.coroutines.MainCoroutineDispatcher
 @Module
 class DependencyProvider(private val context: Context) {
 
-    @Singleton @Provides fun context(): Context = context
+    @Singleton @Provides fun context() = context
 
     @Singleton
     @Provides
     @MainScope
-    fun mainScope(@Main mainDispatcher: MainCoroutineDispatcher): CoroutineScope =
-        CoroutineScope(mainDispatcher)
+    fun mainScope(@Main mainDispatcher: MainCoroutineDispatcher) = CoroutineScope(mainDispatcher)
 
     @Provides
     @BackgroundScope
-    fun backgroundScope(@Background backgroundDispatcher: CoroutineDispatcher): CoroutineScope =
+    fun backgroundScope(@Background backgroundDispatcher: CoroutineDispatcher) =
         CoroutineScope(backgroundDispatcher)
 
     @Singleton
@@ -53,7 +51,7 @@ class DependencyProvider(private val context: Context) {
     @Background
     fun backgroundDispatcher(): CoroutineDispatcher = Dispatchers.IO
 
-    @Singleton @Provides fun resources(): Resources = context.resources
+    @Singleton @Provides fun resources() = context.resources
 
     @Singleton
     @Provides
