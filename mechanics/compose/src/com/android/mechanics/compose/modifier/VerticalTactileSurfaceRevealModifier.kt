@@ -17,19 +17,18 @@
 package com.android.mechanics.compose.modifier
 
 import androidx.annotation.VisibleForTesting
-import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ApproachLayoutModifierNode
 import androidx.compose.ui.layout.ApproachMeasureScope
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -42,8 +41,10 @@ import androidx.compose.ui.node.DelegatingNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.util.fastCoerceAtLeast
 import androidx.compose.ui.util.fastCoerceAtMost
 import androidx.compose.ui.util.fastCoerceIn
@@ -260,49 +261,74 @@ private class VerticalTactileSurfaceRevealNode(
             }
 
         translationY = (heightLeft / 2f) * direction
-        shape = GenericShape { placeableSize, _ ->
-            val phase2HeightStart = maxHeight * activeEdge.phase2HeightPercentStart
 
-            val phase1MarginXMax =
-                activeEdge.phase1MarginX.toPx().fastCoerceAtMost(phase2HeightStart)
-            val phase1Progress =
-                if (phase2HeightStart > 0f) {
-                    (phase2HeightStart - heightRevealed).fastCoerceAtLeast(0f) / phase2HeightStart
-                } else {
-                    0f
-                }
-            val offsetX = phase1MarginXMax * phase1Progress
-            val offsetY = -heightLeft / 2f
-
-            val rect =
-                Rect(
-                    Offset(offsetX, offsetY),
-                    Size(placeableSize.width - (offsetX * 2f), heightRevealed),
-                )
-
-            val radiusMax = activeEdge.maxCornerSize().toPx().fastCoerceAtMost(maxHeight / 2f)
-            val radius = (heightRevealed / 2f).fastCoerceAtMost(radiusMax)
-
-            animatedValuesForTests?.let {
-                animatedValuesForTests.offsetY = offsetY
-                animatedValuesForTests.height = heightRevealed
-                animatedValuesForTests.radius = radius
-            }
-
-            if (radius != 0f) {
-                addRoundRect(RoundRect(rect, CornerRadius(radius)))
+        val phase2HeightStart = maxHeight * activeEdge.phase2HeightPercentStart
+        val phase1MarginXMax = activeEdge.phase1MarginX.toPx().fastCoerceAtMost(phase2HeightStart)
+        val phase1Progress =
+            if (phase2HeightStart > 0f) {
+                (phase2HeightStart - heightRevealed).fastCoerceAtLeast(0f) / phase2HeightStart
             } else {
-                addRect(rect)
+                0f
             }
+        val offsetX = phase1MarginXMax * phase1Progress
+        val offsetY = -heightLeft / 2f
+
+        val radiusMax = activeEdge.maxCornerSize().toPx().fastCoerceAtMost(maxHeight / 2f)
+        val radius = (heightRevealed / 2f).fastCoerceAtMost(radiusMax)
+
+        animatedValuesForTests?.let {
+            it.offsetY = offsetY
+            it.height = heightRevealed
+            it.radius = radius
         }
+
+        shape =
+            TactileSurfaceRevealShape(
+                offsetX = offsetX,
+                offsetY = offsetY,
+                heightRevealed = heightRevealed,
+                radius = radius,
+            )
 
         val fullyVisibleMinHeight = activeEdge.phase1HeightMin.toPx()
         if (fullyVisibleMinHeight != 0f) {
             val revealAlpha = (heightRevealed / fullyVisibleMinHeight).fastCoerceAtLeast(0f)
             if (revealAlpha < 1f) {
                 alpha = revealAlpha
-                compositingStrategy = CompositingStrategy.ModulateAlpha
             }
+        }
+    }
+}
+
+/**
+ * A zero-allocation [Shape] that provides an [Outline.Rounded] or [Outline.Rectangle] clip.
+ *
+ * Using [Outline.Rounded] allows Android HWUI / Vulkan to perform native GPU hardware scissor
+ * clipping via `RenderNode.setOutlineRoundRect`, bypassing expensive software stencil mask
+ * rasterization and eliminating heap allocation churn during continuous frame animation.
+ */
+private class TactileSurfaceRevealShape(
+    private val offsetX: Float,
+    private val offsetY: Float,
+    private val heightRevealed: Float,
+    private val radius: Float,
+) : Shape {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Outline {
+        val rect =
+            Rect(
+                left = offsetX,
+                top = offsetY,
+                right = size.width - offsetX,
+                bottom = offsetY + heightRevealed,
+            )
+        return if (radius > 0f) {
+            Outline.Rounded(RoundRect(rect, CornerRadius(radius)))
+        } else {
+            Outline.Rectangle(rect)
         }
     }
 }

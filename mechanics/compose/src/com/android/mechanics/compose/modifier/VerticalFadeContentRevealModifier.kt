@@ -21,7 +21,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.layout.ApproachLayoutModifierNode
 import androidx.compose.ui.layout.ApproachMeasureScope
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -160,7 +159,6 @@ private class FadeContentRevealNode(
                     val revealAlphaOutput = validRevealAlphaOrNull() ?: 1f
                     if (revealAlphaOutput < 1f) {
                         alpha = revealAlphaOutput
-                        compositingStrategy = CompositingStrategy.ModulateAlpha
                     }
                 }
             }

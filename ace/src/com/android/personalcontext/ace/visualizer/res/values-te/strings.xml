@@ -17,6 +17,6 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="attribution_thumbs_up_button_content_description" msgid="3685763283138847960">"ఫీడ్‌బ్యాక్ బాగుంది"</string>
-    <string name="attribution_thumbs_down_button_content_description" msgid="4776116224965412323">"ఫీడ్‌బ్యాక్ బాగా లేదు"</string>
+    <string name="attribution_thumbs_up_button_content_description" msgid="3685763283138847960">"బాగుంది అని సూచించే ఫీడ్‌బ్యాక్"</string>
+    <string name="attribution_thumbs_down_button_content_description" msgid="4776116224965412323">"బాగా లేదు అని సూచించే ఫీడ్‌బ్యాక్"</string>
 </resources>
