@@ -141,30 +141,6 @@ internal class SystemOverlayStrategy(
         }
     }
 
-    private fun doResourceValuesMatch(groupedOverlays: Map<String, Map<String, Int>>): Boolean {
-        val resources = context.resources
-        return groupedOverlays.all { (targetPkg, colors) ->
-            colors.all { (resPath, expectedValue) ->
-                val entryName = resPath.substringAfter("/")
-                val resId = resources.getIdentifier(entryName, "color", targetPkg)
-                if (resId == 0) return@all false
-                try {
-                    val actualValue = resources.getColor(resId, null)
-                    val match = actualValue == expectedValue
-                    if (!match) {
-                        Log.d(
-                            TAG,
-                            "Cache miss: Color mismatch for $entryName. Expected: 0x${"%08X".format(expectedValue)}, Actual: 0x${"%08X".format(actualValue)}",
-                        )
-                    }
-                    match
-                } catch (e: Exception) {
-                    false
-                }
-            }
-        }
-    }
-
     companion object {
         private const val TAG = "SystemOverlayStrategy"
 
