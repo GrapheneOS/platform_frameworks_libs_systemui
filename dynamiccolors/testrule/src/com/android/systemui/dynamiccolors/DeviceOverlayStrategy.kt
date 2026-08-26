@@ -21,6 +21,7 @@ import android.content.om.FabricatedOverlay
 import android.content.om.OverlayIdentifier
 import android.content.om.OverlayManager
 import android.content.om.OverlayManagerTransaction
+import android.content.res.Resources
 import android.util.Log
 import android.util.TypedValue
 import androidx.annotation.RequiresApi
@@ -74,27 +75,59 @@ internal abstract class DeviceOverlayStrategy(
         }
     }
 
+    protected fun getResourcesForPackage(targetPkg: String): Resources {
+        if (targetPkg == "android") {
+            try {
+                return context.createPackageContext("android", 0).resources
+            } catch (e: Exception) {
+                Log.w(
+                    TAG,
+                    "Failed to create package context for android, falling back to context resources",
+                    e,
+                )
+            }
+        }
+        return context.resources
+    }
+
+    protected fun doResourceValuesMatch(groupedOverlays: Map<String, Map<String, Int>>): Boolean {
+        return groupedOverlays.all { (targetPkg, colors) ->
+            val resources = getResourcesForPackage(targetPkg)
+            colors.all { (resPath, expectedValue) ->
+                val entryName = resPath.substringAfter("/")
+                val resId = resources.getIdentifier(entryName, "color", targetPkg)
+                if (resId == 0) {
+                    Log.w(
+                        TAG,
+                        "Resource not found for $entryName in $targetPkg, skipping validation.",
+                    )
+                    return@all true
+                }
+                try {
+                    val actualValue = resources.getColor(resId, null)
+                    val match = actualValue == expectedValue
+                    if (!match) {
+                        Log.d(
+                            TAG,
+                            "Color mismatch for $entryName in $targetPkg. " +
+                                "Expected: 0x${"%08X".format(expectedValue)}, Actual: 0x${"%08X".format(actualValue)}",
+                        )
+                    }
+                    match
+                } catch (e: Exception) {
+                    Log.w(TAG, "Failed to get color for $entryName in $targetPkg", e)
+                    false
+                }
+            }
+        }
+    }
+
     protected fun waitForOverlaysToPropagate(groupedOverlays: Map<String, Map<String, Int>>) {
         val startTime = System.currentTimeMillis()
         val timeoutMs = 500L
-        val resources = context.resources
 
         while (System.currentTimeMillis() - startTime < timeoutMs) {
-            val allMatched = groupedOverlays.all { (targetPkg, colors) ->
-                colors.all { (resPath, expectedValue) ->
-                    val entryName = resPath.substringAfter("/")
-                    val resId = resources.getIdentifier(entryName, "color", targetPkg)
-                    if (resId == 0) true
-                    else {
-                        try {
-                            resources.getColor(resId, null) == expectedValue
-                        } catch (e: Exception) {
-                            false
-                        }
-                    }
-                }
-            }
-            if (allMatched) {
+            if (doResourceValuesMatch(groupedOverlays)) {
                 return
             }
             try {

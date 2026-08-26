@@ -20,6 +20,7 @@ import android.content.Context
 import android.content.om.OverlayIdentifier
 import android.content.om.OverlayManager
 import android.os.ParcelFileDescriptor
+import android.os.UserManager
 import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.test.platform.app.InstrumentationRegistry
@@ -31,6 +32,11 @@ import androidx.test.platform.app.InstrumentationRegistry
 @RequiresApi(34)
 internal class ShellOverlayManager(private val context: Context, private val om: OverlayManager) {
     private val uiAutomation = InstrumentationRegistry.getInstrumentation().uiAutomation
+
+    private fun getTargetUserIds(): List<Int> {
+        val userManager = context.getSystemService(UserManager::class.java)
+        return userManager?.userProfiles?.map { it.identifier } ?: listOf(context.user.identifier)
+    }
 
     // We write to /data/system/ because the system server can read it, but cannot read our app's
     // cache directory.
@@ -82,21 +88,39 @@ internal class ShellOverlayManager(private val context: Context, private val om:
     }
 
     fun enable(overlayId: String) {
-        val cmd =
-            "/system/bin/cmd overlay enable --user all ${DynamicColorsTestRule.ACTOR_SHELL}:$overlayId"
-        Log.d(TAG, "Running enable cmd: $cmd")
-        val result = executeShellCmdRwe(cmd)
-        if (result.stderr.trim().isNotEmpty()) {
-            throw RuntimeException("Enable failed: ${result.stderr}")
+        val currentUserId = context.user.identifier
+        var currentUserError: String? = null
+
+        for (userId in getTargetUserIds()) {
+            val cmd =
+                "/system/bin/cmd overlay enable --user $userId ${DynamicColorsTestRule.ACTOR_SHELL}:$overlayId"
+            Log.d(TAG, "Running enable cmd: $cmd")
+            val result = executeShellCmdRwe(cmd)
+            if (result.stderr.trim().isNotEmpty()) {
+                if (userId == currentUserId) {
+                    // Record error for the active test user to throw after the loop.
+                    currentUserError = result.stderr
+                } else {
+                    Log.w(TAG, "Enable failed for child profile user $userId: ${result.stderr}")
+                }
+            }
+        }
+
+        if (currentUserError != null) {
+            throw RuntimeException(
+                "Enable failed for current user $currentUserId: $currentUserError"
+            )
         }
     }
 
     fun disable(overlayId: String, ownerPackage: String = DynamicColorsTestRule.ACTOR_SHELL) {
-        val cmd = "/system/bin/cmd overlay disable --user all $ownerPackage:$overlayId"
-        Log.d(TAG, "Running disable cmd: $cmd")
-        val result = executeShellCmdRwe(cmd)
-        if (result.stderr.trim().isNotEmpty()) {
-            Log.w(TAG, "Disable failed: ${result.stderr}")
+        for (userId in getTargetUserIds()) {
+            val cmd = "/system/bin/cmd overlay disable --user $userId $ownerPackage:$overlayId"
+            Log.d(TAG, "Running disable cmd: $cmd")
+            val result = executeShellCmdRwe(cmd)
+            if (result.stderr.trim().isNotEmpty()) {
+                Log.w(TAG, "Disable failed for user $userId: ${result.stderr}")
+            }
         }
     }
 
