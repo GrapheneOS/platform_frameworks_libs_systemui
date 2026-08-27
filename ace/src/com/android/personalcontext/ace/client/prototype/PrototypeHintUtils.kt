@@ -19,6 +19,7 @@ package com.android.personalcontext.ace.client.prototype
 
 import android.service.personalcontext.hint.BundleHint
 import android.service.personalcontext.hint.ContextHint
+import com.android.personalcontext.ace.client.prototype.PrototypeHintId.AaCardMetadataHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.AppLifecycleHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.BlueflaxMetadataHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.ClientSignalHintId
@@ -38,6 +39,7 @@ import com.android.personalcontext.ace.client.prototype.PrototypeHintId.RenderTo
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.ThemeHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.VisualMetadataHintId
 import com.android.personalcontext.ace.client.prototype.PrototypeHintId.WeatherHintId
+import com.android.personalcontext.ace.client.prototype.aacard.AaCardMetadataHint
 import com.android.personalcontext.ace.client.prototype.applifecycle.AppLifecycleHint
 import com.android.personalcontext.ace.client.prototype.blueflax.BlueflaxMetadataHint
 import com.android.personalcontext.ace.client.prototype.clientsignal.ClientSignalHint
@@ -102,6 +104,7 @@ object PrototypeHintUtils {
                 KeyEventHintId -> KeyEventHint
                 AppLifecycleHintId -> AppLifecycleHint
                 EmbeddedSessionHintId -> EmbeddedSessionHint
+                AaCardMetadataHintId -> AaCardMetadataHint
 
                 else -> null
             }
