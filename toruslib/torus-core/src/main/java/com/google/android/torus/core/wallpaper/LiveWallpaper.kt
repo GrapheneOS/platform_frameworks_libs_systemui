@@ -18,6 +18,7 @@ package com.google.android.torus.core.wallpaper
 
 import android.annotation.Hide
 import android.app.WallpaperColors
+import android.app.WallpaperManager
 import android.app.wallpaper.WallpaperDescription
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -438,6 +439,9 @@ abstract class LiveWallpaper : WallpaperService() {
                 COMMAND_KEYGUARD_APPEARING -> {
                     onKeyguardAppearing()
                 }
+                WallpaperManager.COMMAND_TAP -> {
+                    onTap(x, y)
+                }
             }
 
             if (resultRequested) return extras
@@ -533,6 +537,12 @@ abstract class LiveWallpaper : WallpaperService() {
         fun onLockscreenFocalAreaTap(x: Int, y: Int) {
             if (wallpaperEngine is TorusTouchListener) {
                 (wallpaperEngine as TorusTouchListener).onLockscreenFocalAreaTap(x, y)
+            }
+        }
+
+        fun onTap(x: Int, y: Int) {
+            if (wallpaperEngine is LiveWallpaperEventListener) {
+                (wallpaperEngine as LiveWallpaperEventListener).onTap(x, y)
             }
         }
     }

@@ -17,6 +17,7 @@
 package com.google.android.torus.core.wallpaper.listener
 
 import android.app.WallpaperColors
+import android.app.WallpaperManager
 import android.os.Bundle
 import android.service.wallpaper.WallpaperService
 
@@ -154,4 +155,12 @@ interface LiveWallpaperEventListener {
     // TODO: when smartspace is moved from below small clock to the right of the clock, we need to
     // change all smartspace bottom mentioned above to small clock bottom
     fun onLockscreenLayoutChanged(extras: Bundle) {}
+
+    /**
+     * Called when the host taps on an empty area on the workspace ([WallpaperManager.COMMAND_TAP]).
+     *
+     * @param x The X coordinate of the tap in screen coordinates.
+     * @param y The Y coordinate of the tap in screen coordinates.
+     */
+    fun onTap(x: Int, y: Int) {}
 }
